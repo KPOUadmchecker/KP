@@ -187,7 +187,7 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 <div class="wrap">
   <header>
     <div class="logo">KPOU admission checker</div>
-    <h1>Admission 簡易覆檢工具 v1.5.2</h1>
+    <h1>Admission 簡易覆檢工具 v1.6.1</h1>
   </header>
   <div class="warn"><span>僅供輔助使用，詳情請參照相關Guidelines及CL notes(如有）</span></div>
   <div id="integrityWarn" class="integrity-warn"></div>
@@ -195,10 +195,10 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
   <div class="card" id="app"></div>
 </div>
 
-<!-- Modal 1: Remark Cover Interceptor -->
+<!-- Modal 1: Remark Cover Interceptor (Tier 1 KHPC OPD ONLY) -->
 <div id="remarkModalBg" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="remarkModalTitle">
   <div class="modal-card warn-card">
-    <div class="modal-hd" id="remarkModalTitle">↪ Rota List Remark 代收提示</div>
+    <div class="modal-hd" id="remarkModalTitle">↪ KHPC OPD Remark 代收提示</div>
     <div class="modal-body" id="remarkModalBody"></div>
     <div class="modal-acts" id="remarkModalActs"></div>
   </div>
@@ -210,14 +210,23 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
     <div class="modal-hd" id="jtModalTitle">⚠️ 醫生收症資格提示（JT 限制）</div>
     <div class="modal-body" id="jtModalBody"></div>
     <div class="modal-acts">
-      <button type="button" class="mbtn-primary" id="jtDeferBtn">✅ 順延公海按成人 GA Rota 改選下一位合資格醫生</button>
+      <button type="button" class="mbtn-primary" id="jtDeferBtn">✅ 順延公海按 Rota 改選下一位合資格醫生</button>
       <button type="button" class="mbtn-sec" id="jtConfirmBtn"></button>
       <button type="button" class="mbtn-cancel" id="jtCancelBtn">取消重新選擇</button>
     </div>
   </div>
 </div>
 
-<!-- Modal 3: Doctor Off-Rota Leave Checker -->
+<!-- Modal 3: Rare Case Manual Audit Warning -->
+<div id="auditModalBg" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="auditModalTitle">
+  <div class="modal-card warn-card" id="auditModalCard">
+    <div class="modal-hd" id="auditModalTitle">⚠️ 罕見情況 — 請人工審查</div>
+    <div class="modal-body" id="auditModalBody"></div>
+    <div class="modal-acts" id="auditModalActs"></div>
+  </div>
+</div>
+
+<!-- Modal 4: Doctor Off-Rota Leave Checker -->
 <div id="leaveModalBg" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="leaveModalTitle">
   <div class="modal-card warn-card">
     <div class="modal-hd" id="leaveModalTitle"><span>📅 醫生放假 Off-Rota 檢查器</span></div>
@@ -237,7 +246,7 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
   </div>
 </div>
 
-<!-- Modal 4: Nurse 48h Duty & Long-Leave Checker -->
+<!-- Modal 5: Nurse 48h Duty & Long-Leave Checker -->
 <div id="nurseLeaveModalBg" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="nurseLeaveModalTitle">
   <div class="modal-card warn-card">
     <div class="modal-hd" id="nurseLeaveModalTitle"><span>📅 護士 48 小時當值／長假檢查器</span></div>
@@ -260,7 +269,7 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
   </div>
 </div>
 
-<!-- Modal 5: Standalone Assign Decision Tree -->
+<!-- Modal 6: Standalone Assign Decision Tree -->
 <div id="treeModalBg" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="treeModalTitle">
   <div class="tree-modal-card">
     <div class="tree-modal-top">
@@ -569,7 +578,7 @@ function bindMapGestures(box){
 }
 function reset(){
   if(kpouUnlockTimer){clearTimeout(kpouUnlockTimer); kpouUnlockTimer=null;}
-  ["remarkModalBg","jtModalBg","leaveModalBg","nurseLeaveModalBg","treeModalBg"].forEach(id=>{var el=document.getElementById(id); if(el) el.classList.remove("open");});
+  ["remarkModalBg","jtModalBg","auditModalBg","leaveModalBg","nurseLeaveModalBg","treeModalBg"].forEach(id=>{var el=document.getElementById(id); if(el) el.classList.remove("open");});
   cur=0; log=[]; lit=new Set(); trail=[]; pathIds=[]; history=[]; picking=false;
   mapScale=1; mapTX=0; mapTY=0; mapZoomReady=false; pinch=null; pan=null;
   if(typeof resetAssignStateOnly==="function") resetAssignStateOnly();
@@ -583,7 +592,7 @@ render();
      SCRIPT #2: PART 2 DOCTOR ROSTER & PART 3 NURSE ROSTER (SINGLE SOURCE OF TRUTH)
      ========================================================= -->
 <script>
-const ROSTER_META = {moTableDate:"2026-07", rotaListDate:"10/8/2026", version:"v1.5.2"};
+const ROSTER_META = {moTableDate:"2026-07", rotaListDate:"10/8/2026", version:"v1.6.1"};
 const ADULT_PUBLIC_ROTA_TEAMS = ["GAA", "GAB"];
 const YFSPC_AREAS = "觀塘、牛頭角、藍田、秀茂坪、油塘、鯉魚門、茶果嶺、佐敦谷、高超道、啟業邨、順利邨、翠屏、平田、坪石、九龍灣、將軍澳、順天邨";
 
@@ -592,91 +601,100 @@ const TEAM_META = {
   GAA: {num:"Team 2", name:"GAA", desc:"成人精神科 General Adult（與 GAB 共用成人 Rota）", icCdVerified:true},
   GAB: {num:"Team 3", name:"GAB", desc:"成人精神科 General Adult（與 GAA 共用成人 Rota）", icCdVerified:true},
   CLT: {num:"Team 4", name:"CLT", desc:"Team 4 CLT", icCdVerified:true},
-  PGT: {num:"Team 5", name:"PGT", desc:"老人精神科（65 歲或以上新症）", icCdVerified:false}
+  PGT: {num:"Team 5", name:"PGT", desc:"老人精神科（65 歲或以上）", icCdVerified:false}
 };
 
 const MO_LIST = {
   CAP: [
-    {name:"Dr. Fiona Yu", code:"YOT659", opd:"", rank:"", rota:"CAP", publicRota:true, ic:true, cd:true, unverifiedIcCd:true},
-    {name:"Dr. J Sun", code:"SJ081", opd:"", rank:"", rota:"CAP", publicRota:true, ic:true, cd:true, unverifiedIcCd:true},
-    {name:"Dr. CW Liu", code:"LCW021", opd:"", rank:"", rota:"CAP", publicRota:true, ic:true, cd:true, unverifiedIcCd:true},
-    {name:"Dr. J Chan", code:"CCY298", opd:"", rank:"", rota:"CAP", publicRota:true, ic:true, cd:true, unverifiedIcCd:true},
-    {name:"Dr. J Tsui", code:"TPY640", opd:"", rank:"", rota:"CAP", publicRota:true, ic:true, cd:true, unverifiedIcCd:true},
-    {name:"Dr. L Mu", code:"ML693", opd:"", rank:"", rota:"CAP", publicRota:true, ic:true, cd:true, unverifiedIcCd:true}
+    {name:"Dr. Fiona Yu", code:"YOT659", rota:"CAP", publicRota:true, unverifiedIcCd:true},
+    {name:"Dr. J Sun", code:"SJ081", rota:"CAP", publicRota:true, unverifiedIcCd:true},
+    {name:"Dr. CW Liu", code:"LCW021", rota:"CAP", publicRota:true, unverifiedIcCd:true},
+    {name:"Dr. J Chan", code:"CCY298", rota:"CAP", publicRota:true, unverifiedIcCd:true},
+    {name:"Dr. J Tsui", code:"TPY640", rota:"CAP", publicRota:true, unverifiedIcCd:true},
+    {name:"Dr. L Mu", code:"ML693", rota:"CAP", publicRota:true, unverifiedIcCd:true}
   ],
   GAA: [
-    {name:"Dr. CF Tsui", code:"TCF310", opd:"KK", rank:"CONS", rota:"N", publicRota:false, ic:true, cd:true,
+    {name:"Dr. CF Tsui", code:"TCF310", opd:"KK", rank:"CONS", rota:"N",
       coverRule:{type:"direct", targetCode:"LSY495", label:"KK → Dr. N Lam 代收", note:"依 10/8/2026 Rota List Remark：KK code 個案由 Dr. N Lam (LSY495) 代收"}},
-    {name:"Dr. J Tsoi", code:"TJC457", opd:"VV", rank:"AC", rota:"N", publicRota:false, ic:true, cd:true},
-    {name:"Dr. SW Leung", code:"LSW006", opd:"T", rank:"AC", rota:"N", publicRota:false, ic:true, cd:true},
+    {name:"Dr. J Tsoi", code:"TJC457", opd:"VV", rank:"AC", rota:"N"},
+    {name:"Dr. SW Leung", code:"LSW006", opd:"T", rank:"AC", rota:"N"},
     {name:"Dr. H Siu", code:"SHY744", opd:"FB", rank:"JT", rota:"GA", publicRota:true, ic:false, cd:false},
     {name:"Dr. E Ho", code:"HTL", opd:"M", rank:"JT", rota:"GA", publicRota:true, ic:false, cd:false},
-    {name:"Dr. H Tang", code:"TYF597", opd:"FC", rank:"ST", rota:"GA", publicRota:true, ic:true, cd:true},
-    {name:"Dr. R Ngai", code:"NYY843", opd:"FG", rank:"AC", rota:"N", publicRota:false, ic:true, cd:true},
-    {name:"Dr. C Ng", code:"NYT822", opd:"K", rank:"ST", rota:"GA", publicRota:true, ic:true, cd:true},
+    {name:"Dr. H Tang", code:"TYF597", opd:"FC", rank:"ST", rota:"GA", publicRota:true},
+    {name:"Dr. R Ngai", code:"NYY843", opd:"FG", rank:"AC", rota:"N"},
+    {name:"Dr. C Ng", code:"NYT822", opd:"K", rank:"ST", rota:"GA", publicRota:true},
     {name:"Dr. C Shu", code:"SYC587", opd:"HL", rank:"JT", rota:"GA", publicRota:true, ic:false, cd:false},
-    {name:"Dr. N Lam", code:"LSY495", opd:"I", rank:"ST", rota:"GA", publicRota:true, ic:true, cd:true},
-    {name:"Dr. B Lo", code:"LHY544", opd:"Q/QQ", rank:"RS", rota:"GA", publicRota:true, ic:true, cd:true}
+    {name:"Dr. N Lam", code:"LSY495", opd:"I", rank:"ST", rota:"GA", publicRota:true},
+    {name:"Dr. B Lo", code:"LHY544", opd:"Q/QQ", rank:"RS", rota:"GA", publicRota:true}
   ],
   GAB: [
-    {name:"Dr. J Chow", code:"CSY073", opd:"HB", rank:"CONS", rota:"N", publicRota:false, ic:true, cd:true},
-    {name:"Dr. HW Lee", code:"LEEHW", opd:"HH/FA", rank:"AC", rota:"N", publicRota:false, ic:true, cd:true},
-    {name:"Dr. MT Wong", code:"WMT201", opd:"Y", rank:"AC", rota:"N", publicRota:false, ic:true, cd:true},
-    {name:"Dr. MC Yu", code:"YMC598", opd:"HG", rank:"AC", rota:"N", publicRota:false, ic:true, cd:true},
-    {name:"Dr. S Chong", code:"CHW313", opd:"V", rank:"RS", rota:"GA", publicRota:true, ic:true, cd:true},
-    {name:"Dr. TS Fong", code:"FTS267", opd:"FH", rank:"Resident", rota:"GA", publicRota:true, ic:true, cd:true},
-    {name:"Dr. M Ho", code:"HMM818", opd:"SS", rank:"ST", rota:"GA", publicRota:true, ic:true, cd:true},
-    {name:"Dr. R Yeung", code:"YC356", opd:"W", rank:"ST", rota:"GA", publicRota:true, ic:true, cd:true},
-    {name:"Dr. SK Lai", code:"LSK531", opd:"FD", rank:"ST", rota:"GA", publicRota:true, ic:true, cd:true},
-    {name:"Dr. Y Lee", code:"LHY450", opd:"FI", rank:"ST", rota:"GA", publicRota:true, ic:true, cd:true},
+    {name:"Dr. J Chow", code:"CSY073", opd:"HB", rank:"CONS", rota:"N"},
+    {name:"Dr. HW Lee", code:"LEEHW", opd:"HH/FA", rank:"AC", rota:"N"},
+    {name:"Dr. MT Wong", code:"WMT201", opd:"Y", rank:"AC", rota:"N"},
+    {name:"Dr. MC Yu", code:"YMC598", opd:"HG", rank:"AC", rota:"N"},
+    {name:"Dr. S Chong", code:"CHW313", opd:"V", rank:"RS", rota:"GA", publicRota:true},
+    {name:"Dr. TS Fong", code:"FTS267", opd:"FH", rank:"Resident", rota:"GA", publicRota:true},
+    {name:"Dr. M Ho", code:"HMM818", opd:"SS", rank:"ST", rota:"GA", publicRota:true},
+    {name:"Dr. R Yeung", code:"YC356", opd:"W", rank:"ST", rota:"GA", publicRota:true},
+    {name:"Dr. SK Lai", code:"LSK531", opd:"FD", rank:"ST", rota:"GA", publicRota:true},
+    {name:"Dr. Y Lee", code:"LHY450", opd:"FI", rank:"ST", rota:"GA", publicRota:true},
     {name:"Dr. C Pon", code:"PSY049", opd:"FE", rank:"JT", rota:"GA", publicRota:true, ic:false, cd:false}
   ],
   CLT: [
-    {name:"Dr. A Chan", code:"CKY623a", opd:"CDSA", rank:"COS/CONS", rota:"N", publicRota:false, ic:true, cd:true,
+    {name:"Dr. A Chan", code:"CKY623a", opd:"CDSA", rank:"COS/CONS", rota:"N",
       coverRule:{type:"direct", targetCode:"LYH313", label:"CDSA → Dr. YH Liu 代收", note:"依 Remark：CDSA 個案由 Dr. YH Liu (LYH313) 代收"}},
-    {name:"Dr. MW Siu", code:"SMW732", opd:"HA", rank:"CONS", rota:"N", publicRota:false, ic:true, cd:true,
+    {name:"Dr. MW Siu", code:"SMW732", opd:"HA", rank:"CONS", rota:"N",
       coverRule:{type:"split", label:"HAFY/HAFE → Dr. H Siu 代收", note:"依 Remark：如屬 HAFY/HAFE code 由 Dr. H Siu (SHY744) 代收；其餘 HA code 維持由 Dr. MW Siu 收症", options:[
-        {label:"屬 HAFY / HAFE code → 由 Dr. H Siu (SHY744) 代收", targetCode:"SHY744", remarkText:"HAFY/HAFE → Dr. H Siu 代收"},
+        {label:"屬 HAFY / HAFE code → 由 Dr. H Siu (SHY744・GAA) 代收", targetCode:"SHY744", remarkText:"HAFY/HAFE → Dr. H Siu 代收"},
         {label:"非 HAFY/HAFE（維持 Dr. MW Siu）", targetCode:"SMW732", keepSelf:true}
       ]}},
-    {name:"Dr. TS Lau", code:"LTS379", opd:"D", rank:"AC", rota:"N", publicRota:false, ic:true, cd:true,
+    {name:"Dr. TS Lau", code:"LTS379", opd:"D", rank:"AC", rota:"N",
       coverRule:{type:"direct", targetCode:"SCL228", label:"D → Dr. V Sing 代收", note:"依 Remark：BB, D, EC, HC, MM, O codes 由 Dr. V Sing (SCL228) 代收"}},
-    {name:"Dr. F Lai", code:"LKY244", opd:"HC", rank:"ST", rota:"N", publicRota:false, ic:true, cd:true,
+    {name:"Dr. F Lai", code:"LKY244", opd:"HC", rank:"ST", rota:"N",
       coverRule:{type:"direct", targetCode:"SCL228", label:"HC → Dr. V Sing 代收", note:"依 Remark：BB, D, EC, HC, MM, O codes 由 Dr. V Sing (SCL228) 代收"}},
-    {name:"Dr. YH Liu", code:"LYH313", opd:"CDSB/MM", rank:"AC", rota:"CCDS", publicRota:false, ic:true, cd:true,
+    {name:"Dr. YH Liu", code:"LYH313", opd:"CDSB/MM", rank:"AC", rota:"CCDS",
       coverRule:{type:"split", label:"MM → Dr. V Sing 代收", note:"依 Remark：MM code 由 Dr. V Sing (SCL228) 代收；CDSB 個案維持由 Dr. YH Liu 收症", options:[
         {label:"屬 MM code → 由 Dr. V Sing (SCL228) 代收", targetCode:"SCL228", remarkText:"MM → Dr. V Sing 代收"},
         {label:"屬 CDSB（維持 Dr. YH Liu）", targetCode:"LYH313", keepSelf:true}
       ]}},
-    {name:"Dr. T Ma", code:"MTK368", opd:"O", rank:"Resident", rota:"N", publicRota:false, ic:true, cd:true,
+    {name:"Dr. T Ma", code:"MTK368", opd:"O", rank:"Resident", rota:"N",
       coverRule:{type:"direct", targetCode:"SCL228", label:"O → Dr. V Sing 代收", note:"依 Remark：BB, D, EC, HC, MM, O codes 由 Dr. V Sing (SCL228) 代收"}},
-    {name:"Dr. A Chu", code:"CP988", opd:"CDSD/BB", rank:"RS", rota:"CCDS", publicRota:false, ic:true, cd:true,
+    {name:"Dr. A Chu", code:"CP988", opd:"CDSD/BB", rank:"RS", rota:"CCDS",
       coverRule:{type:"split", label:"BB → Dr. V Sing 代收", note:"依 Remark：BB code 由 Dr. V Sing (SCL228) 代收；CDSD 個案維持由 Dr. A Chu 收症", options:[
         {label:"屬 BB code → 由 Dr. V Sing (SCL228) 代收", targetCode:"SCL228", remarkText:"BB → Dr. V Sing 代收"},
         {label:"屬 CDSD（維持 Dr. A Chu）", targetCode:"CP988", keepSelf:true}
       ]}},
-    {name:"Dr. V Sing", code:"SCL228", opd:"EC", rank:"ST", rota:"GA", publicRota:false, ic:true, cd:true}
+    {name:"Dr. V Sing", code:"SCL228", opd:"EC", rank:"ST", rota:"GA"}
   ],
   PGT: [
-    {name:"Dr. TK Poon", code:"POONTK", opd:"", rank:"", rota:"PGT", publicRota:true, ic:true, cd:true, unverifiedIcCd:true},
-    {name:"Dr. WK Lam", code:"LAMWK6", opd:"", rank:"", rota:"PGT", publicRota:true, ic:true, cd:true, unverifiedIcCd:true},
-    {name:"Dr. MM Kwan", code:"KMM174", opd:"", rank:"", rota:"PGT", publicRota:true, ic:true, cd:true, unverifiedIcCd:true},
-    {name:"Dr. C Wong", code:"WWK711", opd:"", rank:"", rota:"PGT", publicRota:true, ic:true, cd:true, unverifiedIcCd:true},
-    {name:"Dr. C Ting", code:"TKM151", opd:"", rank:"", rota:"PGT", publicRota:true, ic:true, cd:true, unverifiedIcCd:true},
-    {name:"Dr. YK Poon", code:"PYK605", opd:"", rank:"", rota:"PGT", publicRota:true, ic:true, cd:true, unverifiedIcCd:true},
-    {name:"Dr. KW Li", code:"LIKW02", opd:"", rank:"", rota:"PGT", publicRota:true, ic:true, cd:true, unverifiedIcCd:true},
-    {name:"Dr. J Lau", code:"LOY927", opd:"", rank:"", rota:"PGT", publicRota:true, ic:true, cd:true, unverifiedIcCd:true},
-    {name:"Dr. MY Lau", code:"LMY185", opd:"", rank:"", rota:"PGT", publicRota:true, ic:true, cd:true, unverifiedIcCd:true}
+    {name:"Dr. TK Poon", code:"POONTK", rota:"PGT", publicRota:true, unverifiedIcCd:true},
+    {name:"Dr. WK Lam", code:"LAMWK6", rota:"PGT", publicRota:true, unverifiedIcCd:true},
+    {name:"Dr. MM Kwan", code:"KMM174", rota:"PGT", publicRota:true, unverifiedIcCd:true},
+    {name:"Dr. C Wong", code:"WWK711", rota:"PGT", publicRota:true, unverifiedIcCd:true},
+    {name:"Dr. C Ting", code:"TKM151", rota:"PGT", publicRota:true, unverifiedIcCd:true},
+    {name:"Dr. YK Poon", code:"PYK605", rota:"PGT", publicRota:true, unverifiedIcCd:true},
+    {name:"Dr. KW Li", code:"LIKW02", rota:"PGT", publicRota:true, unverifiedIcCd:true},
+    {name:"Dr. J Lau", code:"LOY927", rota:"PGT", publicRota:true, unverifiedIcCd:true},
+    {name:"Dr. MY Lau", code:"LMY185", rota:"PGT", publicRota:true, unverifiedIcCd:true}
   ]
 };
 
 const DOCTOR_BY_CODE = {};
-Object.keys(MO_LIST).forEach(t => { MO_LIST[t].forEach(d => { d.team = t; DOCTOR_BY_CODE[d.code] = d; }); });
+Object.keys(MO_LIST).forEach(t => {
+  MO_LIST[t].forEach(d => {
+    d.team = t;
+    if (d.opd === undefined) d.opd = "";
+    if (d.rank === undefined) d.rank = "";
+    if (d.publicRota === undefined) d.publicRota = false;
+    if (d.ic === undefined) d.ic = true;
+    if (d.cd === undefined) d.cd = true;
+    DOCTOR_BY_CODE[d.code] = d;
+  });
+});
 
 const NURSE_RULES = {
   unit: "10E (Male Gazette)",
   excludeRanks: ["WMP"],
-  tenureCheckFromId: "leung_wy",
   minYears: 5,
   icCdPriorityRanks: ["APNP"],
   capPriorityId: "chuk_ky",
@@ -687,16 +705,16 @@ const NURSE_RULES = {
 
 const NURSE_ROSTER = [
   {id:"lei_pt", rank:"WMP", name:"Lei P T", appt:"2026-12-01"},
-  {id:"law_kh", rank:"APNP", name:"Ivan Law", appt:"2022-12-05"},
-  {id:"cheung_ks", rank:"APNP", name:"Cheung K S", appt:"2023-02-06"},
-  {id:"chan_hk", rank:"APNP", name:"Chan H K", appt:"2024-05-20"},
-  {id:"lai_cl", rank:"RNP", name:"Lai C L", appt:"1993-12-07"},
-  {id:"lung_kw", rank:"RNP", name:"Lung K W", appt:"2023-11-20"},
-  {id:"cheng_cl", rank:"RNP", name:"Cheng C L", appt:"2008-03-03"},
-  {id:"cho_kw", rank:"RNP", name:"Cho K W", appt:"2011-02-01", prcc:"PGT PRCC"},
-  {id:"chuk_ky", rank:"RNP", name:"Chuk K Y", appt:"2019-06-10", prcc:"CAP PRCC"},
-  {id:"cheung_sc", rank:"RNP", name:"Cheung S C", appt:"2021-09-13"},
-  {id:"lam_hk", rank:"RNP", name:"Lam H K", appt:"2021-09-27"},
+  {id:"law_kh", rank:"APNP", name:"Ivan Law", appt:"2022-12-05", seniorExempt:true},
+  {id:"cheung_ks", rank:"APNP", name:"Cheung K S", appt:"2023-02-06", seniorExempt:true},
+  {id:"chan_hk", rank:"APNP", name:"Chan H K", appt:"2024-05-20", seniorExempt:true},
+  {id:"lai_cl", rank:"RNP", name:"Lai C L", appt:"1993-12-07", seniorExempt:true},
+  {id:"lung_kw", rank:"RNP", name:"Lung K W", appt:"2023-11-20", seniorExempt:true},
+  {id:"cheng_cl", rank:"RNP", name:"Cheng C L", appt:"2008-03-03", seniorExempt:true},
+  {id:"cho_kw", rank:"RNP", name:"Cho K W", appt:"2011-02-01", prcc:"PGT PRCC", seniorExempt:true},
+  {id:"chuk_ky", rank:"RNP", name:"Chuk K Y", appt:"2019-06-10", prcc:"CAP PRCC", seniorExempt:true},
+  {id:"cheung_sc", rank:"RNP", name:"Cheung S C", appt:"2021-09-13", seniorExempt:true},
+  {id:"lam_hk", rank:"RNP", name:"Lam H K", appt:"2021-09-27", seniorExempt:true},
   {id:"leung_wy", rank:"RNP", name:"Leung W Y", appt:"2022-09-05"},
   {id:"tam_sl", rank:"RNP", name:"Tam S L", appt:"2023-09-18"},
   {id:"hung_wk", rank:"RNP", name:"Hung W K", appt:"2024-08-19"},
@@ -713,8 +731,7 @@ NURSE_ROSTER.forEach((n, idx) => { n.rosterIndex = idx; NURSE_BY_ID[n.id] = n; }
 
 function isNurseSenior5Y(nurse, today) {
   if (!nurse) return false;
-  const anchorIdx = NURSE_ROSTER.findIndex(n => n.id === NURSE_RULES.tenureCheckFromId);
-  if (anchorIdx >= 0 && nurse.rosterIndex < anchorIdx) return true;
+  if (nurse.seniorExempt === true) return true;
   const p = (nurse.appt || "").split("-").map(Number);
   if (p.length !== 3) return false;
   return (today || new Date()) >= new Date(p[0] + NURSE_RULES.minYears, p[1] - 1, p[2], 0, 0, 0);
@@ -729,7 +746,8 @@ function getNursePriorityGroups(flags) {
   const capN = NURSE_BY_ID[NURSE_RULES.capPriorityId];
   const pgtN = NURSE_BY_ID[NURSE_RULES.pgtPriorityId];
   const groups = [];
-  let summary = "", excluded = "已排除 WMP（Lei P T）";
+  let summary = "";
+  let excluded = "已排除 WMP（Lei P T）";
 
   if (flags.isIcCd) {
     groups.push({title:"第一優先 — IC／CD 優先組（3 位 APNP）", nurses:apnps});
@@ -746,12 +764,12 @@ function getNursePriorityGroups(flags) {
       summary = "IC／CD 個案：第一優先 3 位 APNP → 後備順延其他 5 年以上同事。入院一律重新分配。";
     }
     groups.push({title:"後備順延 — 其他 5 年以上同事", nurses:seniors.filter(n => !used.has(n.id))});
-    excluded += ` 及自 Leung W Y 起未滿 5 年年資同事（共 ${juniors} 位）`;
+    excluded += ` 及未滿 5 年年資同事（共 ${juniors} 位）`;
   } else if (flags.isCap) {
     if (capN) groups.push({title:"第一優先 — CAP PRCC 專科護士", nurses:[capN]});
     groups.push({title:"後備順延 — 其他 5 年以上同事（包括 3 位 APNP）", nurses:seniors.filter(n => !capN || n.id !== capN.id)});
     summary = "CAP 個案：第一優先 Chuk K Y（CAP PRCC）→ 後備順延其他 5 年以上同事（包括 3 位 APNP）。入院一律重新分配。";
-    excluded += ` 及自 Leung W Y 起未滿 5 年年資同事（共 ${juniors} 位）`;
+    excluded += ` 及未滿 5 年年資同事（共 ${juniors} 位）`;
   } else if (flags.isPgt) {
     if (pgtN) groups.push({title:"第一優先 — PGT PRCC 專科護士", nurses:[pgtN]});
     groups.push({title:"後備順延 — 所有其餘同事（包括 3 位 APNP 及所有 RNP）", nurses:active.filter(n => !pgtN || n.id !== pgtN.id)});
@@ -765,7 +783,7 @@ function getNursePriorityGroups(flags) {
 </script>
 
 <!-- =========================================================
-     SCRIPT #3: PART 4 ASSIGN MODE ENGINE, MODALS & TREE
+     SCRIPT #3: PART 4 THREE-TIER STRICTLY ISOLATED ASSIGN ENGINE (v1.6.1)
      ========================================================= -->
 <script>
 let assignState = null;
@@ -778,52 +796,72 @@ function getRestrictionReasons(d, cd, scs){
   if (cd === "cd" && d.cd === false) b.push(`${ROSTER_META.rotaListDate} Rota List 之 CD 欄為 ✗（不應收 Conditional Discharge 有條件出院個案）`);
   return b;
 }
-function closeRemarkModal(){const el=document.getElementById("remarkModalBg"); if(el) el.classList.remove("open");}
-function closeJtModal(){const el=document.getElementById("jtModalBg"); if(el) el.classList.remove("open");}
-function closeLeaveModal(){const el=document.getElementById("leaveModalBg"); if(el) el.classList.remove("open");}
-function closeNurseLeaveModal(){const el=document.getElementById("nurseLeaveModalBg"); if(el) el.classList.remove("open");}
-function closeTreeModal(){const el=document.getElementById("treeModalBg"); if(el) el.classList.remove("open");}
+function closeRemarkModal(){ const el=document.getElementById("remarkModalBg"); if(el) el.classList.remove("open"); }
+function closeJtModal(){ const el=document.getElementById("jtModalBg"); if(el) el.classList.remove("open"); }
+function closeAuditModal(){ const el=document.getElementById("auditModalBg"); if(el) el.classList.remove("open"); }
+function closeLeaveModal(){ const el=document.getElementById("leaveModalBg"); if(el) el.classList.remove("open"); }
+function closeNurseLeaveModal(){ const el=document.getElementById("nurseLeaveModalBg"); if(el) el.classList.remove("open"); }
+function closeTreeModal(){ const el=document.getElementById("treeModalBg"); if(el) el.classList.remove("open"); }
+
+function openAuditModal(title, htmlBody, buttons, isDanger){
+  const bg=document.getElementById("auditModalBg"), card=document.getElementById("auditModalCard");
+  const hd=document.getElementById("auditModalTitle"), body=document.getElementById("auditModalBody"), acts=document.getElementById("auditModalActs");
+  if(!bg||!card||!hd||!body||!acts) return;
+  card.className = "modal-card " + (isDanger ? "danger-card" : "warn-card");
+  hd.textContent = title;
+  body.innerHTML = htmlBody;
+  acts.innerHTML = "";
+  buttons.forEach(cfg => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = cfg.cls || "mbtn-primary";
+    b.textContent = cfg.text;
+    b.onclick = () => { closeAuditModal(); if(cfg.onClick) cfg.onClick(); };
+    acts.appendChild(b);
+  });
+  bg.classList.add("open");
+}
 
 function selectDoctorUnified(docCode, sourceStep, btnEl){
   if(!assignState || assignState.picking) return;
   const origDoc = DOCTOR_BY_CODE[docCode];
   if(!origDoc) return;
-  if((sourceStep === "oldDoc" || sourceStep === "khpcDoc") && origDoc.coverRule){
-    openRemarkModal(origDoc, sourceStep, btnEl);
+  /* STRICT ISOLATION: ONLY Tier 1 (khpcDoc) triggers OPD Remark cover */
+  if(sourceStep === "khpcDoc" && origDoc.coverRule){
+    openRemarkModal(origDoc, btnEl);
     return;
   }
   runStage2Eligibility(origDoc, null, sourceStep, btnEl);
 }
 
-function openRemarkModal(origDoc, sourceStep, btnEl){
+function openRemarkModal(origDoc, btnEl){
   const bg=document.getElementById("remarkModalBg"), body=document.getElementById("remarkModalBody"), acts=document.getElementById("remarkModalActs");
   if(!bg||!body||!acts) return;
   const rule = origDoc.coverRule;
-  const stepLbl = sourceStep === "oldDoc" ? "上次 KPOU 留院舊醫生" : "KHPC 門診醫生";
-  body.innerHTML = `來源步驟：<b>${stepLbl}</b><br>所選醫生：<b>${origDoc.name}</b>（${origDoc.code}・${TEAM_META[origDoc.team].num} ${origDoc.team}${origDoc.opd?"・OPD: "+origDoc.opd:""}）<span class="rquote">📋 ${rule.note}</span>請確認是次個案的實際收症醫生：`;
+  body.innerHTML = `來源步驟：<b>第 1 層 KHPC 門診 OPD Code</b><br>所選門診醫生：<b>${origDoc.name}</b>（${origDoc.code}・${TEAM_META[origDoc.team].num} ${origDoc.team}${origDoc.opd?"・OPD: "+origDoc.opd:""}）<span class="rquote">📋 ${rule.note}</span>請確認是次個案的實際收症醫生：`;
   acts.innerHTML = "";
   if(rule.type === "direct"){
     const toDoc = DOCTOR_BY_CODE[rule.targetCode];
     const b1 = document.createElement("button");
     b1.type="button"; b1.className="mbtn-ok";
-    b1.textContent = `✅ 按 Remark 改由 ${toDoc.name}（${toDoc.code}・${toDoc.team}）代收`;
-    b1.onclick = ()=>{ closeRemarkModal(); runStage2Eligibility(toDoc, {fromName:origDoc.name, fromCode:origDoc.code, toName:toDoc.name, toCode:toDoc.code, toTeam:toDoc.team, label:rule.label, note:rule.note}, sourceStep, btnEl); };
+    b1.textContent = `✅ 按 OPD Remark 改由 ${toDoc.name}（${toDoc.code}・${toDoc.team}）代收`;
+    b1.onclick = () => { closeRemarkModal(); runStage2Eligibility(toDoc, {fromName:origDoc.name, fromCode:origDoc.code, toName:toDoc.name, toCode:toDoc.code, toTeam:toDoc.team, label:rule.label, note:rule.note}, "khpcDoc", btnEl); };
     acts.appendChild(b1);
     const b2 = document.createElement("button");
     b2.type="button"; b2.className="mbtn-warn";
     b2.textContent = `維持由 ${origDoc.name}（${origDoc.code}）收症（僅限非指定 Code／特別指示）`;
-    b2.onclick = ()=>{ closeRemarkModal(); runStage2Eligibility(origDoc, null, sourceStep, btnEl); };
+    b2.onclick = () => { closeRemarkModal(); runStage2Eligibility(origDoc, null, "khpcDoc", btnEl); };
     acts.appendChild(b2);
   } else if(rule.type === "split"){
-    rule.options.forEach(opt=>{
+    rule.options.forEach(opt => {
       const tDoc = DOCTOR_BY_CODE[opt.targetCode];
       const b = document.createElement("button");
       b.type="button"; b.className = opt.keepSelf ? "mbtn-primary" : "mbtn-ok";
       b.textContent = opt.label;
-      b.onclick = ()=>{
+      b.onclick = () => {
         closeRemarkModal();
         const ci = opt.keepSelf ? null : {fromName:origDoc.name, fromCode:origDoc.code, toName:tDoc.name, toCode:tDoc.code, toTeam:tDoc.team, label:opt.remarkText||rule.label, note:rule.note};
-        runStage2Eligibility(tDoc, ci, sourceStep, btnEl);
+        runStage2Eligibility(tDoc, ci, "khpcDoc", btnEl);
       };
       acts.appendChild(b);
     });
@@ -838,20 +876,35 @@ function runStage2Eligibility(doc, coverInfo, sourceStep, btnEl){
   const a = assignState.ans;
   if(isDocRestricted(doc, a.cdStatus, a.scsStatus)){
     const blocks = getRestrictionReasons(doc, a.cdStatus, a.scsStatus);
+    /* Rare Anomaly #3: KHPC route JT restriction warning */
+    if(sourceStep === "khpcDoc"){
+      const rNote = coverInfo ? `<span class="rquote">↪ 已按 OPD Remark（${coverInfo.label}）轉至 ${doc.name}（${doc.code}・${doc.team}）代收</span>` : "";
+      openAuditModal(
+        "⚠️ 異常狀況：KHPC 門診醫生不合 IC／CD 資格",
+        `${rNote}目標醫生：<b>${doc.name}</b>（${doc.rank||"JT"}｜MO Code: <b>${doc.code}</b>｜${doc.team}）<br><br><span class="jwarn">觸發收症限制：</span><br>${blocks.map(x=>"• "+x).join("<br>")}<br><br>正常情況新症源頭已阻截此類個案編給 JT 醫生，請<b>重新人工檢查 CMS 個案及門診醫生資格</b>：`,
+        [
+          {text:"🔍 返回重新檢查並重選門診醫生", cls:"mbtn-primary", onClick:()=>{}},
+          {text:"↪️ 人工確認改入公海按年齡組別 Rota（維持 KCC 不加 1）", cls:"mbtn-warn", onClick:()=>{
+            if(!assignState.jtSkippedCodes.includes(doc.code)) assignState.jtSkippedCodes.push(doc.code);
+            commitAssignPick(doc.code, `${doc.name} (${doc.code}) 屬 JT 不合 IC/CD → 轉入公海按組別 Rota`, btnEl, {khpcDocInpt:"no", khpcJtSkip:true, fixedDoc:null, coverInfo:null, jtOverride:false, jtSkippedDoc:`${doc.name} (${doc.code})`, auditTriggered:true});
+          }},
+          {text:`強制由 ${doc.name}（${doc.code}）收症（需上級核實）`, cls:"mbtn-sec", onClick:()=>{ runStage3Commit(doc, coverInfo, true, sourceStep, btnEl); }}
+        ],
+        true
+      );
+      return;
+    }
     const bg=document.getElementById("jtModalBg"), body=document.getElementById("jtModalBody");
     const deferBtn=document.getElementById("jtDeferBtn"), confirmBtn=document.getElementById("jtConfirmBtn"), cancelBtn=document.getElementById("jtCancelBtn");
-    const rNote = coverInfo ? `<span class="rquote">↪ 已按 Remark（${coverInfo.label}）轉至 ${doc.name}（${doc.code}・${doc.team}）代收</span>` : "";
-    body.innerHTML = `${rNote}目標收症醫生：<b>${doc.name}</b>（${doc.rank||"JT"}｜MO Code: <b>${doc.code}</b>｜${doc.team}）<br><br><span class="jwarn">觸發收症限制：</span><br>${blocks.map(x=>"• "+x).join("<br>")}<br><br>按病房規則，應<b>順延公海按成人 GA Rota 改選下一位合資格醫生</b>收症：`;
+    body.innerHTML = `目標收症醫生：<b>${doc.name}</b>（${doc.rank||"JT"}｜MO Code: <b>${doc.code}</b>｜${doc.team}）<br><br><span class="jwarn">觸發收症限制：</span><br>${blocks.map(x=>"• "+x).join("<br>")}<br><br>按病房規則，應<b>順延公海按 Rota 改選下一位合資格醫生</b>收症：`;
     confirmBtn.textContent = `確認強制由 ${doc.name}（${doc.code}）收症（需上級核實）`;
-    deferBtn.onclick = ()=>{
+    deferBtn.onclick = () => {
       closeJtModal();
       if(!assignState.jtSkippedCodes.includes(doc.code)) assignState.jtSkippedCodes.push(doc.code);
       if(sourceStep === "rotaDoc"){ renderAssign(); return; }
-      const sl = `${doc.name} (${doc.code}) 屬 JT 不合 IC/CD → 順延公海按成人 GA Rota`;
-      if(sourceStep === "oldDoc") commitAssignPick(doc.code, sl, btnEl, {oldDocStatus:"jt_skip", fixedDoc:null, coverInfo:null, jtOverride:false, jtSkippedDoc:`${doc.name} (${doc.code})`});
-      else commitAssignPick(doc.code, sl, btnEl, {khpcDocInpt:"no", khpcJtSkip:true, fixedDoc:null, coverInfo:null, jtOverride:false, jtSkippedDoc:`${doc.name} (${doc.code})`});
+      commitAssignPick(doc.code, `${doc.name} (${doc.code}) 屬 JT 不合 IC/CD → 順延公海按 Rota`, btnEl, {oldDocStatus:"jt_skip", fixedDoc:null, coverInfo:null, jtOverride:false, jtSkippedDoc:`${doc.name} (${doc.code})`});
     };
-    confirmBtn.onclick = ()=>{ closeJtModal(); runStage3Commit(doc, coverInfo, true, sourceStep, btnEl); };
+    confirmBtn.onclick = () => { closeJtModal(); runStage3Commit(doc, coverInfo, true, sourceStep, btnEl); };
     cancelBtn.onclick = closeJtModal;
     bg.classList.add("open");
     return;
@@ -861,10 +914,10 @@ function runStage2Eligibility(doc, coverInfo, sourceStep, btnEl){
 
 function runStage3Commit(doc, coverInfo, jtOverride, sourceStep, btnEl){
   const payload = {code:doc.code, name:doc.name, team:doc.team, rank:doc.rank, opd:doc.opd, coverInfo, jtOverride:!!jtOverride};
-  let lbl = coverInfo ? `原選 ${coverInfo.fromName} → 按 Remark 代收：${doc.name} (${doc.code}・${doc.team})` : `${doc.name} (${doc.code})`;
+  let lbl = coverInfo ? `原選 ${coverInfo.fromName} → 按 OPD Remark 代收：${doc.name} (${doc.code}・${doc.team})` : `${doc.name} (${doc.code})`;
   if(jtOverride) lbl += "（已強制確認 JT 收症）";
   if(sourceStep === "oldDoc"){
-    commitAssignPick(doc.code, lbl, btnEl, {oldDocStatus:"active", fixedDoc:payload, coverInfo, jtOverride:!!jtOverride});
+    commitAssignPick(doc.code, lbl, btnEl, {oldDocStatus:"active", fixedDoc:payload, coverInfo:null, jtOverride:!!jtOverride});
   } else if(sourceStep === "khpcDoc"){
     commitAssignPick(doc.code, lbl, btnEl, {khpcDocInpt:"yes", khpcJtSkip:false, fixedDoc:payload, coverInfo, jtOverride:!!jtOverride, leaveStatus:"khpc_skip"});
   } else {
@@ -884,9 +937,14 @@ function updateLeaveCheck(){
   while(d<=e){if(d.getDay()!==0&&d.getDay()!==6) wd++; d.setDate(d.getDate()+1);}
   if(wd>=3){
     const cut=new Date(s); cut.setDate(cut.getDate()-1); while(cut.getDay()===0||cut.getDay()===6) cut.setDate(cut.getDate()-1);
-    const res=new Date(e); res.setDate(res.getDate()+1);
+    cut.setHours(12,0,0,0);
+    const res=new Date(e); res.setDate(res.getDate()+1); res.setHours(0,0,0,0);
+    const now=new Date();
+    const liveHint = (now >= cut && now < res)
+      ? "<br>⏱ <b>參考建議（系統此刻時間）</b>：現時已過 Cut-off 且未到 Resume，建議視為 <b>Off-Rota</b>（仍以人工核對為準）。"
+      : "<br>⏱ <b>參考建議（系統此刻時間）</b>：現時未進入停收時段或已過 Resume，建議視為 <b>可收症</b>（仍以人工核對為準）。";
     out.className="leave-out off";
-    out.innerHTML=`<b>⚠️ Off-Rota（不收症）</b>：連續 <b>${wd} 個工作天</b>（已排除六日；如夾公眾假期請人工扣除）<br>• Cut-off 停收：<b>${fmtDate(cut)} 12:00</b> 起<br>• Resume 復收：<b>${fmtDate(res)} 00:00</b> 起`;
+    out.innerHTML=`<b>⚠️ Off-Rota（不收症）</b>：連續 <b>${wd} 個工作天</b>（已排除六日；如夾公眾假期請人工扣除）<br>• Cut-off 停收：<b>${fmtDate(cut)} 12:00</b> 起<br>• Resume 復收：<b>${fmtDate(res)} 00:00</b> 起${liveHint}`;
   } else {
     out.className="leave-out on";
     out.innerHTML=`<b>✅ 不 Off-Rota（正常收症）</b>：僅 <b>${wd} 個工作天</b>（未達連續 3 個工作天）。`;
@@ -909,10 +967,9 @@ function handleOffRotaDeferral(ansText){
   assignState.hist.push(snapAssign());
   if(r.highlightCode && !assignState.offRotaCodes.includes(r.highlightCode)) assignState.offRotaCodes.push(r.highlightCode);
   a.leaveStatus="off";
-  if(a.selectedDoc) a.selectedDoc=null; else {a.fixedDocOffRota=true; a.fixedDoc=null;}
+  a.selectedDoc=null;
   assignState.trail.push({q:getAssignStepConfig("leaveCheck").q, a:ansText});
-  if(assignState.ctx.isCapPreset){a.ageGroup="cap"; assignState.step="rotaDoc";}
-  else assignState.step = a.ageGroup ? "rotaDoc" : "ageGroup";
+  assignState.step = a.ageGroup ? "rotaDoc" : "ageGroup";
   renderAssign();
 }
 
@@ -927,6 +984,11 @@ function updateNurseLeaveCheck(){
   let hasDuty=false, hrs=null;
   if(dv){const dt=new Date(dv); if(!isNaN(dt.getTime())){hasDuty=true; hrs=Math.round(((dt-new Date())/3600000)*10)/10;}}
   if(!sv&&!ev&&!hasDuty){out.className="leave-out"; out.innerHTML="請輸入長假日期（如有）及下次當值時間，系統將即時計算是否符合 48 小時內當值。"; return;}
+  if(hasDuty && hrs < -0.5){
+    out.className="leave-out off";
+    out.innerHTML=`<b>⚠️ 時間輸入異常</b>：所選下次當值時間為過去時間（${Math.abs(hrs)} 小時前），請重新核對並選擇即將當值的日期及時間。`;
+    return;
+  }
   const within48 = hasDuty && hrs <= NURSE_RULES.dutyWindowHours;
   const hTxt = hasDuty ? (hrs<=0 ? "現正／即將當值（≤0 小時）" : `${hrs} 小時後`) : "未填寫";
   if(isLong && !within48){out.className="leave-out off"; out.innerHTML=`<b>⚠️ 長假 Off-Rota（不可編配）</b>：放假 <b>${days} 日</b>（≥7 日）且下次當值為 <b>${hTxt}</b>（非 48 小時內復工）。`;}
@@ -981,19 +1043,19 @@ function detectAdmissionContext(){
   const badges = [];
   if(isNewToMHS) badges.push({t:"已承接：New to MHS（自動設 Non-CD case・CC・全新症無門診）"});
   if(isCD) badges.push({t:"已承接：Form 12（自動設 Legal Status: F12、CD Status: CD case）", warn:true});
-  if(isKH28d) badges.push({t:"已承接：KH 出院 ≤28 日且無其他 OPD（自動設 KPOU 舊症，跳過門診題改按住址判別 +1）"});
+  if(isKH28d) badges.push({t:"已承接：KH 出院 ≤28 日且無其他 OPD（直入 1 年內 KPOU 舊症，問 14 日再入院及按住址判 +1）"});
   if(isCapPreset) badges.push({t:`已承接：${capPresetLabel}（預設 Team 1 CAP 症）`});
   if(isKccKecOpd) badges.push({t:"已承接：過去 12 個月有精神科門診覆診紀錄"});
-  if(isDefaultOver1y) badges.push({t:"已承接：PSY FU default >1 年（無有效門診覆診，改按住址判別 +1）"});
+  if(isDefaultOver1y) badges.push({t:"已承接：PSY FU default >1 年（近 1 年無門診，將核對 1–2 年前 KHPC 或按住址判 +1）"});
   return {isNewToMHS, isKH28d, isKccKecOpd, isDefaultOver1y, isCD, isCapPreset, capPresetLabel, badges};
 }
 
 function initAssignState(){
   const ctx=detectAdmissionContext(), ans={};
   let first="legalStatus";
-  if(ctx.isNewToMHS){ans.cdStatus="non_cd"; ans.scsStatus="CC"; ans.kpou1y="no"; ans.opdFu="none";}
+  if(ctx.isNewToMHS){ans.cdStatus="non_cd"; ans.scsStatus="CC"; ans.kpou1y="no"; ans.opdFu="none"; ans.khpc2y="no";}
   else if(ctx.isCD){ans.legalStatus="F12"; ans.cdStatus="cd"; first="scsStatus";}
-  if(ctx.isKH28d){ans.kpou1y="yes"; ans.opdFu="none";}
+  if(ctx.isKH28d){ans.kpou1y="yes"; ans.opdFu="none"; ans.khpc2y="no";}
   else if(ctx.isDefaultOver1y){ans.opdFu="none";}
   if(ctx.isCapPreset){ans.ageGroup="cap";}
   return {ctx, step:first, ans, trail:[], hist:[], offRotaCodes:[], jtSkippedCodes:[], skippedNurses:[], picking:false};
@@ -1020,45 +1082,90 @@ function openAssignMode(){
   panel.scrollIntoView({block:"start", behavior:(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)?"auto":"smooth"});
 }
 
-function resetAssign(){closeRemarkModal(); closeJtModal(); closeLeaveModal(); closeNurseLeaveModal(); closeTreeModal(); assignState=initAssignState(); renderAssign();}
+function resetAssign(){closeRemarkModal(); closeJtModal(); closeAuditModal(); closeLeaveModal(); closeNurseLeaveModal(); closeTreeModal(); assignState=initAssignState(); renderAssign();}
 function assignBack(){
   if(!assignState||assignState.picking||!assignState.hist.length) return;
-  closeRemarkModal(); closeJtModal(); closeLeaveModal(); closeNurseLeaveModal(); closeTreeModal();
+  closeRemarkModal(); closeJtModal(); closeAuditModal(); closeLeaveModal(); closeNurseLeaveModal(); closeTreeModal();
   const prev=assignState.hist.pop();
   assignState.step=prev.step; assignState.ans=prev.ans; assignState.trail=prev.trail;
   assignState.offRotaCodes=prev.offRotaCodes||[]; assignState.jtSkippedCodes=prev.jtSkippedCodes||[]; assignState.skippedNurses=prev.skippedNurses||[];
   renderAssign();
 }
 
+function isKhpcRoute(a){
+  return a.opdFu === "khpc" || (a.opdFu === "none" && a.khpc2y === "yes");
+}
+
 function routeToPool(a, ctx){
-  if(ctx.isCapPreset){a.ageGroup="cap"; return (a.opdFu==="none"&&!a.address)?"address":"rotaDoc";}
-  if(a.ageGroup) return (a.opdFu==="none"&&!a.address)?"address":"rotaDoc";
+  const needAddr = (a.opdFu === "none" && a.khpc2y !== "yes" && !a.address);
+  if(ctx.isCapPreset){ a.ageGroup = "cap"; return needAddr ? "address" : "rotaDoc"; }
+  if(a.ageGroup) return needAddr ? "address" : "rotaDoc";
   return "ageGroup";
 }
 
 function nextAssignStep(step){
   const a=assignState.ans, ctx=assignState.ctx;
-  if(step==="legalStatus"){if(ctx.isNewToMHS) return ctx.isCapPreset?"address":"ageGroup"; return a.legalStatus==="F12"?"scsStatus":"cdStatus";}
+  if(step==="legalStatus"){
+    if(ctx.isNewToMHS) return ctx.isCapPreset ? "address" : "ageGroup";
+    return a.legalStatus==="F12" ? "scsStatus" : "cdStatus";
+  }
   if(step==="cdStatus") return "scsStatus";
-  if(step==="scsStatus") return a.kpou1y==="yes"?"oldTeam":"kpou1y";
-  if(step==="kpou1y"){if(a.kpou1y==="yes") return "oldTeam"; return a.opdFu==="none"?routeToPool(a,ctx):"opdFu";}
-  if(step==="oldTeam") return a.oldTeam==="left"?(a.opdFu==="none"?routeToPool(a,ctx):"opdFu"):"oldDoc";
-  if(step==="oldDoc") return (a.oldDocStatus==="left"||a.oldDocStatus==="jt_skip")?(a.opdFu==="none"?routeToPool(a,ctx):"opdFu"):"within14";
-  if(step==="within14") return a.opdFu==="none"?"address":"opdFu";
+  if(step==="scsStatus"){
+    if(ctx.isKH28d) return "oldTeam";
+    if(ctx.isDefaultOver1y) return "khpc2y";
+    return "opdFu";
+  }
   if(step==="opdFu"){
-    const oldFixed = (a.kpou1y==="yes" && a.oldDocStatus==="active" && !a.fixedDocOffRota);
-    if(a.opdFu==="none") return "address";
-    if(oldFixed){a.leaveStatus="old_skip"; return "nurseSelect";}
-    if(a.opdFu==="khpc") return "khpcTeam";
+    if(a.opdFu==="khpc") return "khpcWithin14";
+    if(a.opdFu==="none") return "khpc2y";
+    return "kpou1y";
+  }
+  if(step==="khpc2y"){
+    if(a.khpc2y==="yes") return "khpcWithin14";
+    return "kpou1y";
+  }
+  if(step==="khpcWithin14"){
+    if(a.switchToTier2) return "oldTeam";
+    return "khpcTeam";
+  }
+  if(step==="khpcTeam"){
+    if(a.switchToTier2) return "oldTeam";
+    return a.khpcTeam==="rota" ? routeToPool(a,ctx) : "khpcDoc";
+  }
+  if(step==="khpcDoc"){
+    if(a.switchToTier2) return "oldTeam";
+    if(a.khpcDocInpt==="no" || a.khpcJtSkip) return routeToPool(a,ctx);
+    a.leaveStatus="khpc_skip";
+    return "nurseSelect";
+  }
+  if(step==="kpou1y"){
+    if(a.kpou1y==="yes") return "oldTeam";
     return routeToPool(a,ctx);
   }
-  if(step==="khpcTeam") return a.khpcTeam==="rota"?routeToPool(a,ctx):"khpcDoc";
-  if(step==="khpcDoc"){if(a.khpcDocInpt==="no"||a.khpcJtSkip) return routeToPool(a,ctx); a.leaveStatus="khpc_skip"; return "nurseSelect";}
-  if(step==="ageGroup") return (a.opdFu==="none"&&!a.address)?"address":"rotaDoc";
-  if(step==="address"){const oldFixed=(a.kpou1y==="yes"&&a.oldDocStatus==="active"&&!a.fixedDocOffRota); if(oldFixed){a.leaveStatus="old_skip"; return "nurseSelect";} return routeToPool(a,ctx);}
-  if(step==="rotaDoc") return a.selectedDoc?"leaveCheck":"nurseSelect";
+  if(step==="oldTeam"){
+    return a.oldTeam==="left" ? routeToPool(a,ctx) : "oldDoc";
+  }
+  if(step==="oldDoc"){
+    if(a.oldDocStatus==="left" || a.oldDocStatus==="jt_skip") return routeToPool(a,ctx);
+    return "within14";
+  }
+  if(step==="within14"){
+    if(a.opdFu==="none" && !a.address) return "address";
+    a.leaveStatus="old_skip";
+    return "nurseSelect";
+  }
+  if(step==="ageGroup"){
+    const needAddr = (a.opdFu==="none" && a.khpc2y!=="yes" && !a.address);
+    return needAddr ? "address" : "rotaDoc";
+  }
+  if(step==="address"){
+    const oldFixed = (a.kpou1y==="yes" && a.oldDocStatus==="active" && !!a.fixedDoc);
+    if(oldFixed){ a.leaveStatus="old_skip"; return "nurseSelect"; }
+    return routeToPool(a,ctx);
+  }
+  if(step==="rotaDoc") return a.selectedDoc ? "leaveCheck" : "nurseSelect";
   if(step==="leaveCheck") return "nurseSelect";
-  if(step==="nurseSelect") return (a.selectedNurseId&&a.selectedNurseId!=="undecided")?"nurseDutyCheck":"result";
+  if(step==="nurseSelect") return (a.selectedNurseId && a.selectedNurseId!=="undecided") ? "nurseDutyCheck" : "result";
   return "result";
 }
 
@@ -1070,27 +1177,95 @@ function commitAssignPick(val, label, btnEl, extra){
   const bb=panel.querySelector(".aback"); if(bb){bb.disabled=true;bb.style.pointerEvents="none";}
   assignState.hist.push(snapAssign());
   const curStep=assignState.step;
-  const qText = curStep==="rotaDoc"?"請選擇／確認所屬主診醫生及最終 Team Code：":(curStep==="nurseSelect"?"請選擇病房專責護士（Primary Nurse）：":getAssignStepConfig(curStep).q);
+  const qText = curStep==="rotaDoc" ? "請選擇／確認所屬主診醫生及最終 Team Code：" : (curStep==="nurseSelect" ? "請選擇病房專責護士（Primary Nurse）：" : getAssignStepConfig(curStep).q);
   assignState.ans[curStep]=val;
   if(extra) Object.assign(assignState.ans, extra);
   assignState.trail.push({q:qText, a:label});
   setTimeout(()=>{
     if(!assignState) return;
     assignState.picking=false;
-    assignState.step=nextAssignStep(curStep);
-    renderAssign();
-    if(assignState.step==="result") openTreeModal();
+    try {
+      assignState.step=nextAssignStep(curStep);
+      renderAssign();
+      if(assignState.step==="result") openTreeModal();
+    } catch (err) {
+      const p=document.getElementById("assignPanel");
+      if(p){
+        p.innerHTML=`<div class="ar-alert danger"><b>⚠️ 編症步驟異常</b><br>${String(err && err.message ? err.message : err)}</div><div class="navrow"><button type="button" class="back aback" onclick="assignBack()">上一步</button><button type="button" class="back" onclick="resetAssign()">重設編症</button></div>`;
+      }
+    }
   }, UI.nextDelay);
 }
 
 function assignPick(val, label, btnEl){
   if(!assignState||assignState.picking) return;
-  const s=assignState.step;
+  const s=assignState.step, a=assignState.ans;
   if(s==="legalStatus"){commitAssignPick(val,label,btnEl,val==="F12"?{cdStatus:"cd"}:null); return;}
+  if(s==="khpcWithin14"){
+    const has1y = (val==="yes_14" || val==="yes_over14");
+    const extra = {within14: val==="yes_14"?"yes":"no", kpou1y: has1y?"yes":"no", switchToTier2:false};
+    /* Rare Anomaly #1 (Case B): 1-2y KHPC + 1y KPOU inpatient */
+    if(a.khpc2y==="yes" && has1y){
+      openAuditModal(
+        "⚠️ 罕見情況（情況 B）— 請人工審查",
+        `病人近 1 年無門診覆診，但 <b>1–2 年前曾覆診 KHPC</b>，同時 <b>過去 1 年內曾於 KPOU 留院</b>。<br><br>正常情況下，過去 1 年留院時理應已編回該 KHPC 門診醫生或其代收醫生。請人工核對 CMS 上次留院主診是否一致或曾轉組：`,
+        [
+          {text:"✅ 按預設規則繼續（第 1 層 KHPC OPD 優先，Team 不加 1）", cls:"mbtn-ok", onClick:()=>{ commitAssignPick(val, label+"（經人工審查維持 KHPC 優先）", btnEl, Object.assign(extra,{auditTriggered:true})); }},
+          {text:"↪️ 人工覆核後改編回 1 年內 KPOU 留院舊醫生（第 2 層）", cls:"mbtn-warn", onClick:()=>{ commitAssignPick(val, label+"（人工覆核改走第 2 層舊留院醫生）", btnEl, {within14:val==="yes_14"?"yes":"no", kpou1y:"yes", khpc2y:"no", switchToTier2:true, auditTriggered:true}); }},
+          {text:"返回重選", cls:"mbtn-cancel", onClick:()=>{}}
+        ],
+        false
+      );
+      return;
+    }
+    commitAssignPick(val, label, btnEl, extra);
+    return;
+  }
+  if(s==="khpcTeam"){
+    if(val==="rota"){
+      /* Rare Anomaly #2: HI/MRET/left + 1y KPOU inpatient */
+      if(a.kpou1y==="yes"){
+        openAuditModal(
+          "⚠️ 罕見情況（離職／HI・MRET ＋ 1 年內 KPOU）— 請人工審查",
+          `病人 KHPC 門診醫生已離職或屬 <b>HI / MRET</b>，同時 <b>過去 1 年內曾於 KPOU 留院</b>。<br><br>系統預設將轉入公海按年齡組別 Rota（維持 KCC 不加 1），請人工核對 CMS 上次留院主診與門診交接紀錄：`,
+          [
+            {text:"✅ 按預設規則繼續（轉入公海按組別 Rota，維持不加 1）", cls:"mbtn-ok", onClick:()=>{ commitAssignPick(val, label+"（經人工審查入公海 Rota）", btnEl, {khpcDocInpt:"no", switchToTier2:false, auditTriggered:true}); }},
+            {text:"↪️ 人工覆核後改編回 1 年內 KPOU 留院舊醫生（第 2 層）", cls:"mbtn-warn", onClick:()=>{ commitAssignPick(val, label+"（人工覆核改走第 2 層舊留院醫生）", btnEl, {khpcDocInpt:"no", khpc2y:"no", opdFu:a.opdFu==="khpc"?"other_opd":a.opdFu, switchToTier2:true, auditTriggered:true}); }},
+            {text:"返回重選", cls:"mbtn-cancel", onClick:()=>{}}
+          ],
+          false
+        );
+        return;
+      }
+      commitAssignPick(val, label, btnEl, {khpcDocInpt:"no", switchToTier2:false});
+      return;
+    }
+    commitAssignPick(val, label, btnEl, {khpcDocInpt:"yes", switchToTier2:false});
+    return;
+  }
+  if(s==="khpcDoc"){
+    if(val==="rota"){
+      if(a.kpou1y==="yes"){
+        openAuditModal(
+          "⚠️ 罕見情況（離職／HI・MRET ＋ 1 年內 KPOU）— 請人工審查",
+          `病人 KHPC 門診醫生已離職或屬 <b>HI / MRET</b>，同時 <b>過去 1 年內曾於 KPOU 留院</b>。<br><br>系統預設將轉入公海按年齡組別 Rota（維持 KCC 不加 1），請人工核對 CMS 上次留院主診與門診交接紀錄：`,
+          [
+            {text:"✅ 按預設規則繼續（轉入公海按組別 Rota，維持不加 1）", cls:"mbtn-ok", onClick:()=>{ commitAssignPick(val, label+"（經人工審查入公海 Rota）", btnEl, {khpcDocInpt:"no", khpcJtSkip:false, fixedDoc:null, coverInfo:null, jtOverride:false, switchToTier2:false, auditTriggered:true}); }},
+            {text:"↪️ 人工覆核後改編回 1 年內 KPOU 留院舊醫生（第 2 層）", cls:"mbtn-warn", onClick:()=>{ commitAssignPick(val, label+"（人工覆核改走第 2 層舊留院醫生）", btnEl, {khpcDocInpt:"no", khpcJtSkip:false, fixedDoc:null, coverInfo:null, jtOverride:false, khpc2y:"no", opdFu:a.opdFu==="khpc"?"other_opd":a.opdFu, switchToTier2:true, auditTriggered:true}); }},
+            {text:"返回重選", cls:"mbtn-cancel", onClick:()=>{}}
+          ],
+          false
+        );
+        return;
+      }
+      commitAssignPick(val, label, btnEl, {khpcDocInpt:"no", khpcJtSkip:false, fixedDoc:null, coverInfo:null, jtOverride:false, switchToTier2:false});
+      return;
+    }
+    selectDoctorUnified(val, "khpcDoc", btnEl);
+    return;
+  }
   if(s==="oldTeam"){commitAssignPick(val,label,btnEl,val==="left"?{oldDocStatus:"left"}:null); return;}
   if(s==="oldDoc"){if(val==="left") commitAssignPick(val,label,btnEl,{oldDocStatus:"left",fixedDoc:null,coverInfo:null,jtOverride:false}); else selectDoctorUnified(val,"oldDoc",btnEl); return;}
-  if(s==="khpcTeam"){commitAssignPick(val,label,btnEl,val==="rota"?{khpcDocInpt:"no"}:{khpcDocInpt:"yes"}); return;}
-  if(s==="khpcDoc"){if(val==="rota") commitAssignPick(val,label,btnEl,{khpcDocInpt:"no",khpcJtSkip:false,fixedDoc:null,coverInfo:null,jtOverride:false}); else selectDoctorUnified(val,"khpcDoc",btnEl); return;}
   if(s==="leaveCheck"){if(val==="check_modal"){openLeaveModal("leaveCheck");return;} if(val==="off"){handleOffRotaDeferral(label);return;} commitAssignPick(val,label,btnEl,{leaveStatus:"on"}); return;}
   if(s==="nurseDutyCheck"){if(val==="check_modal"){openNurseLeaveModal();return;} if(val==="skip_48h"){skipSelectedNurse("48 小時內無當值（暫時跳過）");return;} if(val==="skip_long"){skipSelectedNurse("長假 ≥7 日 Off-Rota");return;} commitAssignPick(val,label,btnEl,{nurseDutyStatus:"on_48h"}); return;}
   commitAssignPick(val,label,btnEl,null);
@@ -1109,6 +1284,16 @@ function pickPrimaryNurse(id, btnEl){
   commitAssignPick(id, `${n.name}（${n.rank}${n.prcc?"・"+n.prcc:""}）`, btnEl, {selectedNurseId:id, nurseDutyStatus:null});
 }
 
+function buildDocStepOptions(teamCode, allowRemark, a){
+  const list = MO_LIST[teamCode] || [];
+  return list.map(d => {
+    const jt = isDocRestricted(d, a.cdStatus, a.scsStatus) ? `<span class="btn-jt">IC✗/CD✗</span>` : "";
+    const mt = d.rank ? ` [${d.rank}${d.opd?"・"+d.opd:""}]` : "";
+    const cv = (allowRemark && d.coverRule) ? `<span class="btn-sub">↪ OPD Remark: ${d.coverRule.label}</span>` : "";
+    return {v:d.code, l:`${d.name}${mt}${jt}<span class="btn-code">${d.code}</span>${cv}`, plain:`${d.name} (${d.code})`};
+  });
+}
+
 function getAssignStepConfig(step){
   const a=assignState.ans, ctx=assignState.ctx;
   if(step==="legalStatus"){
@@ -1117,56 +1302,111 @@ function getAssignStepConfig(step){
   }
   if(step==="cdStatus") return {q:"病人是否為 CD（Conditional Discharge 有條件出院）個案？", d:"CD 病人即使以 Vol 或 F123 入院，部分 JT 醫生（CD ✗）仍不應收治。", o:[{v:"non_cd",l:"Non-CD case（非有條件出院個案）"},{v:"cd",l:"CD case（有條件出院個案）"}]};
   if(step==="scsStatus") return {q:"病人的 SCS（暴力傾向評估）級別為：", d:"CC：無暴力傾向紀錄｜SC：有暴力傾向紀錄｜IC：有嚴重傷人暴力傾向紀錄（部分 JT 醫生 IC ✗ 不可收治）", o:[{v:"CC",l:"CC — Conventional Care（無暴力傾向紀錄）"},{v:"SC",l:"SC — Special Care（有暴力傾向紀錄）"},{v:"IC",l:"IC — Intensive Care（有嚴重傷人暴力傾向紀錄）"}]};
-  if(step==="kpou1y") return {q:"病人有沒有一年內曾在九龍醫院精神科(KPOU)留院的紀錄？", d:"如一年內曾在九龍醫院精神科(KPOU)留院屬舊症，優先編回原主診醫生。", o:[{v:"yes",l:"有 （病人一年內曾接受KPOU in-pt留院服務）"},{v:"no",l:"沒有 （病人一年內沒有接受任何KPOU in-pt留院服務）"}]};
-  if(step==="oldTeam") return {q:"病人上次在九龍醫院留醫的負責醫生屬於：", d:"一年內有留院紀錄的病人請優先編給所屬舊醫生", o:[{v:"CAP",l:"Team 1 — CAP（兒童精神科）"},{v:"GAA",l:"Team 2 — GAA（成人精神科）"},{v:"GAB",l:"Team 3 — GAB（成人精神科）"},{v:"CLT",l:"Team 4 — CLT"},{v:"PGT",l:"Team 5 — PGT（老人精神科）"},{v:"left",l:"不確定／暫未查到（轉入公海／核對門診）"}]};
-  if(step==="oldDoc"){
-    const list=MO_LIST[a.oldTeam]||[];
-    return {
-      q:`上次負責醫生是誰？（${TEAM_META[a.oldTeam].num} ${a.oldTeam}）`,
-      d:`名單依 ${ROSTER_META.moTableDate} MO Code，Remark 代收及 IC／CD 限制依 ${ROSTER_META.rotaListDate} Rota List。`,
-      o:list.map(d=>{
-        const jt=isDocRestricted(d,a.cdStatus,a.scsStatus)?`<span class="btn-jt">IC✗/CD✗</span>`:"";
-        const mt=d.rank?` [${d.rank}${d.opd?"・"+d.opd:""}]`:"";
-        const cv=d.coverRule?`<span class="btn-sub">↪ Remark: ${d.coverRule.label}</span>`:"";
-        return {v:d.code, l:`${d.name}${mt}${jt}<span class="btn-code">${d.code}</span>${cv}`, plain:`${d.name} (${d.code})`};
-      }).concat([{v:"left", l:"原舊醫生已離職／不在名單上 → 入公海"}])
-    };
-  }
-  if(step==="within14") return {q:"是否出院 14 日內再入院？", d:"14 日內再入院仍編回舊醫生，但不佔 Rota 名額；超過 14 日仍佔名額。", o:[{v:"yes",l:"是（14 日內再入院 → 不佔 Rota 名額）"},{v:"no",l:"否（超過 14 日 → 佔 Rota 名額）"}]};
-  if(step==="opdFu"){
-    const opts=[{v:"khpc",l:"KHPC（九龍醫院精神科門診 — KCC，不加 1）"},{v:"kec",l:"YFSMC / UCHPC / TKOPC（九龍東門診 — KEC，Team 加 1）"},{v:"other_opd",l:"Non-KC / Non-KE（九龍中／九龍東以外門診，不加 1）"}];
-    if(!ctx.isKccKecOpd) opts.push({v:"none",l:"沒有門診覆診（全新症／一年內無 FU → 按住址判別）"});
-    return {q:"病人過去一年在哪一間精神科門診覆診（FU OPD）？", d:"有門診覆診者優先按門診聯網判別是否加 1（不跟急症室來源）。", o:opts};
-  }
-  if(step==="khpcTeam") return {q:"該門診醫生是否仍在職及負責病房in-pt服務？請選擇所屬 Team：", d:"OPD門診舊症優先編配給相關門診醫生；部分門診醫生不處理In-pt服務/該醫生已離職的情況下則按公海rota順序編排", o:[{v:"CAP",l:"Team 1 — CAP（兒童精神科）"},{v:"GAA",l:"Team 2 — GAA（成人精神科）"},{v:"GAB",l:"Team 3 — GAB（成人精神科）"},{v:"CLT",l:"Team 4 — CLT"},{v:"PGT",l:"Team 5 — PGT（老人精神科）"},{v:"rota",l:"該門診醫生不收 in-pt／已離職／HI・MRET → 入公海按 GA Rota"}]};
-  if(step==="khpcDoc"){
-    const list=MO_LIST[a.khpcTeam]||[];
-    return {
-      q:`KHPC 門診醫生／OPD Code 是誰？（${TEAM_META[a.khpcTeam].num} ${a.khpcTeam}）`,
-      d:"OPD門診舊症優先編配給相關門診醫生；部分門診醫生不處理In-pt服務/該醫生已離職的情況下則按公海rota順序編排",
-      o:list.map(d=>{
-        const jt=isDocRestricted(d,a.cdStatus,a.scsStatus)?`<span class="btn-jt">IC✗/CD✗</span>`:"";
-        const mt=d.rank?` [${d.rank}${d.opd?"・"+d.opd:""}]`:"";
-        const cv=d.coverRule?`<span class="btn-sub">↪ Remark: ${d.coverRule.label}</span>`:"";
-        return {v:d.code, l:`${d.name}${mt}${jt}<span class="btn-code">${d.code}</span>${cv}`, plain:`${d.name} (${d.code})`};
-      }).concat([{v:"rota", l:"該門診醫生不收 in-pt／已離職／HI・MRET → 入公海按 GA Rota"}])
-    };
-  }
-  if(step==="ageGroup"){
-    const opts=[{v:"cap",l:"18 歲以下（Team 1 CAP）"},{v:"adult",l:"18–64 歲（Team 2 GAA / Team 3 GAB 共用成人 Rota）"}];
-    if(!ctx.isNewToMHS && (a.oldTeam==="GAA"||a.oldTeam==="GAB"||a.opdFu!=="none")){
-      opts.push({v:"pgt_keep_ga",l:"65 歲或以上 — 原由成人組（GA）跟進"});
-      opts.push({v:"pgt",l:"65 歲或以上 — 新症／非成人組（Team 5 PGT）"});
-    } else {opts.push({v:"pgt",l:"65 歲或以上 — 新症／非成人組（Team 5 PGT）"});}
-    return {q:"病人年齡組別？", d:"18 歲以下 → CAP；18–64 歲 → GAA / GAB 共用成人 Rota；65 歲或以上 → PGT（原由成人組 GA 跟進者維持成人組）。", o:opts};
-  }
-  if(step==="address") return {q:"病人住址是否屬於KEC/九龍東聯網轄下範圍？", d:`KEC/九龍東聯網轄下範圍：${YFSPC_AREAS}`, o:[{v:"yfspc",l:"是（醫生team code 加上1字）"},{v:"outside",l:"否（醫生team code 不用更改）"},{v:"unknown",l:"暫未知住址／無固定住址（先不加 1，待核實）"}]};
+  if(step==="opdFu") return {
+    q:"病人過去一年在哪一間精神科門診覆診（FU OPD）？",
+    d:"第 1 優先：過去一年有於 KHPC 覆診 → 直接按 KHPC OPD 編症（優先於 KPOU 留院舊醫生，Team 不加 1）。",
+    o:[
+      {v:"khpc",l:"KHPC（九龍醫院精神科門診 — KCC，不加 1）"},
+      {v:"kec",l:"YFSMC / UCHPC / TKOPC（九龍東門診 — KEC，Team 加 1）"},
+      {v:"other_opd",l:"Non-KC / Non-KE（九龍中／九龍東以外門診，不加 1）"},
+      {v:"none",l:"沒有任何門診就診紀錄（改按 1–2 年前 KHPC 或住址判別）"}
+    ]
+  };
+  if(step==="khpc2y") return {
+    q:"過去 1 年無門診覆診：病人 1–2 年前曾否於 KHPC（九龍醫院精神科門診）覆診？",
+    d:"如 2 年內曾覆診過 KHPC，即使超過 1 年沒覆診，仍優先編排給原 KHPC OPD 醫生（Team 不加 1）。",
+    o:[
+      {v:"yes",l:"有（1–2 年前曾於 KHPC 覆診 → 仍按 KHPC OPD 優先編症，Team 不加 1）"},
+      {v:"no",l:"沒有（1–2 年前亦無 KHPC 覆診）"}
+    ]
+  };
+  if(step==="khpcWithin14") return {
+    q:"病人過去一年曾否於 KPOU 留院，及是否出院 14 日內再入院？",
+    d:"KHPC 門診舊症同樣按「是否 KPOU 出院 14 日內再入院」決定佔不佔 Rota（≤14 日不佔 Rota，>14 日或無留院佔 Rota）。",
+    o:[
+      {v:"yes_14",l:"是，KPOU 出院 14 日內再入院（不佔 Rota 名額）"},
+      {v:"yes_over14",l:"過去 1 年曾住 KPOU，但已超過 14 日（佔 Rota 名額）"},
+      {v:"no_kpou",l:"一年內沒有 KPOU 留院紀錄（佔 Rota 名額）"}
+    ]
+  };
+  if(step==="khpcTeam") return {
+    q:"病人 KHPC 門診醫生／OPD Code 屬於哪個 Team？",
+    d:"KHPC 門診優先編配給相關門診醫生（Team 2–4 按 Rota List OPD Remark 代收；已離職或 HI / MRET 轉公海按年齡組別 Rota）。",
+    o:[
+      {v:"CAP",l:"Team 1 — CAP（兒童精神科）"},
+      {v:"GAA",l:"Team 2 — GAA（成人精神科）"},
+      {v:"GAB",l:"Team 3 — GAB（成人精神科）"},
+      {v:"CLT",l:"Team 4 — CLT"},
+      {v:"PGT",l:"Team 5 — PGT（老人精神科）"},
+      {v:"rota",l:"門診醫生已離職／屬 HI・MRET → 轉入公海按組別 Rota"}
+    ]
+  };
+  if(step==="khpcDoc") return {
+    q:`KHPC 門診醫生／OPD Code 是誰？（${TEAM_META[a.khpcTeam].num} ${a.khpcTeam}）`,
+    d:`僅 KHPC 門診路徑會觸發 ${ROSTER_META.rotaListDate} Rota List OPD Remark 代收；即使門診醫生休假亦固定編給該醫生（免查 Off-Rota）。`,
+    o:buildDocStepOptions(a.khpcTeam, true, a).concat([{v:"rota", l:"門診醫生已離職／屬 HI・MRET → 轉入公海按組別 Rota"}])
+  };
+  if(step==="kpou1y") return {
+    q:"病人有沒有一年內曾在九龍醫院精神科(KPOU)留院的紀錄？",
+    d:"非 KHPC 覆診個案：如一年內曾於 KPOU 留院，編回上次留院主診醫生（不套用 OPD Remark）。",
+    o:[
+      {v:"yes",l:"有（一年內曾於 KPOU 留院 → 編回上次留院舊醫生）"},
+      {v:"no",l:"沒有（一年內無 KPOU 留院 → 按年齡入公海 Rota）"}
+    ]
+  };
+  if(step==="oldTeam") return {
+    q:"病人上次在九龍醫院留醫的負責醫生屬於：",
+    d:"第 2 層（1 年內 KPOU 留院舊症）：直接編回上次留院醫生，絕不觸發任何 OPD Remark 代收。",
+    o:[
+      {v:"CAP",l:"Team 1 — CAP（兒童精神科）"},
+      {v:"GAA",l:"Team 2 — GAA（成人精神科）"},
+      {v:"GAB",l:"Team 3 — GAB（成人精神科）"},
+      {v:"CLT",l:"Team 4 — CLT"},
+      {v:"PGT",l:"Team 5 — PGT（老人精神科）"},
+      {v:"left",l:"不確定／上次醫生已離職 → 轉入公海按年齡組別 Rota"}
+    ]
+  };
+  if(step==="oldDoc") return {
+    q:`上次 KPOU 留院負責醫生是誰？（${TEAM_META[a.oldTeam].num} ${a.oldTeam}）`,
+    d:"留院舊症直接編回上次負責醫生（絕不套用 KHPC OPD Remark 代收，亦免查醫生放假 Off-Rota）。",
+    o:buildDocStepOptions(a.oldTeam, false, a).concat([{v:"left", l:"原舊醫生已離職／不在名單上 → 轉入公海按年齡組別 Rota"}])
+  };
+  if(step==="within14") return {
+    q:"是否出院 14 日內再入院？",
+    d:"14 日內再入院仍編回舊醫生，但不佔 Rota 名額；超過 14 日仍佔名額。",
+    o:[
+      {v:"yes",l:"是（14 日內再入院 → 不佔 Rota 名額）"},
+      {v:"no",l:"否（超過 14 日 → 佔 Rota 名額）"}
+    ]
+  };
+  if(step==="ageGroup") return {
+    q:"病人年齡組別？",
+    d:"公海 Rota 按年齡硬分組：18 歲以下 → Team 1 CAP；18–64 歲 → Team 2 GAA / Team 3 GAB 共用成人 Rota；65 歲或以上 → Team 5 PGT。",
+    o:[
+      {v:"cap",l:"18 歲以下（Team 1 CAP）"},
+      {v:"adult",l:"18–64 歲（Team 2 GAA / Team 3 GAB 共用成人 Rota）"},
+      {v:"pgt",l:"65 歲或以上（Team 5 PGT）"}
+    ]
+  };
+  if(step==="address") return {
+    q:"病人住址是否屬於KEC/九龍東聯網轄下範圍？",
+    d:`KEC/九龍東聯網轄下範圍：${YFSPC_AREAS}`,
+    o:[
+      {v:"yfspc",l:"是（醫生team code 加上1字）"},
+      {v:"outside",l:"否（醫生team code 不用更改）"},
+      {v:"unknown",l:"暫未知住址／無固定住址（先不加 1，待核實）"}
+    ]
+  };
   if(step==="leaveCheck"){
     const r=computeAssignResult();
     return {
       q:"請核對最新醫生時間表：所屬醫生現時有否休假（Off-Rota）？",
       d:`目前擬編配：${r.teamDisplay} ｜ ${r.doctorDisplay}\n連續 3 個工作天（不計星期六日）起 Off-Rota 不收症｜Cut-off：放假前最後工作天 12:00｜Resume：假期完結翌日 00:00。`,
-      o:[{v:"on",l:"已核對時間表 — 醫生正常當值 → 繼續編排專責護士"},{v:"check_modal",l:"📅 需要核對休假日期 → 彈出醫生放假檢查器"},{v:"off",l:"醫生正在 Off-Rota 休假 → 順延公海按 Rota 改選醫生"}]
+      o:[
+        {v:"on",l:"已核對時間表 — 醫生正常當值 → 繼續編排專責護士"},
+        {v:"check_modal",l:"📅 需要核對休假日期 → 彈出醫生放假檢查器"},
+        {v:"off",l:"醫生正在 Off-Rota 休假 → 順延公海按 Rota 改選醫生"}
+      ]
     };
   }
   if(step==="nurseDutyCheck"){
@@ -1174,7 +1414,12 @@ function getAssignStepConfig(step){
     return {
       q:`請核對 ${NURSE_RULES.unit} 病房更表：${n?n.name:"該同事"} 48 小時內會否當值／有無放長假？`,
       d:"規則：須確保該同事 48 小時內會當值，否則暫時跳過；放一星期（7 日）或以上長假直接 Off-Rota，除非 48 小時內復工當值。",
-      o:[{v:"on_48h",l:"已核對更表 — 該同事 48 小時內會當值 → 完成編症並顯示決策樹"},{v:"check_modal",l:"📅 需要核對 48 小時當值／長假（≥7 日）→ 彈出護士更表檢查器"},{v:"skip_48h",l:"該同事 48 小時內無當值 → 暫時跳過並改選下一位"},{v:"skip_long",l:"該同事放長假 ≥7 日（且 48 小時內未復工）→ Off-Rota 改選下一位"}]
+      o:[
+        {v:"on_48h",l:"已核對更表 — 該同事 48 小時內會當值 → 完成編症並顯示決策樹"},
+        {v:"check_modal",l:"📅 需要核對 48 小時當值／長假（≥7 日）→ 彈出護士更表檢查器"},
+        {v:"skip_48h",l:"該同事 48 小時內無當值 → 暫時跳過並改選下一位"},
+        {v:"skip_long",l:"該同事放長假 ≥7 日（且 48 小時內未復工）→ Off-Rota 改選下一位"}
+      ]
     };
   }
   return {q:"",d:"",o:[]};
@@ -1183,9 +1428,10 @@ function getAssignStepConfig(step){
 function computeAssignResult(){
   const a=assignState.ans, ctx=assignState.ctx, reasons=[];
   const needStrict=(a.scsStatus==="IC"||a.cdStatus==="cd");
+  const khpcRoute=isKhpcRoute(a);
   let addOne=false, plusReason="";
-  if(a.opdFu==="kec"){addOne=true; plusReason="於九龍東門診（YFSMC / UCHPC / TKOPC）覆診 → 醫生 Team Code 加 1。";}
-  else if(a.opdFu==="khpc"){addOne=false; plusReason="於九龍中 KHPC 門診覆診 → 不加 1。";}
+  if(khpcRoute){addOne=false; plusReason=a.opdFu==="khpc"?"第 1 層（1 年內 KHPC 門診）→ Team 不加 1。":"第 1 層（1–2 年前 KHPC 門診優先）→ Team 不加 1。";}
+  else if(a.opdFu==="kec"){addOne=true; plusReason="於九龍東門診（YFSMC / UCHPC / TKOPC）覆診 → 醫生 Team Code 加 1。";}
   else if(a.opdFu==="other_opd"){addOne=false; plusReason="於 Non-KC / Non-KE 門診覆診 → 不加 1。";}
   else if(a.opdFu==="none"){
     if(a.address==="yfspc"){addOne=true; plusReason="無有效門診覆診，住址屬 KEC／九龍東聯網轄下範圍 → 醫生 Team Code 加 1。";}
@@ -1193,31 +1439,31 @@ function computeAssignResult(){
     else {addOne=false; plusReason="無有效門診覆診，住址待核實（先不加 1）。";}
   }
 
-  let baseTeams=[], teamDisplay="", doctorDisplay="", doctorSub="", occupyRota="是", mode="rota", highlightCode="", capPgtWarn=false;
-  const coverInfo = a.coverInfo || (a.fixedDoc && a.fixedDoc.coverInfo) || null;
+  let tier=3, baseTeams=[], teamDisplay="", doctorDisplay="", doctorSub="", occupyRota="是", mode="rota", highlightCode="", capPgtWarn=false;
+  const coverInfo = (khpcRoute && a.khpcDocInpt==="yes" && (a.coverInfo || (a.fixedDoc && a.fixedDoc.coverInfo))) || null;
 
-  if(a.kpou1y==="yes" && a.oldDocStatus==="active" && !a.fixedDocOffRota && a.fixedDoc){
-    mode="fixed_old"; const fd=a.fixedDoc;
+  if(khpcRoute && a.khpcDocInpt==="yes" && !a.khpcJtSkip && a.fixedDoc){
+    tier=1; mode="fixed_khpc"; const fd=a.fixedDoc;
+    baseTeams=[fd.team]; teamDisplay=fd.team;
+    if(TEAM_META[fd.team]&&!TEAM_META[fd.team].icCdVerified) capPgtWarn=true;
+    doctorDisplay=`${fd.name}（${fd.code}）`; highlightCode=fd.code;
+    occupyRota = a.within14==="yes" ? "否（14 日內）" : "是";
+    doctorSub = coverInfo ? `KHPC OPD Remark 代收：${coverInfo.label}（Team 跟隨代收醫生）。` : "第 1 層 KHPC 門診優先編配給門診醫生。";
+    reasons.push(coverInfo ? `第 1 層 KHPC OPD Remark 代收：${coverInfo.note}` : `第 1 層 KHPC 門診優先（${a.within14==="yes"?"≤14日不佔 Rota":">14日／無留院佔 Rota"}）。`);
+  } else if(a.kpou1y==="yes" && a.oldDocStatus==="active" && a.fixedDoc){
+    tier=2; mode="fixed_old"; const fd=a.fixedDoc;
     baseTeams=[fd.team]; teamDisplay=fd.team+(addOne?"1":"");
     if(TEAM_META[fd.team]&&!TEAM_META[fd.team].icCdVerified) capPgtWarn=true;
     doctorDisplay=`${fd.name}（${fd.code}）`; highlightCode=fd.code;
     occupyRota = a.within14==="yes" ? "否（14 日內）" : "是";
-    doctorSub = coverInfo ? `Remark 代收：${coverInfo.label}。` : (a.within14==="yes"?"14 日內再入院，編回舊醫生，不佔 Rota 名額。":"一年內曾留院（超過 14 日），編回舊醫生，仍佔 Rota 名額。");
-    reasons.push(`一年內曾有 KPOU 留院紀錄，編回原主診醫生（${a.within14==="yes"?"≤14日不佔 Rota":">14日佔 Rota"}）。`);
-    if(coverInfo) reasons.push(`Rota List Remark 代收：${coverInfo.note}`);
-  } else if(a.opdFu==="khpc" && a.khpcDocInpt==="yes" && !a.khpcJtSkip && !a.fixedDocOffRota && a.fixedDoc){
-    mode="fixed_khpc"; const fd=a.fixedDoc;
-    baseTeams=[fd.team]; teamDisplay=fd.team;
-    if(TEAM_META[fd.team]&&!TEAM_META[fd.team].icCdVerified) capPgtWarn=true;
-    doctorDisplay=`${fd.name}（${fd.code}）`; highlightCode=fd.code;
-    doctorSub = coverInfo ? `Remark 代收：${coverInfo.label}。` : "KHPC 屬九龍醫院旗下門診，優先編給門診負責醫生。";
-    reasons.push(coverInfo ? `KHPC 門診 Remark 代收：${coverInfo.note}` : "KHPC 門診舊症，優先編給門診負責醫生。");
+    doctorSub = a.within14==="yes" ? "14 日內再入院，編回上次留院舊醫生，不佔 Rota 名額（不套用 OPD Remark）。" : "一年內曾於 KPOU 留院（超過 14 日），編回上次留院舊醫生，仍佔 Rota 名額（不套用 OPD Remark）。";
+    reasons.push(`第 2 層 1 年內 KPOU 留院舊症：編回上次負責醫生（${a.within14==="yes"?"≤14日不佔 Rota":">14日佔 Rota"}，絕不套用 OPD Remark）。`);
   } else {
-    mode="rota";
-    if(a.fixedDocOffRota) reasons.push("原擬編配醫生 Off-Rota 休假，已順延入公海改選。");
-    else if(a.oldDocStatus==="jt_skip"||a.khpcJtSkip) reasons.push(`目標醫生 ${a.jtSkippedDoc} 屬 JT（IC✗/CD✗），已順延入公海。`);
-    else if(ctx.isNewToMHS) reasons.push("New to MHS 全新症，按年齡組別公海 Rota 輪候。");
-    else reasons.push("無適用舊醫生／KHPC 共通門診醫生 → 按年齡組別公海 Rota 輪候。");
+    tier=3; mode="rota";
+    if(a.oldDocStatus==="jt_skip"||a.khpcJtSkip) reasons.push(`目標醫生 ${a.jtSkippedDoc} 屬 JT（IC✗/CD✗），已順延入第 3 層公海 Rota。`);
+    else if(khpcRoute && a.khpcDocInpt==="no") reasons.push("KHPC 門診醫生已離職／屬 HI・MRET → 轉入第 3 層公海按年齡組別 Rota（維持不加 1）。");
+    else if(ctx.isNewToMHS) reasons.push("New to MHS 全新症，進入第 3 層公海按年齡組別 Rota。");
+    else reasons.push("無適用 KHPC 門診／1 年內 KPOU 留院舊醫生 → 進入第 3 層公海按年齡組別 Rota。");
 
     if(a.ageGroup==="cap"){baseTeams=["CAP"]; teamDisplay=addOne?"CAP1":"CAP"; capPgtWarn=true; doctorDisplay="按 Team 1 CAP Rota 輪候"; doctorSub="18 歲以下編入 Team 1 CAP。";}
     else if(a.ageGroup==="pgt"){baseTeams=["PGT"]; teamDisplay=addOne?"PGT1":"PGT"; capPgtWarn=true; doctorDisplay="按 Team 5 PGT Rota 輪候"; doctorSub="65 歲或以上編入 Team 5 PGT。";}
@@ -1231,22 +1477,22 @@ function computeAssignResult(){
     if(TEAM_META[sd.team]&&!TEAM_META[sd.team].icCdVerified) capPgtWarn=true;
     doctorSub = sd.jtOverride ? "已強制確認由 JT 醫生收症（請再核對上級指示）。" : `已鎖定主診醫生及最終 Team Code：${teamDisplay}。`;
   }
-  const skipLeaveByOld = (mode==="fixed_old" || a.leaveStatus==="old_skip");
-  const skipLeaveByKhpc = (mode==="fixed_khpc" || a.leaveStatus==="khpc_skip");
-  if(skipLeaveByOld) reasons.push("一年內 KPOU 舊症：免查 Off-Rota｜即使舊醫生休假亦固定編回原／代收醫生。");
-  else if(skipLeaveByKhpc) reasons.push("KHPC OPD 門診舊症：免查 Off-Rota｜即使門診醫生休假亦固定編給門診／代收醫生。");
-  else if(a.leaveStatus==="on") reasons.push(assignState.offRotaCodes.length ? "公海 Rota：已排除 Off-Rota 醫生並順延，現選醫生正常當值。" : "公海 Rota：已核對最新醫生時間表，正常當值（無 Off-Rota）。");
-  else if(!isConfirmed) reasons.push("公海 Rota：暫未選定具體醫生，確定 Rota 順序時請核對最新醫生時間表。");
+  const skipLeaveByOld = (tier===2 || a.leaveStatus==="old_skip");
+  const skipLeaveByKhpc = (tier===1 || a.leaveStatus==="khpc_skip");
+  if(skipLeaveByKhpc) reasons.push("第 1 層 KHPC 門診舊症：免查 Off-Rota｜即使門診醫生休假亦固定編給門診／代收醫生。");
+  else if(skipLeaveByOld) reasons.push("第 2 層 1 年內 KPOU 舊症：免查 Off-Rota｜即使舊醫生休假亦固定編回上次留院醫生。");
+  else if(a.leaveStatus==="on") reasons.push(assignState.offRotaCodes.length ? "第 3 層公海 Rota：已排除 Off-Rota 醫生並順延，現選醫生正常當值。" : "第 3 層公海 Rota：已核對最新醫生時間表，正常當值（無 Off-Rota）。");
+  else if(!isConfirmed) reasons.push("第 3 層公海 Rota：暫未選定具體醫生，確定 Rota 順序時請核對最新醫生時間表。");
 
   const assignedNurse = (a.selectedNurseId && a.selectedNurseId!=="undecided") ? NURSE_BY_ID[a.selectedNurseId] : null;
   if(assignedNurse) reasons.push(`專責護士：${assignedNurse.name}（${assignedNurse.rank}${assignedNurse.prcc?"・"+assignedNurse.prcc:""}），已核對 48 小時內當值。`);
-  return {teamDisplay, doctorDisplay, doctorSub, occupyRota, reasons, baseTeams, mode, highlightCode, needStrict, capPgtWarn, addOne, isConfirmed, skipLeaveByOld, skipLeaveByKhpc, coverInfo, assignedNurse};
+  return {tier, teamDisplay, doctorDisplay, doctorSub, occupyRota, reasons, baseTeams, mode, highlightCode, needStrict, capPgtWarn, addOne, isConfirmed, skipLeaveByOld, skipLeaveByKhpc, coverInfo, assignedNurse};
 }
 
 function formatLegal(v){return v==="Vol"?"Vol（自願入院）":(v==="F123"?"F123（強制入院）":(v==="F12"?"F12（違反有條件出院令）":"-"));}
 function formatCd(v){return v==="cd"?"CD case":"Non-CD case";}
 
-/* Standalone Pop-up Assign Tree (6 layers, BOX_STEP=0.14s, LINE_DRAW=0.80s, 6 uniform cards stagger 0.36s) */
+/* Standalone Pop-up Assign Tree (6 layers, BOX_STEP=0.08s, LINE_DRAW=0.48s, 6 uniform cards stagger 0.36s) */
 let treeScale=1, treeTX=0, treeTY=0, treePinch=null, treePan=null, treeLastTap=0;
 function applyTreeTransform(){
   const cam=document.getElementById("treeCam"), st=document.getElementById("treeStage");
@@ -1272,38 +1518,17 @@ function bindTreeGestures(){
 }
 
 function buildAssignTreeSvg(r){
-  const a=assignState.ans, BOX_STEP=0.14, LINE_DRAW=0.80;
+  const a=assignState.ans, BOX_STEP=0.08, LINE_DRAW=0.48;
   const seqNodes=["a_start","a_stat"], seqEdges=["e_start_stat"];
-  if(a.kpou1y==="yes"){
-    seqNodes.push("a_old_y"); seqEdges.push("e_stat_oldy");
-    if(a.oldDocStatus==="active" && !a.fixedDocOffRota){
-      seqNodes.push("a_old_act","a_plus1","a_leave","a_nurse","a_end");
-      seqEdges.push("e_oldy_act","e_act_p1","e_p1_lv","e_lv_nurse","e_nurse_end");
-    } else {
-      seqNodes.push("a_old_out"); seqEdges.push("e_oldy_out");
-      if(a.opdFu==="khpc" && a.khpcDocInpt==="yes" && !a.khpcJtSkip && !a.fixedDocOffRota){
-        seqNodes.push("a_opd_khpc","a_khpc_doc","a_leave","a_nurse","a_end");
-        seqEdges.push("e_out_khpc","e_khpc_doc","e_kdoc_lv","e_lv_nurse","e_nurse_end");
-      } else {
-        seqNodes.push("a_plus1","a_rota","a_leave","a_nurse","a_end");
-        seqEdges.push("e_out_p1","e_p1_rota","e_rota_lv","e_lv_nurse","e_nurse_end");
-      }
-    }
+  if(r.tier===1){
+    seqNodes.push("t1_hd","t1_doc","a_plus1","a_leave","a_nurse","a_end");
+    seqEdges.push("e_stat_t1","e_t1_doc","e_t1_p1","e_p1_lv","e_lv_nurse","e_nurse_end");
+  } else if(r.tier===2){
+    seqNodes.push("t2_hd","t2_doc","a_plus1","a_leave","a_nurse","a_end");
+    seqEdges.push("e_stat_t2","e_t2_doc","e_t2_p1","e_p1_lv","e_lv_nurse","e_nurse_end");
   } else {
-    seqNodes.push("a_old_n"); seqEdges.push("e_stat_oldn");
-    if(a.opdFu==="khpc"){
-      seqNodes.push("a_opd_khpc"); seqEdges.push("e_oldn_khpc");
-      if(a.khpcDocInpt==="yes" && !a.khpcJtSkip && !a.fixedDocOffRota){
-        seqNodes.push("a_khpc_doc","a_leave","a_nurse","a_end");
-        seqEdges.push("e_khpc_doc","e_kdoc_lv","e_lv_nurse","e_nurse_end");
-      } else {
-        seqNodes.push("a_rota","a_leave","a_nurse","a_end");
-        seqEdges.push("e_khpc_rota","e_rota_lv","e_lv_nurse","e_nurse_end");
-      }
-    } else {
-      seqNodes.push("a_opd_other","a_plus1","a_rota","a_leave","a_nurse","a_end");
-      seqEdges.push("e_oldn_other","e_other_p1","e_p1_rota","e_rota_lv","e_lv_nurse","e_nurse_end");
-    }
+    seqNodes.push("t3_hd","t3_doc","a_plus1","a_leave","a_nurse","a_end");
+    seqEdges.push("e_stat_t3","e_t3_doc","e_t3_p1","e_p1_lv","e_lv_nurse","e_nurse_end");
   }
   const active=new Set(seqNodes), nodeAt={}, edgeAt={};
   nodeAt[seqNodes[0]]=0;
@@ -1313,33 +1538,29 @@ function buildAssignTreeSvg(r){
   const ns=id=>active.has(id)?`style="animation-delay:${(nodeAt[id]||0).toFixed(2)}s;animation-fill-mode:both"`:"";
 
   const statTxt=`Legal: ${a.legalStatus||"-"} ｜ CD: ${formatCd(a.cdStatus)} ｜ SCS: ${a.scsStatus||"-"}`;
-  const oldActSub=a.within14==="yes"?"≤14日 不佔 Rota":"&gt;14日 佔 Rota";
-  const p1Txt=r.addOne?"KEC 門診／住址 → 加 1":"非 KEC → 不加 1";
-  const rotaTxt=r.baseTeams.includes("CAP")?"Team 1 CAP":(r.baseTeams.includes("PGT")?"Team 5 PGT":"成人 GA Rota (GAA/GAB)");
-  let lvTitle="公海 Rota：時間表 / Off-Rota 核對", lvSub="暫未選定具體醫生（確定 Rota 時請核對時間表）";
-  if(r.skipLeaveByOld){lvTitle="一年內 KPOU 舊症：免查 Off-Rota"; lvSub="即使舊醫生休假亦固定編回原／代收醫生";}
-  else if(r.skipLeaveByKhpc){lvTitle="KHPC OPD 門診舊症：免查 Off-Rota"; lvSub="即使門診醫生休假亦固定編給門診／代收醫生";}
+  const t1Sub=a.khpc2y==="yes"?"1–2 年前 KHPC 優先":"1 年內 KHPC 優先";
+  const t1DocSub=r.coverInfo?"OPD Remark 代收生效":"門診醫生直接編配";
+  const t2DocSub=(a.within14==="yes"?"≤14日 不佔 Rota":"&gt;14日 佔 Rota")+"・無 Remark";
+  const t3DocSub=r.baseTeams.includes("CAP")?"Team 1 CAP Rota":(r.baseTeams.includes("PGT")?"Team 5 PGT Rota":"成人 GA Rota (GAA/GAB)");
+  const p1Txt=r.addOne?"KEC 門診／住址 → Team 加 1":(r.tier===1?"KHPC 門診優先 → 不加 1":"非 KEC → 不加 1");
+  let lvTitle="第 3 層公海 Rota：時間表 / Off-Rota 核對", lvSub="暫未選定具體醫生（確定 Rota 時請核對時間表）";
+  if(r.skipLeaveByKhpc){lvTitle="第 1 層 KHPC 門診：免查 Off-Rota"; lvSub="即使門診醫生休假亦固定編給門診／代收醫生";}
+  else if(r.skipLeaveByOld){lvTitle="第 2 層 KPOU 舊症：免查 Off-Rota"; lvSub="即使舊醫生休假亦固定編回上次留院醫生";}
   else if(r.isConfirmed){lvSub=assignState.offRotaCodes.length?"已排除 Off-Rota 醫生並順延｜現選醫生正常當值":"已核對最新時間表：正常當值";}
   const nurseSub=r.assignedNurse?`${r.assignedNurse.name}（${r.assignedNurse.rank}${r.assignedNurse.prcc?"・"+r.assignedNurse.prcc:""}）｜已核對 48h 內當值`:"待人工核對病房更表";
 
   const edges=[
     {id:"e_start_stat",d:"M170 38 L208 38"},
-    {id:"e_stat_oldy",d:"M360 60 L360 76 L135 76 L135 90"},
-    {id:"e_stat_oldn",d:"M580 60 L580 76 L665 76 L665 90"},
-    {id:"e_oldy_act",d:"M105 138 L105 168"},
-    {id:"e_oldy_out",d:"M190 138 L190 154 L292 154 L292 168"},
-    {id:"e_oldn_khpc",d:"M615 138 L615 154 L487 154 L487 168"},
-    {id:"e_oldn_other",d:"M690 138 L690 168"},
-    {id:"e_out_khpc",d:"M375 194 L393 194"},
-    {id:"e_act_p1",d:"M105 218 L105 236 L330 236 L330 250"},
-    {id:"e_out_p1",d:"M292 218 L292 236 L375 236 L375 250"},
-    {id:"e_other_p1",d:"M690 218 L690 236 L420 236 L420 250"},
-    {id:"e_khpc_doc",d:"M460 218 L460 236 L125 236 L125 250"},
-    {id:"e_khpc_rota",d:"M515 218 L515 236 L650 236 L650 250"},
-    {id:"e_p1_rota",d:"M490 277 L518 277"},
-    {id:"e_kdoc_lv",d:"M125 302 L125 318 L260 318 L260 334"},
-    {id:"e_p1_lv",d:"M375 302 L375 334"},
-    {id:"e_rota_lv",d:"M650 302 L650 318 L540 318 L540 334"},
+    {id:"e_stat_t1",d:"M300 60 L300 76 L135 76 L135 90"},
+    {id:"e_stat_t2",d:"M495 60 L495 76 L400 76 L400 90"},
+    {id:"e_stat_t3",d:"M665 60 L665 90"},
+    {id:"e_t1_doc",d:"M135 138 L135 168"},
+    {id:"e_t2_doc",d:"M400 138 L400 168"},
+    {id:"e_t3_doc",d:"M665 138 L665 168"},
+    {id:"e_t1_p1",d:"M135 218 L135 236 L320 236 L320 250"},
+    {id:"e_t2_p1",d:"M400 218 L400 250"},
+    {id:"e_t3_p1",d:"M665 218 L665 236 L480 236 L480 250"},
+    {id:"e_p1_lv",d:"M400 302 L400 334"},
     {id:"e_lv_nurse",d:"M400 384 L400 416"},
     {id:"e_nurse_end",d:"M400 466 L400 502",win:true}
   ].map(e=>{
@@ -1352,15 +1573,13 @@ function buildAssignTreeSvg(r){
     <defs><marker id="ah2" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#34d399"/></marker></defs>
     <rect class="n ${nc('a_start')}" ${ns('a_start')} x="20" y="16" width="150" height="44" rx="6"/><text class="tx ${nc('a_start')}" x="95" y="42" text-anchor="middle" font-size="11.5" font-weight="700">KPOU in-pt</text>
     <rect class="n ${nc('a_stat')}" ${ns('a_stat')} x="210" y="16" width="570" height="44" rx="6"/><text class="tx ${nc('a_stat')}" x="495" y="42" text-anchor="middle" font-size="10.5" font-weight="700">${statTxt}</text>
-    <rect class="n ${nc('a_old_y')}" ${ns('a_old_y')} x="20" y="92" width="230" height="46" rx="6"/><text class="tx ${nc('a_old_y')}" x="135" y="119" text-anchor="middle" font-size="11">一年內有 KPOU 留院（舊症）</text>
-    <rect class="n ${nc('a_old_n')}" ${ns('a_old_n')} x="550" y="92" width="230" height="46" rx="6"/><text class="tx ${nc('a_old_n')}" x="665" y="119" text-anchor="middle" font-size="11">一年內無 KPOU 留院</text>
-    <rect class="n ${nc('a_old_act')}" ${ns('a_old_act')} x="20" y="170" width="175" height="48" rx="6"/><text class="tx ${nc('a_old_act')}" x="107" y="190" text-anchor="middle" font-size="9.5">${r.coverInfo&&r.mode==="fixed_old"?"Remark 代收生效":"舊醫生在職"}</text><text class="tx ${nc('a_old_act')}" x="107" y="206" text-anchor="middle" font-size="9">${oldActSub}</text>
-    <rect class="n ${nc('a_old_out')}" ${ns('a_old_out')} x="210" y="170" width="165" height="48" rx="6"/><text class="tx ${nc('a_old_out')}" x="292" y="190" text-anchor="middle" font-size="10">舊醫生離職・JT不合・休假</text><text class="tx ${nc('a_old_out')}" x="292" y="206" text-anchor="middle" font-size="9">→ 轉入公海／門診判別</text>
-    <rect class="n ${nc('a_opd_khpc')}" ${ns('a_opd_khpc')} x="395" y="170" width="185" height="48" rx="6"/><text class="tx ${nc('a_opd_khpc')}" x="487" y="190" text-anchor="middle" font-size="10.5">KHPC 門診 (KCC)</text><text class="tx ${nc('a_opd_khpc')}" x="487" y="206" text-anchor="middle" font-size="9">不加 1｜核對醫生／Remark</text>
-    <rect class="n ${nc('a_opd_other')}" ${ns('a_opd_other')} x="600" y="170" width="180" height="48" rx="6"/><text class="tx ${nc('a_opd_other')}" x="690" y="190" text-anchor="middle" font-size="10">KEC・Non-KC/KE・無門診</text><text class="tx ${nc('a_opd_other')}" x="690" y="206" text-anchor="middle" font-size="9">按門診或住址判別 +1</text>
-    <rect class="n ${nc('a_khpc_doc')}" ${ns('a_khpc_doc')} x="20" y="252" width="210" height="50" rx="6"/><text class="tx ${nc('a_khpc_doc')}" x="125" y="273" text-anchor="middle" font-size="10.5">KHPC 門診醫生 / Remark 代收</text><text class="tx ${nc('a_khpc_doc')}" x="125" y="289" text-anchor="middle" font-size="9">門診與病房醫生共通</text>
-    <rect class="n ${nc('a_plus1')}" ${ns('a_plus1')} x="260" y="252" width="230" height="50" rx="6"/><text class="tx ${nc('a_plus1')}" x="375" y="273" text-anchor="middle" font-size="10.5">Team「+1」判定</text><text class="tx ${nc('a_plus1')}" x="375" y="289" text-anchor="middle" font-size="9.5">${p1Txt}</text>
-    <rect class="n ${nc('a_rota')}" ${ns('a_rota')} x="520" y="252" width="260" height="50" rx="6"/><text class="tx ${nc('a_rota')}" x="650" y="273" text-anchor="middle" font-size="10.5">公海 Rota 輪候 &amp; 醫生選定</text><text class="tx ${nc('a_rota')}" x="650" y="289" text-anchor="middle" font-size="9.5">${rotaTxt}</text>
+    <rect class="n ${nc('t1_hd')}" ${ns('t1_hd')} x="20" y="92" width="230" height="46" rx="6"/><text class="tx ${nc('t1_hd')}" x="135" y="112" text-anchor="middle" font-size="10.5" font-weight="700">第 1 層：KHPC 門診優先</text><text class="tx ${nc('t1_hd')}" x="135" y="128" text-anchor="middle" font-size="9">${t1Sub}</text>
+    <rect class="n ${nc('t2_hd')}" ${ns('t2_hd')} x="285" y="92" width="230" height="46" rx="6"/><text class="tx ${nc('t2_hd')}" x="400" y="112" text-anchor="middle" font-size="10.5" font-weight="700">第 2 層：1 年內 KPOU 留院</text><text class="tx ${nc('t2_hd')}" x="400" y="128" text-anchor="middle" font-size="9">無 KHPC｜編回上次舊醫生</text>
+    <rect class="n ${nc('t3_hd')}" ${ns('t3_hd')} x="550" y="92" width="230" height="46" rx="6"/><text class="tx ${nc('t3_hd')}" x="665" y="112" text-anchor="middle" font-size="10.5" font-weight="700">第 3 層：公海 Rota 輪候</text><text class="tx ${nc('t3_hd')}" x="665" y="128" text-anchor="middle" font-size="9">無適用舊醫生／離職・HI</text>
+    <rect class="n ${nc('t1_doc')}" ${ns('t1_doc')} x="20" y="170" width="230" height="48" rx="6"/><text class="tx ${nc('t1_doc')}" x="135" y="190" text-anchor="middle" font-size="10">KHPC 門診醫生 / OPD Remark</text><text class="tx ${nc('t1_doc')}" x="135" y="206" text-anchor="middle" font-size="9">${t1DocSub}</text>
+    <rect class="n ${nc('t2_doc')}" ${ns('t2_doc')} x="285" y="170" width="230" height="48" rx="6"/><text class="tx ${nc('t2_doc')}" x="400" y="190" text-anchor="middle" font-size="10">上次 KPOU 留院舊醫生</text><text class="tx ${nc('t2_doc')}" x="400" y="206" text-anchor="middle" font-size="9">${t2DocSub}</text>
+    <rect class="n ${nc('t3_doc')}" ${ns('t3_doc')} x="550" y="170" width="230" height="48" rx="6"/><text class="tx ${nc('t3_doc')}" x="665" y="190" text-anchor="middle" font-size="10">公海 Rota 醫生選定</text><text class="tx ${nc('t3_doc')}" x="665" y="206" text-anchor="middle" font-size="9">${t3DocSub}</text>
+    <rect class="n ${nc('a_plus1')}" ${ns('a_plus1')} x="180" y="252" width="440" height="50" rx="6"/><text class="tx ${nc('a_plus1')}" x="400" y="273" text-anchor="middle" font-size="10.5" font-weight="700">Team「+1」聯網判定</text><text class="tx ${nc('a_plus1')}" x="400" y="289" text-anchor="middle" font-size="9.5">${p1Txt}</text>
     <rect class="n ${nc('a_leave')}" ${ns('a_leave')} x="180" y="336" width="440" height="48" rx="6"/><text class="tx ${nc('a_leave')}" x="400" y="356" text-anchor="middle" font-size="10.5" font-weight="700">${lvTitle}</text><text class="tx ${nc('a_leave')}" x="400" y="372" text-anchor="middle" font-size="9.5">${lvSub}</text>
     <rect class="n ${nc('a_nurse')}" ${ns('a_nurse')} x="180" y="418" width="440" height="48" rx="6"/><text class="tx ${nc('a_nurse')}" x="400" y="438" text-anchor="middle" font-size="10.5" font-weight="700">專責護士編排 &amp; 48h／長假核對</text><text class="tx ${nc('a_nurse')}" x="400" y="454" text-anchor="middle" font-size="9.5">${nurseSub}</text>
     ${edges}
@@ -1371,7 +1590,7 @@ function buildAssignTreeSvg(r){
 function buildTreeResultCards(r, startSec){
   const a=assignState.ans, d=i=>`style="animation-delay:${(startSec+i*0.36).toFixed(2)}s"`;
   let docHtml=r.doctorDisplay;
-  if(r.highlightCode){docHtml=`<span>${r.doctorDisplay.replace(/（[^）]*）/,"").trim()}</span><span class="tc-mocode">${r.highlightCode}</span>${r.coverInfo?'<span class="rmk-pill">Remark 代收</span>':''}`;}
+  if(r.highlightCode){docHtml=`<span>${r.doctorDisplay.replace(/（[^）]*）/,"").trim()}</span><span class="tc-mocode">${r.highlightCode}</span>${r.coverInfo?'<span class="rmk-pill">OPD Remark 代收</span>':''}`;}
   let nurseCls="tc-nurse", nurseHtml="待人工核對當值專責護士";
   if(r.assignedNurse){nurseCls="tc-doc"; nurseHtml=`<span>${r.assignedNurse.name}</span><span class="tc-mocode">${r.assignedNurse.rank}</span>${r.assignedNurse.prcc?`<span class="rmk-pill">${r.assignedNurse.prcc}</span>`:""}`;}
   const cdCls=a.cdStatus==="cd"?"tc-bad":"tc-cool";
@@ -1455,13 +1674,14 @@ function renderAssign(){
     <div class="assign-res-grid">
       <div class="ar-box team-box"><div class="ar-lbl"><span>醫生 Team Code</span>${r.isConfirmed?'<span class="cf-badge">✓ 已確認</span>':""}</div><div class="ar-val">${r.teamDisplay}</div></div>
       <div class="ar-box"><div class="ar-lbl">是否佔 Rota 名額</div><div class="ar-val">${r.occupyRota}</div></div>
-      <div class="ar-box" style="grid-column:1 / -1"><div class="ar-lbl"><span>所屬醫生（含 MO Code）</span>${r.isConfirmed?'<span class="cf-badge">✓ 已確認</span>':""}</div><div class="ar-val">${r.doctorDisplay}${r.coverInfo?'<span class="rmk-pill">Remark 代收</span>':""}</div><div class="ar-sub">${r.doctorSub}</div></div>
+      <div class="ar-box" style="grid-column:1 / -1"><div class="ar-lbl"><span>所屬醫生（含 MO Code）</span>${r.isConfirmed?'<span class="cf-badge">✓ 已確認</span>':""}</div><div class="ar-val">${r.doctorDisplay}${r.coverInfo?'<span class="rmk-pill">OPD Remark 代收</span>':""}</div><div class="ar-sub">${r.doctorSub}</div></div>
       <div class="ar-box ${r.assignedNurse?"":"nurse-box"}" style="grid-column:1 / -1"><div class="ar-lbl"><span>專責護士（Primary Nurse）</span>${r.assignedNurse?'<span class="cf-badge">✓ 已確認</span>':""}</div><div class="ar-val">${nVal}</div></div>
       <div class="ar-box"><div class="ar-lbl">Legal Status</div><div class="ar-val">${formatLegal(a.legalStatus)}</div></div>
       <div class="ar-box ${cdCls}"><div class="ar-lbl">CD Status</div><div class="ar-val">${formatCd(a.cdStatus)}</div></div>
       <div class="ar-box ${scsCls}" style="grid-column:1 / -1"><div class="ar-lbl">SCS Status</div><div class="ar-val">${a.scsStatus||"-"}</div></div>
     </div>`;
-    if(r.coverInfo) h+=`<div class="ar-alert">↪ <b>Rota List Remark 代收生效</b>：${r.coverInfo.note}</div>`;
+    if(r.coverInfo) h+=`<div class="ar-alert">↪ <b>KHPC OPD Remark 代收生效</b>：${r.coverInfo.note}</div>`;
+    if(a.auditTriggered) h+=`<div class="ar-alert">⚠️ <b>罕見情況已人工審查</b>：請同時於 CMS 核對主診醫生及門診交接紀錄。</div>`;
     if(a.jtOverride) h+=`<div class="ar-alert danger">⚠️ <b>人工覆核警告</b>：已強制確認由 JT 醫生收症，請再核對病房 Rota Remark 及上級指示。</div>`;
     if(r.capPgtWarn) h+=`<div class="ar-alert">⚠️ <b>提示</b>：CAP／PGT 暫未有 IC／CD 收症資格對照表，如屬 IC／CD case 請人工核對。</div>`;
     h+=`<div class="ar-reason"><b>判定依據</b>${r.reasons.map((x,i)=>`${i+1}. ${x}`).join("<br>")}</div>`;
