@@ -185,6 +185,10 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 /* === v2.0.0 Additions: Title Tap Guard, Copy Button, Self-Test Modal === */
 #appTitle{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .stale-warn{display:none;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.5);color:#fde68a;border-radius:12px;padding:9px 12px;font-size:.76rem;margin-bottom:10px;line-height:1.5}
+.ward-duty-bar{background:rgba(15,23,42,.72);border:1px solid rgba(34,211,238,.32);border-left:3.5px solid #22d3ee;color:#cbd5e1;border-radius:12px;padding:8px 12px;font-size:.76rem;margin-bottom:10px;line-height:1.48}
+.ward-duty-bar.duty-10e{border-left-color:#34d399;background:rgba(16,185,129,.09);border-color:rgba(52,211,153,.4)}
+.ward-duty-bar.duty-10d{border-left-color:#38bdf8;background:rgba(56,189,248,.09);border-color:rgba(56,189,248,.42)}
+.ward-duty-bar b{color:#f1f5f9}.ward-duty-bar.duty-10e .wd-tag{color:#34d399;font-weight:700}.ward-duty-bar.duty-10d .wd-tag{color:#7dd3fc;font-weight:700}
 .copy-summary-btn{width:100%;padding:12px 14px;min-height:46px;margin:8px 0 6px;border:1px solid rgba(34,211,238,.55);border-radius:11px;background:linear-gradient(135deg,rgba(34,211,238,.2),rgba(14,116,144,.28));color:#e0f2fe;font-weight:700;font-size:.9rem;cursor:pointer;font-family:inherit;transition:background .18s ease,border-color .18s ease}
 .copy-summary-btn.copied{border-color:rgba(52,211,153,.75);background:rgba(16,185,129,.25);color:#a7f3d0}
 .st-modal-card{width:100%;max-width:760px;max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#09172a,#060d19);border:1.5px solid rgba(34,211,238,.55);border-radius:18px;padding:14px;box-shadow:0 24px 70px rgba(0,0,0,.85)}
@@ -208,9 +212,10 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 <div class="wrap">
   <header>
     <div class="logo">KPOU admission checker</div>
-    <h1 id="appTitle">Admission 簡易覆檢工具 v2.0.0</h1>
+    <h1 id="appTitle">Admission 簡易覆檢工具 v2.0.1</h1>
   </header>
   <div class="warn"><span>僅供輔助使用，詳情請參照相關Guidelines及CL notes(如有）</span></div>
+  <div id="wardDutyBanner" class="ward-duty-bar"></div>
   <div id="integrityWarn" class="integrity-warn"></div>
   <div id="rosterStaleWarn" class="stale-warn"></div>
   <div class="bar"><div id="p"></div></div>
@@ -311,7 +316,7 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
   </div>
 </div>
 
-<!-- Modal 7: Built-in Automated Regression Self-Test Runner (5 taps on title within 2.5s) -->
+<!-- Modal 7: Built-in Automated Regression Self-Test Runner (2 taps on title within 0.8s) -->
 <div id="selftestModalBg" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="selftestModalTitle">
   <div class="st-modal-card">
     <div class="tree-modal-top">
@@ -324,7 +329,7 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
     </div>
     <div id="selftestBody"></div>
     <div class="tree-modal-foot">
-      <div class="tree-tip">沙盒隔離測試模式（不改動當前畫面進度）｜每次修改名單、規則或新增路徑後，2.5 秒內連點標題 5 下即可秒測</div>
+      <div class="tree-tip">沙盒隔離測試模式（不改動當前畫面進度）｜每次修改名單、規則或新增路徑後，連點標題 2 下即可秒測</div>
       <button type="button" class="mbtn-primary" onclick="closeSelfTestModal()">關閉自檢報告</button>
     </div>
   </div>
@@ -335,9 +340,16 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
      ========================================================= -->
 <script>
 window.onerror = function(msg, src, line) {
+  var safeMsg = (typeof escapeHtml === "function") ? escapeHtml(String(msg)) : String(msg).replace(/</g, "&lt;");
+  var html = '<b>⚠️ 系統診斷提示</b><br>偵測到腳本異常（Line ' + (line || '?') + '）：' + safeMsg + '<br>請截圖回報以即時修復。';
+  var iw = document.getElementById("integrityWarn");
+  if (iw) {
+    iw.style.display = "block";
+    iw.innerHTML = (iw.innerHTML ? iw.innerHTML + '<hr style="border:0;border-top:1px solid rgba(248,113,113,.35);margin:6px 0">' : '') + html;
+  }
   var app = document.getElementById("app");
   if (app && !app.innerHTML.trim()) {
-    app.innerHTML = '<div class="ar-alert danger"><b>⚠️ 系統診斷提示</b><br>偵測到腳本異常（Line ' + (line || '?') + '）：' + escapeHtml(String(msg)) + '<br>請截圖回報以即時修復。</div>';
+    app.innerHTML = '<div class="ar-alert danger">' + html + '</div>';
   }
   return false;
 };
@@ -382,12 +394,12 @@ document.addEventListener("keydown", function(e) {
   if (e.key === "Escape") closeTopmostModal();
 });
 
-/* --- Secret 5-Tap-Within-2.5s Trigger on Title --- */
+/* --- Quick 2-Tap-Within-0.8s Trigger on Title --- */
 (function initTitleSelfTestTrigger() {
   const titleEl = document.getElementById("appTitle");
   if (!titleEl) return;
-  const WINDOW_MS = 2500;
-  const REQUIRED_TAPS = 5;
+  const WINDOW_MS = 800;
+  const REQUIRED_TAPS = 2;
   let tapTimes = [];
   titleEl.addEventListener("click", function() {
     const now = Date.now();
@@ -807,13 +819,13 @@ render();
      2. 更新護士名單：修改 NURSE_ROSTER 與 NURSE_RULES（capPriorityId / pgtPriorityId）。
         - 系統會自動更新排除名單文字、APNP 人數、PRCC 姓名與 5 年年資門檻。
      3. 更新公眾假期：每年於 HK_PUBLIC_HOLIDAYS 加入新一年日期即可。
-     4. 更新後驗證：2.5 秒內連點標題 5 下，自動跑完全路徑與資料結構自檢。
+     4. 更新後驗證：連點標題 2 下，自動跑完全路徑與資料結構自檢。
      ========================================================= -->
 <script>
 const ROSTER_META = {
   moTableDate: "2026-07",
   rotaListDate: "10/8/2026",
-  version: "v2.0.0",
+  version: "v2.0.1",
   staleMonths: 6
 };
 
@@ -1283,7 +1295,7 @@ function collectDataIntegrityReport() {
     const knownCtx = new Set(KNOWN_CTX_TAGS);
     const reachable = new Set();
     const visiting = new Set();
-    function dfsQ(idx) {
+    const dfsQ = (idx) => {
       if (visiting.has(idx)) { errors.push(`Part 1 題目圖出現迴圈（Cycle）於 Q${idx}`); return; }
       if (reachable.has(idx)) return;
       reachable.add(idx);
@@ -1319,7 +1331,76 @@ function collectDataIntegrityReport() {
   return { errors, warnings };
 }
 
+
+/* --- 10E / 10D Odd-Even Ward Admission Schedule (HKT, Auto-Swap Every Jan 1) --- */
+function getHktDateParts(nowDate) {
+  const dt = nowDate ? new Date(nowDate) : new Date();
+  if (!nowDate) {
+    try {
+      const fmt = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Hong_Kong",
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hour12: false
+      });
+      const parts = {};
+      fmt.formatToParts(dt).forEach(p => { if (p.type !== "literal") parts[p.type] = Number(p.value); });
+      if (parts.year && parts.month && parts.day && !isNaN(parts.hour)) {
+        return { year: parts.year, month: parts.month, day: parts.day, hour: parts.hour === 24 ? 0 : parts.hour, minute: parts.minute || 0 };
+      }
+    } catch (e) {}
+  }
+  return { year: dt.getFullYear(), month: dt.getMonth() + 1, day: dt.getDate(), hour: dt.getHours(), minute: dt.getMinutes() };
+}
+
+function getWardIntakeSchedule(nowDate) {
+  const p = getHktDateParts(nowDate);
+  const isOvernightCarry = p.hour < 9;
+  const isDaytime = p.hour >= 9 && p.hour < 20;
+  const effDate = new Date(p.year, p.month - 1, p.day);
+  if (isOvernightCarry) effDate.setDate(effDate.getDate() - 1);
+
+  const effYear = effDate.getFullYear();
+  const effMonth = effDate.getMonth() + 1;
+  const effDay = effDate.getDate();
+  /* 2026 (even year): 10E takes odd days, 10D takes even days; swaps every Jan 1 */
+  const is10eOddYear = (effYear % 2 === 0);
+  const isOddDay = (effDay % 2 === 1);
+  const dutyWard = (is10eOddYear ? isOddDay : !isOddDay) ? "10E" : "10D";
+  const timeStr = `${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`;
+  const effDateStr = `${effYear}-${String(effMonth).padStart(2, "0")}-${String(effDay).padStart(2, "0")}`;
+  const parityLabel = isOddDay ? "單數日" : "雙數日";
+  const yearRuleText = `${effYear} 年：10E 收${is10eOddYear ? "單數日" : "雙數日"}／10D 收${is10eOddYear ? "雙數日" : "單數日"}（每年 1 月 1 日互換）`;
+
+  let slotText = "";
+  let actionText = "";
+  if (isDaytime) {
+    slotText = "日間時段 09:00–20:00（10E／10D 以 1:1 比例輪流收症）";
+    actionText = `當日值日：${dutyWard}（${effMonth}/${effDay} ${parityLabel}）｜日間 1:1 輪流收症，請先核對本輪屬 10E 或 10D。`;
+  } else if (isOvernightCarry) {
+    slotText = "夜間時段 20:00–翌日 08:59（延續昨日值日病房全收）";
+    actionText = `現為 ${timeStr}（屬昨日 ${effMonth}/${effDay} ${parityLabel} 夜更段）→ 所有入院／預約均歸 ${dutyWard} 病房負責。`;
+  } else {
+    slotText = "夜間時段 20:00–翌日 08:59（當日值日病房全收）";
+    actionText = `現為 ${timeStr}（${effMonth}/${effDay} ${parityLabel} 夜更段）→ 所有入院／預約均歸 ${dutyWard} 病房負責。`;
+  }
+
+  return {
+    dutyWard, is10eDuty: dutyWard === "10E", isDaytime, isOvernightCarry,
+    effYear, effMonth, effDay, effDateStr, isOddDay, is10eOddYear,
+    timeStr, parityLabel, yearRuleText, slotText, actionText
+  };
+}
+
+function renderWardDutyBanner(nowDate) {
+  const el = document.getElementById("wardDutyBanner");
+  if (!el) return;
+  const s = getWardIntakeSchedule(nowDate);
+  el.className = "ward-duty-bar " + (s.is10eDuty ? "duty-10e" : "duty-10d");
+  el.innerHTML = `<span class="wd-tag">🏥 今日收症日提示：${escapeHtml(s.dutyWard)} 值日（${s.effMonth}/${s.effDay} ${escapeHtml(s.parityLabel)}）</span><br>${escapeHtml(s.actionText)}<br><span style="color:#94a3b8;font-size:.71rem">${escapeHtml(s.yearRuleText)}｜09:00–20:00 1:1 輪流｜20:00–翌日 08:59 值日病房全收</span>`;
+}
+
 function renderStartupDiagnostics() {
+  renderWardDutyBanner();
   const rep = collectDataIntegrityReport();
   const el = document.getElementById("integrityWarn");
   if (el && rep.errors.length) {
@@ -1336,7 +1417,7 @@ function renderStartupDiagnostics() {
 </script>
 
 <!-- =========================================================
-     SCRIPT #3: PART 3 PURE ASSIGN ENGINE + UI CONTROLLER + TREE MODAL (v2.0.0)
+     SCRIPT #3: PART 3 PURE ASSIGN ENGINE + UI CONTROLLER + TREE MODAL (v2.0.1)
      ========================================================= -->
 <script>
 let assignState = null;
@@ -1505,7 +1586,7 @@ function resolveNextAssignStep(step, a, ctx) {
   }
   if (step === "rotaDoc") return a.selectedDoc ? "leaveCheck" : "nurseSelect";
   if (step === "leaveCheck") return "nurseSelect";
-  if (step === "nurseSelect") return (a.selectedNurseId && a.selectedNurseId !== "undecided" && a.selectedNurseId !== "slpc_defer") ? "nurseDutyCheck" : "result";
+  if (step === "nurseSelect") return (a.selectedNurseId && a.selectedNurseId !== "undecided" && a.selectedNurseId !== "slpc_defer" && a.selectedNurseId !== "ward_10d") ? "nurseDutyCheck" : "result";
   return "result";
 }
 
@@ -1598,11 +1679,13 @@ function computeAssignResultFromState(state) {
   else if (a.leaveStatus === "on") reasons.push(offCodes.length ? "第 3 層公海 Rota：已排除 Off-Rota 醫生並順延，現選醫生正常當值。" : "第 3 層公海 Rota：已核對最新醫生時間表，正常當值（無 Off-Rota）。");
   else if (!isConfirmed) reasons.push("第 3 層公海 Rota：暫未選定具體醫生，確定 Rota 順序時請核對最新醫生時間表。");
 
-  const assignedNurse = (a.selectedNurseId && a.selectedNurseId !== "undecided" && a.selectedNurseId !== "slpc_defer") ? NURSE_BY_ID[a.selectedNurseId] : null;
+  const isWard10d = (a.selectedNurseId === "ward_10d");
+  const assignedNurse = (a.selectedNurseId && a.selectedNurseId !== "undecided" && a.selectedNurseId !== "slpc_defer" && !isWard10d) ? NURSE_BY_ID[a.selectedNurseId] : null;
   if (assignedNurse) reasons.push(`專責護士：${assignedNurse.name}（${assignedNurse.rank}${assignedNurse.prcc ? "・" + assignedNurse.prcc : ""}），已核對 48 小時內當值。`);
+  else if (isWard10d) reasons.push("專責護士：病人由 10D 病房負責（無須由 10E 編排專責護士）。");
   else if (a.slpcDeferNurse) reasons.push("SLPC 預約個案：專責護士待病人抵達當天再安排。");
 
-  return {tier, teamDisplay, doctorDisplay, doctorSub, occupyRota, reasons, baseTeams, mode, highlightCode, needStrict, capPgtWarn, addOne, isConfirmed, skipLeaveByOld, skipLeaveByKhpc, coverInfo, assignedNurse};
+  return {tier, teamDisplay, doctorDisplay, doctorSub, occupyRota, reasons, baseTeams, mode, highlightCode, needStrict, capPgtWarn, addOne, isConfirmed, skipLeaveByOld, skipLeaveByKhpc, coverInfo, assignedNurse, isWard10d};
 }
 
 function computeAssignResult() {
@@ -1618,7 +1701,7 @@ function buildHandoverSummaryText(state, r) {
   const a = state.ans;
   const nurseStr = r.assignedNurse
     ? `${r.assignedNurse.name}（${r.assignedNurse.rank}${r.assignedNurse.prcc ? "・" + r.assignedNurse.prcc : ""}）`
-    : (a.slpcDeferNurse ? "待病人抵達當天再安排" : "待人工核對");
+    : (r.isWard10d ? "病人由 10D 病房負責" : (a.slpcDeferNurse ? "待病人抵達當天再安排" : "待人工核對"));
   const flags = [];
   if (r.coverInfo) flags.push(`OPD Remark 代收（${r.coverInfo.label}）`);
   if (a.slpcDeferPool) flags.push("SLPC 預約公海（抵達當天再安排）");
@@ -2205,6 +2288,7 @@ function pickRotaDoctor(code, btnEl) {
 
 function pickPrimaryNurse(id, btnEl) {
   if (!assignState || assignState.picking) return;
+  if (id === "ward_10d") { commitAssignPick("ward_10d", "病人由 10D 病房負責（無須 10E 編排專責護士）", btnEl, {selectedNurseId:"ward_10d", nurseDutyStatus:"ward_10d"}); return; }
   if (id === "undecided") { commitAssignPick("undecided", "暫未確定當值專責護士（稍後人工核對）", btnEl, {selectedNurseId:"undecided", nurseDutyStatus:"undecided"}); return; }
   const n = NURSE_BY_ID[id]; if (!n) return;
   commitAssignPick(id, `${n.name}（${n.rank}${n.prcc ? "・" + n.prcc : ""}）`, btnEl, {selectedNurseId:id, nurseDutyStatus:null});
@@ -2404,7 +2488,7 @@ function buildAssignTreeSvg(r) {
   else if (r.skipLeaveByKhpc) { lvTitle = "第 1 層 KHPC 門診：免查 Off-Rota"; lvSub = "即使門診醫生休假亦固定編給門診／代收醫生"; }
   else if (r.skipLeaveByOld) { lvTitle = "第 2 層 KPOU 舊症：免查 Off-Rota"; lvSub = "即使舊醫生休假亦固定編回上次留院醫生"; }
   else if (r.isConfirmed) { lvSub = assignState.offRotaCodes.length ? "已排除 Off-Rota 醫生並順延｜現選醫生正常當值" : "已核對最新時間表：正常當值"; }
-  const nurseSub = escapeHtml(r.assignedNurse ? `${r.assignedNurse.name}（${r.assignedNurse.rank}${r.assignedNurse.prcc ? "・" + r.assignedNurse.prcc : ""}）｜已核對 48h 內當值` : (a.slpcDeferNurse ? "SLPC 預約｜待病人抵達當天再安排" : "待人工核對病房更表"));
+  const nurseSub = escapeHtml(r.assignedNurse ? `${r.assignedNurse.name}（${r.assignedNurse.rank}${r.assignedNurse.prcc ? "・" + r.assignedNurse.prcc : ""}）｜已核對 48h 內當值` : (r.isWard10d ? "病人由 10D 病房負責（免 10E 排專責護士）" : (a.slpcDeferNurse ? "SLPC 預約｜待病人抵達當天再安排" : "待人工核對病房更表")));
   const edges = [
     {id:"e_start_stat", d:"M170 38 L208 38"},
     {id:"e_stat_t1", d:"M300 60 L300 76 L135 76 L135 90"},
@@ -2453,6 +2537,9 @@ function buildTreeResultCards(r, startSec) {
   if (r.assignedNurse) {
     nurseCls = "tc-doc";
     nurseHtml = `<span>${escapeHtml(r.assignedNurse.name)}</span><span class="tc-mocode">${escapeHtml(r.assignedNurse.rank)}</span>${r.assignedNurse.prcc ? `<span class="rmk-pill">${escapeHtml(r.assignedNurse.prcc)}</span>` : ""}`;
+  } else if (r.isWard10d) {
+    nurseCls = "tc-cool";
+    nurseHtml = `<span>病人由 10D 病房負責</span><span class="tc-mocode">10D</span>`;
   }
   const cdCls = a.cdStatus === "cd" ? "tc-bad" : "tc-cool";
   const scsCls = a.scsStatus === "IC" ? "tc-bad" : (a.scsStatus === "SC" ? "tc-warn" : "tc-ok");
@@ -2529,7 +2616,10 @@ function renderAssign() {
   if (assignState.step === "nurseSelect") {
     const r = computeAssignResult(), tb = (r.teamDisplay.match(/^(CAP|GAA|GAB|CLT|PGT)/) || [])[1] || "GA";
     const plan = getNursePriorityGroups({isIcCd:(a.scsStatus === "IC" || a.cdStatus === "cd"), isCap:tb === "CAP", isPgt:tb === "PGT"});
-    h += `<span class="tag">ASSIGN STEP ${String(assignState.trail.length + 1).padStart(2, "0")}</span><div class="q">請選擇病房專責護士（Primary Nurse）：</div><div class="detail">${escapeHtml(plan.summary)}</div>`;
+    const wd = getWardIntakeSchedule();
+    h += `<span class="tag">ASSIGN STEP ${String(assignState.trail.length + 1).padStart(2, "0")}</span><div class="q">請選擇病房專責護士（Primary Nurse）：</div>
+    <div class="ward-duty-bar ${wd.is10eDuty ? "duty-10e" : "duty-10d"}" style="margin:6px 0 8px"><span class="wd-tag">🏥 10E／10D 收症日：${escapeHtml(wd.dutyWard)} 值日（${wd.effMonth}/${wd.effDay} ${escapeHtml(wd.parityLabel)}）</span><br>${escapeHtml(wd.actionText)}</div>
+    <div class="detail">${escapeHtml(plan.summary)}</div>`;
     if (assignState.skippedNurses.length) h += `<div class="ar-alert">↪️ 已跳過 48 小時內無當值或放長假 Off-Rota 之同事，請選擇下一位合資格護士。</div>`;
     plan.groups.forEach((grp, gi) => {
       h += `<div class="doc-team-grp"><div class="doc-team-hd">${escapeHtml(grp.title)}</div><div class="doc-grid">`;
@@ -2542,7 +2632,10 @@ function renderAssign() {
       });
       h += `</div></div>`;
     });
-    h += `<div class="ar-sub" style="margin:6px 0 8px">ℹ️ ${escapeHtml(plan.excluded)}（名單：${escapeHtml(NURSE_RULES.unit)}）</div><button type="button" class="btn abtn" onclick="pickPrimaryNurse('undecided',this)">暫未確定當值專責護士（稍後人工核對）</button><div class="navrow"><button type="button" class="back aback" onclick="assignBack()" ${assignState.hist.length ? "" : "disabled"}>上一步</button></div>`;
+    h += `<div class="ar-sub" style="margin:6px 0 8px">ℹ️ ${escapeHtml(plan.excluded)}（名單：${escapeHtml(NURSE_RULES.unit)}）</div>
+    <button type="button" class="btn abtn" style="margin-top:8px;border-color:rgba(56,189,248,.5);background:rgba(56,189,248,.1)" onclick="pickPrimaryNurse('ward_10d',this)">🏥 病人由10D病房負責（無須由 10E 編排專責護士）</button>
+    <button type="button" class="btn abtn" onclick="pickPrimaryNurse('undecided',this)">暫未確定當值專責護士（稍後人工核對）</button>
+    <div class="navrow"><button type="button" class="back aback" onclick="assignBack()" ${assignState.hist.length ? "" : "disabled"}>上一步</button></div>`;
     panel.innerHTML = h; return;
   }
 
@@ -2550,7 +2643,7 @@ function renderAssign() {
     const r = computeAssignResult(), cdCls = a.cdStatus === "cd" ? "stat-bad" : "stat-ok", scsCls = a.scsStatus === "IC" ? "stat-bad" : (a.scsStatus === "SC" ? "stat-warn" : "stat-ok");
     const nVal = r.assignedNurse
       ? `${escapeHtml(r.assignedNurse.name)}（${escapeHtml(r.assignedNurse.rank)}${r.assignedNurse.prcc ? "・" + escapeHtml(r.assignedNurse.prcc) : ""}）`
-      : `<span style="color:#fbbf24">${a.slpcDeferNurse ? "待病人抵達當天再安排" : "待人工核對當值專責護士"}</span>`;
+      : (r.isWard10d ? `<span style="color:#7dd3fc">病人由 10D 病房負責</span>` : `<span style="color:#fbbf24">${a.slpcDeferNurse ? "待病人抵達當天再安排" : "待人工核對當值專責護士"}</span>`);
     h += `<span class="tag">ASSIGN RESULT</span>
     <button type="button" class="tree-launch-btn" onclick="openTreeModal()">🌳 再次彈出編症決策樹狀圖</button>
     <button type="button" class="copy-summary-btn" onclick="copyAssignSummary(this)">📋 一鍵複製編症紀錄（交更／記錄用）</button>
@@ -2558,7 +2651,7 @@ function renderAssign() {
       <div class="ar-box team-box"><div class="ar-lbl"><span>醫生 Team Code</span>${r.isConfirmed ? '<span class="cf-badge">✓ 已確認</span>' : ""}</div><div class="ar-val">${escapeHtml(r.teamDisplay)}</div></div>
       <div class="ar-box"><div class="ar-lbl">是否佔 Rota 名額</div><div class="ar-val">${escapeHtml(r.occupyRota)}</div></div>
       <div class="ar-box" style="grid-column:1 / -1"><div class="ar-lbl"><span>所屬醫生（含 MO Code）</span>${r.isConfirmed ? '<span class="cf-badge">✓ 已確認</span>' : ""}</div><div class="ar-val">${escapeHtml(r.doctorDisplay)}${r.coverInfo ? '<span class="rmk-pill">OPD Remark 代收</span>' : ""}</div><div class="ar-sub">${escapeHtml(r.doctorSub)}</div></div>
-      <div class="ar-box ${r.assignedNurse ? "" : "nurse-box"}" style="grid-column:1 / -1"><div class="ar-lbl"><span>專責護士（Primary Nurse）</span>${r.assignedNurse ? '<span class="cf-badge">✓ 已確認</span>' : ""}</div><div class="ar-val">${nVal}</div></div>
+      <div class="ar-box ${(r.assignedNurse || r.isWard10d) ? "" : "nurse-box"}" style="grid-column:1 / -1"><div class="ar-lbl"><span>專責護士（Primary Nurse）</span>${(r.assignedNurse || r.isWard10d) ? '<span class="cf-badge">✓ 已確認</span>' : ""}</div><div class="ar-val">${nVal}</div></div>
       <div class="ar-box"><div class="ar-lbl">Legal Status</div><div class="ar-val">${escapeHtml(formatLegal(a.legalStatus))}</div></div>
       <div class="ar-box ${cdCls}"><div class="ar-lbl">CD Status</div><div class="ar-val">${escapeHtml(formatCd(a.cdStatus))}</div></div>
       <div class="ar-box ${scsCls}" style="grid-column:1 / -1"><div class="ar-lbl">SCS Status</div><div class="ar-val">${escapeHtml(a.scsStatus || "-")}</div></div>
@@ -2590,8 +2683,8 @@ function renderAssign() {
 </script>
 
 <!-- =========================================================
-     SCRIPT #4: BUILT-IN AUTOMATED REGRESSION SELF-TEST SUITE (5 TAPS ON TITLE)
-                + STARTUP DIAGNOSTICS BOOTSTRAP (v2.0.0)
+     SCRIPT #4: BUILT-IN AUTOMATED REGRESSION SELF-TEST SUITE (2 TAPS ON TITLE)
+                + STARTUP DIAGNOSTICS BOOTSTRAP (v2.0.1)
      ========================================================= -->
 <script>
 let lastSelfTestReportText = "";
@@ -3275,6 +3368,67 @@ function runKpouSelfTestSuite() {
       const txt = buildHandoverSummaryText(st, r);
       assert(txt.includes(nonJtGaDoc.code) && txt.includes(nonJtGaDoc.team + "1") && txt.includes(apnpNurses[0].name), "摘要缺關鍵欄位");
       assert(!txt.includes("undefined") && !txt.includes("NaN"), "摘要含 undefined 或 NaN");
+    });
+
+    test("專責護士選「病人由10D病房負責」⇒ 跳過 nurseDutyCheck 直入結果且摘要正確標示", () => {
+      const st = createInitialAssignState(detectAdmissionContextFromTags(new Set()));
+      Object.assign(st.ans, {
+        legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC",
+        opdFu: "other_opd", kpou1y: "no", ageGroup: "adult",
+        selectedDoc: makeDocPayload(nonJtGaDoc), leaveStatus: "on",
+        selectedNurseId: "ward_10d", nurseDutyStatus: "ward_10d"
+      });
+      assertEq(resolveNextAssignStep("nurseSelect", st.ans, st.ctx), "result", "10D 負責應跳過 48h 檢查直入結果");
+      const r = computeAssignResultFromState(st);
+      assertEq(r.isWard10d, true, "應標記 isWard10d");
+      assertEq(r.assignedNurse, null, "不應誤派 10E 護士");
+      assert(buildHandoverSummaryText(st, r).includes("病人由 10D 病房負責"), "交更摘要應顯示由 10D 病房負責");
+    });
+
+    test("10E／10D 單雙數收症日：2026 單數日歸 10E、雙數日歸 10D，日間 09:00–19:59 標示 1:1 輪流", () => {
+      const dOddDay = getWardIntakeSchedule(new Date(2026, 11, 9, 14, 0, 0));
+      assertEq(dOddDay.dutyWard, "10E");
+      assertEq(dOddDay.isDaytime, true);
+      assertEq(dOddDay.isOvernightCarry, false);
+      assert(dOddDay.actionText.includes("1:1"), "日間應提示 1:1 輪流");
+
+      const dEvenNight = getWardIntakeSchedule(new Date(2026, 11, 10, 21, 0, 0));
+      assertEq(dEvenNight.dutyWard, "10D");
+      assertEq(dEvenNight.isDaytime, false);
+      assertEq(dEvenNight.isOvernightCarry, false);
+    });
+
+    test("10E／10D 夜間跨日（00:00–08:59）延續昨日 20:00 值日病房（2026-12-10 02:00 仍歸 12/9 單數日 10E）", () => {
+      const overnight = getWardIntakeSchedule(new Date(2026, 11, 10, 2, 30, 0));
+      assertEq(overnight.effDateStr, "2026-12-09");
+      assertEq(overnight.dutyWard, "10E");
+      assertEq(overnight.isOvernightCarry, true);
+      const atNine = getWardIntakeSchedule(new Date(2026, 11, 10, 9, 0, 0));
+      assertEq(atNine.effDateStr, "2026-12-10");
+      assertEq(atNine.dutyWard, "10D");
+      assertEq(atNine.isDaytime, true);
+    });
+
+    test("10E／10D 每年 1 月 1 日自動互換：2027 單數日改 10D、雙數日改 10E（且 1/1 02:00 延續 2026-12-31 10E）", () => {
+      const nyeOvernight = getWardIntakeSchedule(new Date(2027, 0, 1, 2, 0, 0));
+      assertEq(nyeOvernight.effDateStr, "2026-12-31");
+      assertEq(nyeOvernight.dutyWard, "10E");
+
+      const nyDay = getWardIntakeSchedule(new Date(2027, 0, 1, 9, 30, 0));
+      assertEq(nyDay.effDateStr, "2027-01-01");
+      assertEq(nyDay.dutyWard, "10D");
+      assertEq(nyDay.is10eOddYear, false);
+
+      const ny2Night = getWardIntakeSchedule(new Date(2027, 0, 2, 21, 0, 0));
+      assertEq(ny2Night.effDateStr, "2027-01-02");
+      assertEq(ny2Night.dutyWard, "10E");
+    });
+
+    test("2028 年 1 月 1 日再次自動互換回 10E 收單數日", () => {
+      const y2028 = getWardIntakeSchedule(new Date(2028, 0, 1, 20, 30, 0));
+      assertEq(y2028.effDateStr, "2028-01-01");
+      assertEq(y2028.dutyWard, "10E");
+      assertEq(y2028.is10eOddYear, true);
     });
   });
 
