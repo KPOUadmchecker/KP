@@ -1159,11 +1159,56 @@ function nextAssignStep(step){
     if(a.khpc2y==="yes") return ctx.isSLPC ? "khpcTeam" : "khpcWithin14";
     return "kpou1y";
   }
-  if(step==="khpc2y"){
-    if(a.khpc2y==="yes") return "khpcWithin14";
-    return "kpou1y";
-  }
   if(step==="khpcWithin14"){
+    if(a.switchToTier2) return "oldTeam";
+    return "khpcTeam";
+  }
+  if(step==="khpcTeam"){
+    if(a.switchToTier2) return "oldTeam";
+    return a.khpcTeam==="rota" ? routeToPool(a,ctx) : "khpcDoc";
+  }
+  if(step==="khpcDoc"){
+    if(a.switchToTier2) return "oldTeam";
+    if(a.khpcDocInpt==="no" || a.khpcJtSkip) return routeToPool(a,ctx);
+    a.leaveStatus="khpc_skip";
+    return "nurseSelect";
+  }
+  if(step==="kpou1y"){
+    if(a.kpou1y==="yes") return "oldTeam";
+    return routeToPool(a,ctx);
+  }
+  if(step==="oldTeam"){
+    return a.oldTeam==="left" ? routeToPool(a,ctx) : "oldDoc";
+  }
+  if(step==="oldDoc"){
+    if(a.oldDocStatus==="left" || a.oldDocStatus==="jt_skip") return routeToPool(a,ctx);
+    if(a.within14){
+      if(a.opdFu==="none" && !a.khpcKccKeep && !a.address) return "address";
+      a.leaveStatus="old_skip";
+      return "nurseSelect";
+    }
+    return "within14";
+  }
+  if(step==="within14"){
+    if(a.opdFu==="none" && !a.khpcKccKeep && !a.address) return "address";
+    a.leaveStatus="old_skip";
+    return "nurseSelect";
+  }
+  if(step==="ageGroup"){
+    const needAddr = (a.opdFu==="none" && a.khpc2y!=="yes" && !a.khpcKccKeep && !a.address);
+    return needAddr ? "address" : "rotaDoc";
+  }
+  if(step==="address"){
+    const oldFixed = (a.kpou1y==="yes" && a.oldDocStatus==="active" && !!a.fixedDoc);
+    if(oldFixed){ a.leaveStatus="old_skip"; return "nurseSelect"; }
+    return routeToPool(a,ctx);
+  }
+  if(step==="rotaDoc") return a.selectedDoc ? "leaveCheck" : "nurseSelect";
+  if(step==="leaveCheck") return "nurseSelect";
+  if(step==="nurseSelect") return (a.selectedNurseId && a.selectedNurseId!=="undecided" && a.selectedNurseId!=="slpc_defer") ? "nurseDutyCheck" : "result";
+  return "result";
+}
+
 function openSlpcDeferModal(mode){
   const a=assignState.ans, ctx=assignState.ctx;
   if(mode==="pool"){
