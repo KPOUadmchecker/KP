@@ -185,10 +185,10 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 /* === v2.0.0 Additions: Title Tap Guard, Copy Button, Self-Test Modal === */
 #appTitle{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .stale-warn{display:none;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.5);color:#fde68a;border-radius:12px;padding:9px 12px;font-size:.76rem;margin-bottom:10px;line-height:1.5}
-.ward-duty-bar{background:rgba(15,23,42,.72);border:1px solid rgba(34,211,238,.32);border-left:3.5px solid #22d3ee;color:#cbd5e1;border-radius:10px;padding:7px 12px;font-size:.8rem;margin-bottom:10px;line-height:1.35}
+.ward-duty-bar{background:rgba(15,23,42,.72);border:1px solid rgba(34,211,238,.32);border-left:3.5px solid #22d3ee;color:#cbd5e1;border-radius:12px;padding:8px 12px;font-size:.76rem;margin-bottom:10px;line-height:1.48}
 .ward-duty-bar.duty-10e{border-left-color:#34d399;background:rgba(16,185,129,.09);border-color:rgba(52,211,153,.4)}
 .ward-duty-bar.duty-10d{border-left-color:#38bdf8;background:rgba(56,189,248,.09);border-color:rgba(56,189,248,.42)}
-.ward-duty-bar .wd-tag{color:#67e8f9;font-weight:700}.ward-duty-bar.duty-10e .wd-tag{color:#34d399}.ward-duty-bar.duty-10d .wd-tag{color:#7dd3fc}
+.ward-duty-bar b{color:#f1f5f9}.ward-duty-bar.duty-10e .wd-tag{color:#34d399;font-weight:700}.ward-duty-bar.duty-10d .wd-tag{color:#7dd3fc;font-weight:700}
 .copy-summary-btn{width:100%;padding:12px 14px;min-height:46px;margin:8px 0 6px;border:1px solid rgba(34,211,238,.55);border-radius:11px;background:linear-gradient(135deg,rgba(34,211,238,.2),rgba(14,116,144,.28));color:#e0f2fe;font-weight:700;font-size:.9rem;cursor:pointer;font-family:inherit;transition:background .18s ease,border-color .18s ease}
 .copy-summary-btn.copied{border-color:rgba(52,211,153,.75);background:rgba(16,185,129,.25);color:#a7f3d0}
 .st-modal-card{width:100%;max-width:760px;max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#09172a,#060d19);border:1.5px solid rgba(34,211,238,.55);border-radius:18px;padding:14px;box-shadow:0 24px 70px rgba(0,0,0,.85)}
@@ -1366,14 +1366,28 @@ function getWardIntakeSchedule(nowDate) {
   const is10eOddYear = (effYear % 2 === 0);
   const isOddDay = (effDay % 2 === 1);
   const dutyWard = (is10eOddYear ? isOddDay : !isOddDay) ? "10E" : "10D";
+  const timeStr = `${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`;
   const effDateStr = `${effYear}-${String(effMonth).padStart(2, "0")}-${String(effDay).padStart(2, "0")}`;
-  const shortText = isDaytime ? "🏥 現時負責收症：10E / 10D 輪流（1:1）" : `🏥 現時負責收症：${dutyWard} 病房`;
-  const barClass = isDaytime ? "ward-duty-bar" : ("ward-duty-bar " + (dutyWard === "10E" ? "duty-10e" : "duty-10d"));
+  const parityLabel = isOddDay ? "單數日" : "雙數日";
+  const yearRuleText = `${effYear} 年：10E 收${is10eOddYear ? "單數日" : "雙數日"}／10D 收${is10eOddYear ? "雙數日" : "單數日"}（每年 1 月 1 日互換）`;
+
+  let slotText = "";
+  let actionText = "";
+  if (isDaytime) {
+    slotText = "日間時段 09:00–20:00（10E／10D 以 1:1 比例輪流收症）";
+    actionText = `當日值日：${dutyWard}（${effMonth}/${effDay} ${parityLabel}）｜日間 1:1 輪流收症，請先核對本輪屬 10E 或 10D。`;
+  } else if (isOvernightCarry) {
+    slotText = "夜間時段 20:00–翌日 08:59（延續昨日值日病房全收）";
+    actionText = `現為 ${timeStr}（屬昨日 ${effMonth}/${effDay} ${parityLabel} 夜更段）→ 所有入院／預約均歸 ${dutyWard} 病房負責。`;
+  } else {
+    slotText = "夜間時段 20:00–翌日 08:59（當日值日病房全收）";
+    actionText = `現為 ${timeStr}（${effMonth}/${effDay} ${parityLabel} 夜更段）→ 所有入院／預約均歸 ${dutyWard} 病房負責。`;
+  }
 
   return {
     dutyWard, is10eDuty: dutyWard === "10E", isDaytime, isOvernightCarry,
     effYear, effMonth, effDay, effDateStr, isOddDay, is10eOddYear,
-    shortText, barClass, actionText: shortText
+    timeStr, parityLabel, yearRuleText, slotText, actionText
   };
 }
 
@@ -1381,8 +1395,8 @@ function renderWardDutyBanner(nowDate) {
   const el = document.getElementById("wardDutyBanner");
   if (!el) return;
   const s = getWardIntakeSchedule(nowDate);
-  el.className = s.barClass;
-  el.innerHTML = `<span class="wd-tag">${escapeHtml(s.shortText)}</span>`;
+  el.className = "ward-duty-bar " + (s.is10eDuty ? "duty-10e" : "duty-10d");
+  el.innerHTML = `<span class="wd-tag">🏥 今日收症日提示：${escapeHtml(s.dutyWard)} 值日（${s.effMonth}/${s.effDay} ${escapeHtml(s.parityLabel)}）</span><br>${escapeHtml(s.actionText)}`;
 }
 
 function renderStartupDiagnostics() {
@@ -2604,7 +2618,7 @@ function renderAssign() {
     const plan = getNursePriorityGroups({isIcCd:(a.scsStatus === "IC" || a.cdStatus === "cd"), isCap:tb === "CAP", isPgt:tb === "PGT"});
     const wd = getWardIntakeSchedule();
     h += `<span class="tag">ASSIGN STEP ${String(assignState.trail.length + 1).padStart(2, "0")}</span><div class="q">請選擇病房專責護士（Primary Nurse）：</div>
-    <div class="${wd.barClass}" style="margin:6px 0 8px"><span class="wd-tag">${escapeHtml(wd.shortText)}</span></div>
+    <div class="ward-duty-bar ${wd.is10eDuty ? "duty-10e" : "duty-10d"}" style="margin:6px 0 8px"><span class="wd-tag">🏥 10E／10D 收症日：${escapeHtml(wd.dutyWard)} 值日（${wd.effMonth}/${wd.effDay} ${escapeHtml(wd.parityLabel)}）</span><br>${escapeHtml(wd.actionText)}</div>
     <div class="detail">${escapeHtml(plan.summary)}</div>`;
     if (assignState.skippedNurses.length) h += `<div class="ar-alert">↪️ 已跳過 48 小時內無當值或放長假 Off-Rota 之同事，請選擇下一位合資格護士。</div>`;
     plan.groups.forEach((grp, gi) => {
