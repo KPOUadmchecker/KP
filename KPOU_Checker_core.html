@@ -187,7 +187,7 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 <div class="wrap">
   <header>
     <div class="logo">KPOU admission checker</div>
-    <h1>Admission 簡易覆檢工具 v1.6.3</h1>
+    <h1>Admission 簡易覆檢工具 v1.6.5</h1>
   </header>
   <div class="warn"><span>僅供輔助使用，詳情請參照相關Guidelines及CL notes(如有）</span></div>
   <div id="integrityWarn" class="integrity-warn"></div>
@@ -592,7 +592,7 @@ render();
      SCRIPT #2: PART 2 DOCTOR ROSTER & PART 3 NURSE ROSTER (SINGLE SOURCE OF TRUTH)
      ========================================================= -->
 <script>
-const ROSTER_META = {moTableDate:"2026-07", rotaListDate:"10/8/2026", version:"v1.6.3"};
+const ROSTER_META = {moTableDate:"2026-07", rotaListDate:"10/8/2026", version:"v1.6.5"};
 const ADULT_PUBLIC_ROTA_TEAMS = ["GAA", "GAB"];
 const YFSPC_AREAS = "觀塘、牛頭角、藍田、秀茂坪、油塘、鯉魚門、茶果嶺、佐敦谷、高超道、啟業邨、順利邨、翠屏、平田、坪石、九龍灣、將軍澳、順天邨";
 
@@ -789,7 +789,7 @@ function getNursePriorityGroups(flags) {
 </script>
 
 <!-- =========================================================
-     SCRIPT #3: PART 4 THREE-TIER STRICTLY ISOLATED ASSIGN ENGINE (v1.6.3)
+     SCRIPT #3: PART 4 THREE-TIER STRICTLY ISOLATED ASSIGN ENGINE (v1.6.5)
      ========================================================= -->
 <script>
 let assignState = null;
@@ -1069,16 +1069,18 @@ function detectAdmissionContext(){
   const isKccKecOpd = lit.has("psy") || (lit.has("kcond")&&ll.includes("過去12個月有 FU OPD")) || (lit.has("lastfu")&&ll.includes("一年內曾經FU"));
   const isDefaultOver1y = lit.has("kcond") && ll.includes("default 超過1年");
   const isCD = lit.has("f12y");
+  const isSLPC = lit.has("slpcok");
   const isCapPreset = lit.has("kwh") || lit.has("hkch");
   const capPresetLabel = lit.has("kwh") ? "KWH 廣華醫院 (C&A)" : (lit.has("hkch") ? "HKCH 兒童醫院" : "");
   const badges = [];
   if(isNewToMHS) badges.push({t:"已承接：New to MHS（自動設 Non-CD case・CC・全新症無門診）"});
   if(isCD) badges.push({t:"已承接：Form 12（自動設 Legal Status: F12、CD Status: CD case）", warn:true});
+  if(isSLPC) badges.push({t:"已承接：SLPC（自動設 F7 實證病人・Non-CD・免問 14 日內出院）", warn:true});
   if(isKH28d) badges.push({t:"已承接：KH 出院 ≤28 日且無其他 OPD（直入 1 年內 KPOU 舊症，問 14 日再入院及按住址判 +1）"});
   if(isCapPreset) badges.push({t:`已承接：${capPresetLabel}（預設 Team 1 CAP 症）`});
   if(isKccKecOpd) badges.push({t:"已承接：過去 12 個月有精神科門診覆診紀錄"});
   if(isDefaultOver1y) badges.push({t:"已承接：PSY FU default >1 年（近 1 年無門診，將核對 1–2 年前 KHPC 或按住址判 +1）"});
-  return {isNewToMHS, isKH28d, isKccKecOpd, isDefaultOver1y, isCD, isCapPreset, capPresetLabel, badges};
+  return {isNewToMHS, isKH28d, isKccKecOpd, isDefaultOver1y, isCD, isSLPC, isCapPreset, capPresetLabel, badges};
 }
 
 function initAssignState(){
@@ -1086,6 +1088,7 @@ function initAssignState(){
   let first="legalStatus";
   if(ctx.isNewToMHS){ans.cdStatus="non_cd"; ans.scsStatus="CC"; ans.kpou1y="no"; ans.opdFu="none"; ans.khpc2y="no";}
   else if(ctx.isCD){ans.legalStatus="F12"; ans.cdStatus="cd"; first="scsStatus";}
+  else if(ctx.isSLPC){ans.legalStatus="F7"; ans.cdStatus="non_cd"; ans.within14="no"; first="scsStatus";}
   if(ctx.isKH28d){ans.kpou1y="yes"; ans.opdFu="none"; ans.khpc2y="no";}
   else if(ctx.isDefaultOver1y){ans.opdFu="none";}
   if(ctx.isCapPreset){ans.ageGroup="cap";}
@@ -1128,6 +1131,7 @@ function isKhpcRoute(a){
 }
 
 function routeToPool(a, ctx){
+  if(ctx.isSLPC && !a.slpcArrivedToday) return "slpcPoolDefer";
   const needAddr = (a.opdFu === "none" && a.khpc2y !== "yes" && !a.khpcKccKeep && !a.address);
   if(ctx.isCapPreset){ a.ageGroup = "cap"; return needAddr ? "address" : "rotaDoc"; }
   if(a.ageGroup) return needAddr ? "address" : "rotaDoc";
@@ -1147,8 +1151,12 @@ function nextAssignStep(step){
     return "opdFu";
   }
   if(step==="opdFu"){
-    if(a.opdFu==="khpc") return "khpcWithin14";
+    if(a.opdFu==="khpc") return ctx.isSLPC ? "khpcTeam" : "khpcWithin14";
     if(a.opdFu==="none") return "khpc2y";
+    return "kpou1y";
+  }
+  if(step==="khpc2y"){
+    if(a.khpc2y==="yes") return ctx.isSLPC ? "khpcTeam" : "khpcWithin14";
     return "kpou1y";
   }
   if(step==="khpc2y"){
@@ -1156,53 +1164,50 @@ function nextAssignStep(step){
     return "kpou1y";
   }
   if(step==="khpcWithin14"){
-    if(a.switchToTier2) return "oldTeam";
-    return "khpcTeam";
+function openSlpcDeferModal(mode){
+  const a=assignState.ans, ctx=assignState.ctx;
+  if(mode==="pool"){
+    openAuditModal(
+      "📅 SLPC 預約提示：公海 Rota 醫生及專責護士",
+      `本個案屬 <b>SLPC 預約入院</b>，且無適用之 KHPC 門診／1 年內 KPOU 舊醫生，須進入第 3 層公海 Rota。<br><br>按病房安排，<b>無須於預約階段編排公海醫生（含年齡組別及住址 +1 判定）及專責護士</b>，待病人抵達當天再按公海醫生 Rota 順序及病房更表安排。`,
+      [
+        {text:"✅ 已知悉，待病人抵達當天再安排醫生及專責護士（直接出結果）", cls:"mbtn-ok", onClick:()=>{
+          a.slpcDeferPool=true; a.slpcDeferNurse=true; a.selectedDoc=null;
+          a.selectedNurseId="slpc_defer"; a.nurseDutyStatus="slpc_defer"; a.leaveStatus="slpc_defer";
+          assignState.trail.push({q:"SLPC 預約階段確認：", a:"待病人抵達當天再按公海 Rota 安排醫生及專責護士"});
+          assignState.step="result"; renderAssign(); openTreeModal();
+        }},
+        {text:"🏥 病人今日已抵達 — 立即按正常流程編排醫生及專責護士", cls:"mbtn-warn", onClick:()=>{
+          a.slpcArrivedToday=true; a.slpcDeferPool=false; a.slpcDeferNurse=false;
+          assignState.trail.push({q:"SLPC 抵達狀態確認：", a:"病人今日已抵達 → 立即按正常流程編排醫生及專責護士"});
+          assignState.step=routeToPool(a, ctx); renderAssign();
+        }},
+        {text:"返回重選", cls:"mbtn-cancel", onClick:()=>{ assignBack(); }}
+      ],
+      false
+    );
+    return;
   }
-  if(step==="khpcTeam"){
-    if(a.switchToTier2) return "oldTeam";
-    return a.khpcTeam==="rota" ? routeToPool(a,ctx) : "khpcDoc";
-  }
-  if(step==="khpcDoc"){
-    if(a.switchToTier2) return "oldTeam";
-    if(a.khpcDocInpt==="no" || a.khpcJtSkip) return routeToPool(a,ctx);
-    a.leaveStatus="khpc_skip";
-    return "nurseSelect";
-  }
-  if(step==="kpou1y"){
-    if(a.kpou1y==="yes") return "oldTeam";
-    return routeToPool(a,ctx);
-  }
-  if(step==="oldTeam"){
-    return a.oldTeam==="left" ? routeToPool(a,ctx) : "oldDoc";
-  }
-  if(step==="oldDoc"){
-    if(a.oldDocStatus==="left" || a.oldDocStatus==="jt_skip") return routeToPool(a,ctx);
-    if(a.within14){
-      if(a.opdFu==="none" && !a.khpcKccKeep && !a.address) return "address";
-      a.leaveStatus="old_skip";
-      return "nurseSelect";
-    }
-    return "within14";
-  }
-  if(step==="within14"){
-    if(a.opdFu==="none" && !a.khpcKccKeep && !a.address) return "address";
-    a.leaveStatus="old_skip";
-    return "nurseSelect";
-  }
-  if(step==="ageGroup"){
-    const needAddr = (a.opdFu==="none" && a.khpc2y!=="yes" && !a.khpcKccKeep && !a.address);
-    return needAddr ? "address" : "rotaDoc";
-  }
-  if(step==="address"){
-    const oldFixed = (a.kpou1y==="yes" && a.oldDocStatus==="active" && !!a.fixedDoc);
-    if(oldFixed){ a.leaveStatus="old_skip"; return "nurseSelect"; }
-    return routeToPool(a,ctx);
-  }
-  if(step==="rotaDoc") return a.selectedDoc ? "leaveCheck" : "nurseSelect";
-  if(step==="leaveCheck") return "nurseSelect";
-  if(step==="nurseSelect") return (a.selectedNurseId && a.selectedNurseId!=="undecided") ? "nurseDutyCheck" : "result";
-  return "result";
+  const r=computeAssignResult();
+  openAuditModal(
+    "📅 SLPC 預約提示：專責護士安排",
+    `已於預約階段鎖定主診醫生：<b>${r.teamDisplay} ｜ ${r.doctorDisplay}</b>。<br><br>按病房安排，<b>SLPC 個案的專責護士（Primary Nurse）待病人抵達當天再安排</b>。`,
+    [
+      {text:"✅ 已知悉，專責護士待病人抵達當天再安排（直接出結果）", cls:"mbtn-ok", onClick:()=>{
+        a.slpcDeferPool=false; a.slpcDeferNurse=true;
+        a.selectedNurseId="slpc_defer"; a.nurseDutyStatus="slpc_defer";
+        assignState.trail.push({q:"SLPC 專責護士預約確認：", a:"專責護士待病人抵達當天再安排"});
+        assignState.step="result"; renderAssign(); openTreeModal();
+      }},
+      {text:"🏥 病人今日已抵達 — 立即按正常流程編排專責護士", cls:"mbtn-warn", onClick:()=>{
+        a.slpcArrivedToday=true; a.slpcDeferNurse=false;
+        assignState.trail.push({q:"SLPC 抵達狀態確認：", a:"病人今日已抵達 → 立即按正常流程編排專責護士"});
+        assignState.step="nurseSelect"; renderAssign();
+      }},
+      {text:"返回重選", cls:"mbtn-cancel", onClick:()=>{ assignBack(); }}
+    ],
+    false
+  );
 }
 
 function commitAssignPick(val, label, btnEl, extra){
@@ -1221,7 +1226,10 @@ function commitAssignPick(val, label, btnEl, extra){
     if(!assignState) return;
     assignState.picking=false;
     try {
-      assignState.step=nextAssignStep(curStep);
+      const nxt=nextAssignStep(curStep);
+      if(nxt==="slpcPoolDefer"){ openSlpcDeferModal("pool"); return; }
+      if(assignState.ctx.isSLPC && !assignState.ans.slpcArrivedToday && nxt==="nurseSelect"){ openSlpcDeferModal("nurse"); return; }
+      assignState.step=nxt;
       renderAssign();
       if(assignState.step==="result") openTreeModal();
     } catch (err) {
@@ -1478,7 +1486,8 @@ function computeAssignResult(){
     doctorDisplay=`${fd.name}（${fd.code}）`; highlightCode=fd.code;
     occupyRota = a.within14==="yes" ? "否（14 日內）" : "是";
     doctorSub = coverInfo ? `KHPC OPD Remark 代收：${coverInfo.label}（Team 跟隨代收醫生）。` : "第 1 層 KHPC 門診優先編配給門診醫生。";
-    reasons.push(coverInfo ? `第 1 層 KHPC OPD Remark 代收：${coverInfo.note}` : `第 1 層 KHPC 門診優先（${a.within14==="yes"?"≤14日不佔 Rota":">14日／無留院佔 Rota"}）。`);
+    const t1Note = ctx.isSLPC ? "SLPC 免問 14 日，佔 Rota" : (a.within14==="yes"?"≤14日不佔 Rota":">14日／無留院佔 Rota");
+    reasons.push(coverInfo ? `第 1 層 KHPC OPD Remark 代收：${coverInfo.note}（${t1Note}）。` : `第 1 層 KHPC 門診優先（${t1Note}）。`);
   } else if(a.kpou1y==="yes" && a.oldDocStatus==="active" && a.fixedDoc){
     tier=2; mode="fixed_old"; const fd=a.fixedDoc;
     baseTeams=[fd.team]; teamDisplay=fd.team+(addOne?"1":"");
@@ -1486,7 +1495,8 @@ function computeAssignResult(){
     doctorDisplay=`${fd.name}（${fd.code}）`; highlightCode=fd.code;
     occupyRota = a.within14==="yes" ? "否（14 日內）" : "是";
     doctorSub = a.within14==="yes" ? "14 日內再入院，編回上次留院舊醫生，不佔 Rota 名額（不套用 OPD Remark）。" : "一年內曾於 KPOU 留院（超過 14 日），編回上次留院舊醫生，仍佔 Rota 名額（不套用 OPD Remark）。";
-    reasons.push(`第 2 層 1 年內 KPOU 留院舊症：編回上次負責醫生（${a.within14==="yes"?"≤14日不佔 Rota":">14日佔 Rota"}，絕不套用 OPD Remark）。`);
+    const t2Note = ctx.isSLPC ? "SLPC 免問 14 日，佔 Rota" : (a.within14==="yes"?"≤14日不佔 Rota":">14日佔 Rota");
+    reasons.push(`第 2 層 1 年內 KPOU 留院舊症：編回上次負責醫生（${t2Note}，絕不套用 OPD Remark）。`);
   } else {
     tier=3; mode="rota";
     if(a.oldDocStatus==="jt_skip"||a.khpcJtSkip) reasons.push(`目標醫生 ${a.jtSkippedDoc} 屬 JT（IC✗/CD✗），已順延入第 3 層公海 Rota。`);
@@ -1494,7 +1504,12 @@ function computeAssignResult(){
     else if(ctx.isNewToMHS) reasons.push("New to MHS 全新症，進入第 3 層公海按年齡組別 Rota。");
     else reasons.push("無適用 KHPC 門診／1 年內 KPOU 留院舊醫生 → 進入第 3 層公海按年齡組別 Rota。");
 
-    if(a.ageGroup==="cap"){baseTeams=["CAP"]; teamDisplay=addOne?"CAP1":"CAP"; capPgtWarn=true; doctorDisplay="按 Team 1 CAP Rota 輪候"; doctorSub="18 歲以下編入 Team 1 CAP。";}
+    if(a.slpcDeferPool){
+      teamDisplay = addOne ? "待抵達當天確認（KEC +1）" : "待抵達當天確認";
+      occupyRota = "是（抵達當天）";
+      doctorDisplay = "待病人抵達當天按公海 Rota 順序安排";
+      doctorSub = "SLPC 預約個案入公海 Rota：年齡組別、住址 +1 及主診醫生均待病人抵達當天再確認。";
+    } else if(a.ageGroup==="cap"){baseTeams=["CAP"]; teamDisplay=addOne?"CAP1":"CAP"; capPgtWarn=true; doctorDisplay="按 Team 1 CAP Rota 輪候"; doctorSub="18 歲以下編入 Team 1 CAP。";}
     else if(a.ageGroup==="pgt"){baseTeams=["PGT"]; teamDisplay=addOne?"PGT1":"PGT"; capPgtWarn=true; doctorDisplay="按 Team 5 PGT Rota 輪候"; doctorSub="65 歲或以上編入 Team 5 PGT。";}
     else {mode="rota_ga"; baseTeams=ADULT_PUBLIC_ROTA_TEAMS.slice(); teamDisplay=addOne?"GAA1 / GAB1":"GAA / GAB"; doctorDisplay=needStrict?"按成人 GA Rota 輪候（排除 JT）":"按成人組（GAA / GAB）GA Rota 輪候"; doctorSub="僅限 Team 2 GAA 及 Team 3 GAB 共用成人 GA Rota（排除 Team 4 CLT）。";}
   }
@@ -1508,17 +1523,19 @@ function computeAssignResult(){
   }
   const skipLeaveByOld = (tier===2 || a.leaveStatus==="old_skip");
   const skipLeaveByKhpc = (tier===1 || a.leaveStatus==="khpc_skip");
-  if(skipLeaveByKhpc) reasons.push("第 1 層 KHPC 門診舊症：免查 Off-Rota｜即使門診醫生休假亦固定編給門診／代收醫生。");
+  if(a.slpcDeferPool) reasons.push("SLPC 預約公海 Rota：預約階段免查醫生放假，待病人抵達當天按 Rota 順序及時間表安排。");
+  else if(skipLeaveByKhpc) reasons.push("第 1 層 KHPC 門診舊症：免查 Off-Rota｜即使門診醫生休假亦固定編給門診／代收醫生。");
   else if(skipLeaveByOld) reasons.push("第 2 層 1 年內 KPOU 舊症：免查 Off-Rota｜即使舊醫生休假亦固定編回上次留院醫生。");
   else if(a.leaveStatus==="on") reasons.push(assignState.offRotaCodes.length ? "第 3 層公海 Rota：已排除 Off-Rota 醫生並順延，現選醫生正常當值。" : "第 3 層公海 Rota：已核對最新醫生時間表，正常當值（無 Off-Rota）。");
   else if(!isConfirmed) reasons.push("第 3 層公海 Rota：暫未選定具體醫生，確定 Rota 順序時請核對最新醫生時間表。");
 
-  const assignedNurse = (a.selectedNurseId && a.selectedNurseId!=="undecided") ? NURSE_BY_ID[a.selectedNurseId] : null;
+  const assignedNurse = (a.selectedNurseId && a.selectedNurseId!=="undecided" && a.selectedNurseId!=="slpc_defer") ? NURSE_BY_ID[a.selectedNurseId] : null;
   if(assignedNurse) reasons.push(`專責護士：${assignedNurse.name}（${assignedNurse.rank}${assignedNurse.prcc?"・"+assignedNurse.prcc:""}），已核對 48 小時內當值。`);
+  else if(a.slpcDeferNurse) reasons.push("SLPC 預約個案：專責護士待病人抵達當天再安排。");
   return {tier, teamDisplay, doctorDisplay, doctorSub, occupyRota, reasons, baseTeams, mode, highlightCode, needStrict, capPgtWarn, addOne, isConfirmed, skipLeaveByOld, skipLeaveByKhpc, coverInfo, assignedNurse};
 }
 
-function formatLegal(v){return v==="Vol"?"Vol（自願入院）":(v==="F123"?"F123（強制入院）":(v==="F12"?"F12（違反有條件出院令）":"-"));}
+function formatLegal(v){return v==="Vol"?"Vol（自願入院）":(v==="F123"?"F123（強制入院）":(v==="F12"?"F12（違反有條件出院令）":(v==="F7"?"F7（實證病人）":"-")));}
 function formatCd(v){return v==="cd"?"CD case":"Non-CD case";}
 
 /* Standalone Pop-up Assign Tree (6 layers, BOX_STEP=0.08s, LINE_DRAW=0.48s, 6 uniform cards stagger 0.36s) */
@@ -1570,14 +1587,14 @@ function buildAssignTreeSvg(r){
   const t1Sub=a.khpc2y==="yes"?"1–2 年前 KHPC 優先":"1 年內 KHPC 優先";
   const t1DocSub=r.coverInfo?"OPD Remark 代收生效":"門診醫生直接編配";
   const t2DocSub=(a.within14==="yes"?"≤14日 不佔 Rota":"&gt;14日 佔 Rota")+"・無 Remark";
-  const t3DocSub=r.baseTeams.includes("CAP")?"Team 1 CAP Rota":(r.baseTeams.includes("PGT")?"Team 5 PGT Rota":"成人 GA Rota (GAA/GAB)");
-  const p1Txt=r.addOne?"KEC 門診／住址 → Team 加 1":(r.tier===1?"KHPC 門診優先 → 不加 1":"非 KEC → 不加 1");
+  const t3DocSub=a.slpcDeferPool?"SLPC 預約｜抵達當天按 Rota 安排":(r.baseTeams.includes("CAP")?"Team 1 CAP Rota":(r.baseTeams.includes("PGT")?"Team 5 PGT Rota":"成人 GA Rota (GAA/GAB)"));
+  const p1Txt=a.slpcDeferPool?(r.addOne?"KEC 門診 → Team 加 1（組別待抵達當天）":"待病人抵達當天確認年齡及住址 +1"):(r.addOne?"KEC 門診／住址 → Team 加 1":(r.tier===1?"KHPC 門診優先 → 不加 1":"非 KEC → 不加 1"));
   let lvTitle="第 3 層公海 Rota：時間表 / Off-Rota 核對", lvSub="暫未選定具體醫生（確定 Rota 時請核對時間表）";
-  if(r.skipLeaveByKhpc){lvTitle="第 1 層 KHPC 門診：免查 Off-Rota"; lvSub="即使門診醫生休假亦固定編給門診／代收醫生";}
+  if(a.slpcDeferPool){lvTitle="SLPC 預約階段：免查 Off-Rota"; lvSub="待病人抵達當天再按時間表及公海 Rota 核對";}
+  else if(r.skipLeaveByKhpc){lvTitle="第 1 層 KHPC 門診：免查 Off-Rota"; lvSub="即使門診醫生休假亦固定編給門診／代收醫生";}
   else if(r.skipLeaveByOld){lvTitle="第 2 層 KPOU 舊症：免查 Off-Rota"; lvSub="即使舊醫生休假亦固定編回上次留院醫生";}
   else if(r.isConfirmed){lvSub=assignState.offRotaCodes.length?"已排除 Off-Rota 醫生並順延｜現選醫生正常當值":"已核對最新時間表：正常當值";}
-  const nurseSub=r.assignedNurse?`${r.assignedNurse.name}（${r.assignedNurse.rank}${r.assignedNurse.prcc?"・"+r.assignedNurse.prcc:""}）｜已核對 48h 內當值`:"待人工核對病房更表";
-
+  const nurseSub=r.assignedNurse?`${r.assignedNurse.name}（${r.assignedNurse.rank}${r.assignedNurse.prcc?"・"+r.assignedNurse.prcc:""}）｜已核對 48h 內當值`:(a.slpcDeferNurse?"SLPC 預約｜待病人抵達當天再安排":"待人工核對病房更表");
   const edges=[
     {id:"e_start_stat",d:"M170 38 L208 38"},
     {id:"e_stat_t1",d:"M300 60 L300 76 L135 76 L135 90"},
@@ -1620,7 +1637,7 @@ function buildTreeResultCards(r, startSec){
   const a=assignState.ans, d=i=>`style="animation-delay:${(startSec+i*0.36).toFixed(2)}s"`;
   let docHtml=r.doctorDisplay;
   if(r.highlightCode){docHtml=`<span>${r.doctorDisplay.replace(/（[^）]*）/,"").trim()}</span><span class="tc-mocode">${r.highlightCode}</span>${r.coverInfo?'<span class="rmk-pill">OPD Remark 代收</span>':''}`;}
-  let nurseCls="tc-nurse", nurseHtml="待人工核對當值專責護士";
+  let nurseCls="tc-nurse", nurseHtml=a.slpcDeferNurse?"待病人抵達當天再安排":"待人工核對當值專責護士";
   if(r.assignedNurse){nurseCls="tc-doc"; nurseHtml=`<span>${r.assignedNurse.name}</span><span class="tc-mocode">${r.assignedNurse.rank}</span>${r.assignedNurse.prcc?`<span class="rmk-pill">${r.assignedNurse.prcc}</span>`:""}`;}
   const cdCls=a.cdStatus==="cd"?"tc-bad":"tc-cool";
   const scsCls=a.scsStatus==="IC"?"tc-bad":(a.scsStatus==="SC"?"tc-warn":"tc-ok");
@@ -1698,7 +1715,7 @@ function renderAssign(){
 
   if(assignState.step==="result"){
     const r=computeAssignResult(), cdCls=a.cdStatus==="cd"?"stat-bad":"stat-ok", scsCls=a.scsStatus==="IC"?"stat-bad":(a.scsStatus==="SC"?"stat-warn":"stat-ok");
-    const nVal=r.assignedNurse?`${r.assignedNurse.name}（${r.assignedNurse.rank}${r.assignedNurse.prcc?"・"+r.assignedNurse.prcc:""}）`:`<span style="color:#fbbf24">待人工核對當值專責護士</span>`;
+    const nVal=r.assignedNurse?`${r.assignedNurse.name}（${r.assignedNurse.rank}${r.assignedNurse.prcc?"・"+r.assignedNurse.prcc:""}）`:`<span style="color:#fbbf24">${a.slpcDeferNurse?"待病人抵達當天再安排":"待人工核對當值專責護士"}</span>`;
     h+=`<span class="tag">ASSIGN RESULT</span><button type="button" class="tree-launch-btn" onclick="openTreeModal()">🌳 再次彈出編症決策樹狀圖</button>
     <div class="assign-res-grid">
       <div class="ar-box team-box"><div class="ar-lbl"><span>醫生 Team Code</span>${r.isConfirmed?'<span class="cf-badge">✓ 已確認</span>':""}</div><div class="ar-val">${r.teamDisplay}</div></div>
@@ -1709,6 +1726,8 @@ function renderAssign(){
       <div class="ar-box ${cdCls}"><div class="ar-lbl">CD Status</div><div class="ar-val">${formatCd(a.cdStatus)}</div></div>
       <div class="ar-box ${scsCls}" style="grid-column:1 / -1"><div class="ar-lbl">SCS Status</div><div class="ar-val">${a.scsStatus||"-"}</div></div>
     </div>`;
+    if(a.slpcDeferPool) h+=`<div class="ar-alert">📅 <b>SLPC 預約提示</b>：本個案入第 3 層公海 Rota，醫生（含年齡組別／住址 +1）及專責護士均<b>待病人抵達當天再安排</b>。</div>`;
+    else if(a.slpcDeferNurse) h+=`<div class="ar-alert">📅 <b>SLPC 預約提示</b>：已鎖定主診醫生，專責護士<b>待病人抵達當天再安排</b>。</div>`;
     if(r.coverInfo) h+=`<div class="ar-alert">↪ <b>KHPC OPD Remark 代收生效</b>：${r.coverInfo.note}</div>`;
     if(a.auditTriggered) h+=`<div class="ar-alert">⚠️ <b>罕見情況已人工審查</b>：請同時於 CMS 核對主診醫生及門診交接紀錄。</div>`;
     if(a.jtOverride) h+=`<div class="ar-alert danger">⚠️ <b>人工覆核警告</b>：已強制確認由 JT 醫生收症，請再核對病房 Rota Remark 及上級指示。</div>`;
