@@ -104,12 +104,6 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 .roster-banner{margin:8px 0 10px;padding:10px 12px;border-radius:10px;border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.08);color:#fde68a;font-size:.78rem;line-height:1.5}
 .roster-banner-btn{margin-top:8px;width:100%;padding:9px 12px;border-radius:8px;border:1px solid rgba(251,191,36,.55);background:rgba(251,191,36,.15);color:#fef08a;font-weight:700;font-size:.82rem;cursor:pointer;font-family:inherit}
 .tree-launch-btn{width:100%;padding:13px 16px;min-height:48px;margin:8px 0 10px;border:1px solid rgba(52,211,153,.6);border-radius:12px;background:linear-gradient(135deg,rgba(16,185,129,.26),rgba(34,211,238,.22));color:#d1fae5;font-weight:700;font-size:.94rem;cursor:pointer;font-family:inherit;box-shadow:0 0 18px rgba(52,211,153,.2)}
-.doc-list-wrap{margin:10px 0;padding:10px 12px;background:#0b1324;border:1px solid #1e293b;border-radius:10px}
-.doc-list-title{font-size:.78rem;color:#67e8f9;font-weight:700;margin-bottom:6px}
-.doc-chips{display:flex;flex-wrap:wrap;gap:6px}
-.doc-chip{font-size:.75rem;padding:5px 8px;border-radius:8px;background:rgba(15,23,42,.9);border:1px solid rgba(148,163,184,.25);color:#e2e8f0;display:inline-flex;align-items:center;gap:5px}
-.doc-chip code{font-size:.71rem;color:#67e8f9;background:rgba(34,211,238,.12);padding:1px 5px;border-radius:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-.doc-chip.hl{border-color:#34d399;background:rgba(52,211,153,.16)}
 .doc-team-grp{margin-bottom:10px}.doc-team-grp:last-child{margin-bottom:0}
 .doc-team-hd{font-size:.76rem;color:#67e8f9;margin-bottom:5px;font-weight:700}
 .doc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
@@ -131,7 +125,6 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 .rtag.rmk{background:rgba(251,191,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.5);font-family:inherit}
 .rtag.opd{background:rgba(56,189,248,.18);color:#7dd3fc;border:1px solid rgba(56,189,248,.45)}
 .ar-reason{background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:10px 12px;font-size:.78rem;color:#cbd5e1;line-height:1.55;margin:8px 0}.ar-reason b{color:#67e8f9;display:block;margin-bottom:4px}
-.ar-todo{font-size:.74rem;color:#fbbf24;margin-top:8px;line-height:1.5}
 .btn-code{float:right;font-size:.78rem;color:#67e8f9;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;opacity:.9}
 .btn-sub{display:block;font-size:.74rem;color:#fbbf24;margin-top:4px;font-weight:600}
 .btn-jt{display:inline-block;margin-left:6px;font-size:.68rem;padding:1px 6px;border-radius:4px;background:rgba(248,113,113,.2);color:#fca5a5;border:1px solid rgba(248,113,113,.5);font-weight:700}
@@ -323,7 +316,7 @@ window.onerror = function(msg, src, line) {
 <div class="wrap">
   <header>
     <div class="logo">KPOU admission checker</div>
-    <h1 id="appTitle">Admission 簡易覆檢工具 v2.2.6</h1>
+    <h1 id="appTitle">Admission 簡易覆檢工具 v2.4.0</h1>
   </header>
   <div class="warn"><span>僅供輔助使用，詳情請參照相關Guidelines及CL notes(如有）</span></div>
   <div id="wardDutyBanner" class="ward-duty-bar"></div>
@@ -530,19 +523,13 @@ function closeModalById(id) {
   }
 }
 
-function closeTopmostModal() {
-  const top = getTopmostOpenModal();
-  if (!top) return false;
-  closeModalById(top.id);
-  return true;
-}
-
 function getNumericShortcutButtons(assignVisible, assignPanel) {
   if (assignVisible && assignPanel) {
     const curStep = (typeof assignState !== "undefined" && assignState) ? assignState.step : "";
     if (curStep === "caseStatus" || curStep === "historyCard" || curStep === "nurseSelect" || curStep === "rotaDoc" || curStep === "result") return [];
     return Array.from(assignPanel.querySelectorAll(".abtn")).filter(b => b.offsetParent !== null && !b.disabled);
   }
+  if (typeof QUESTIONS !== "undefined" && QUESTIONS[cur] && QUESTIONS[cur].type === "aed_combo") return [];
   return Array.from(document.querySelectorAll("#app > .btn")).filter(b => b.offsetParent !== null && !b.disabled);
 }
 
@@ -835,25 +822,22 @@ function createPanZoom(opts) {
 
 const mapPanZoom = createPanZoom({ maxScale: 2.5, ignoreSelector: "#kpouTrigger.ready" });
 
-/* --- Part 1: Admission Screening Tree (Original 12-Question Tree + Standard Animation Timing) --- */
+/* --- Part 1: Admission Screening Tree (11-Question Tree w/ AED Combo Cards + Standard Animation Timing) --- */
 const UI = { nextDelay: 320, boxStep: 0.14, lineLag: 0.06, lineDraw: 0.68 };
-const MAX_DEPTH = 4;
+const MAX_DEPTH = 3;
 const QUESTIONS = [
   {q:"病人來源 Admission source？", o:[
     {l:"<span class=\"aedopt\"><span class=\"aedmain\">AED（QEH / UCH / TKO）</span><span class=\"emrow\"><span class=\"em\">（EM ward = AED）</span></span></span>", plain:"AED（QEH / UCH / TKO）（EM ward = AED）", n:1, id:["aed"]},
-    {l:"<span class=\"aedopt\"><span class=\"aedmain\">AED（其他醫院）（Except QEH/UCH/TKOH）</span><span class=\"emrow\"><span class=\"em\">（EM ward = AED）</span></span></span>", plain:"AED（其他醫院）（Except QEH/UCH/TKOH）（EM ward = AED）", n:6, id:["oa"]},
-    {l:"In-patient（QEH / UCH / TKO / KH）", n:4, id:["ip"]},
-    {l:"In-patient（其他醫院）（Except QEH / UCH / TKO / KH）", n:8, id:["ipo"]},
+    {l:"<span class=\"aedopt\"><span class=\"aedmain\">AED（其他醫院）（Except QEH/UCH/TKOH）</span><span class=\"emrow\"><span class=\"em\">（EM ward = AED）</span></span></span>", plain:"AED（其他醫院）（Except QEH/UCH/TKOH）（EM ward = AED）", n:5, id:["oa"]},
+    {l:"In-patient（QEH / UCH / TKO / KH）", n:3, id:["ip"]},
+    {l:"In-patient（其他醫院）（Except QEH / UCH / TKO / KH）", n:7, id:["ipo"]},
     {l:"Psy OPD（YFSPC / UCH / KH / TKOH）", r:"KPOU", why:"Psy OPD (KH / YFS / UCH / TKO) → KPOU", id:["psy"], ctx:["kcc_kec_opd"]},
-    {l:"其他途徑<span class=\"opt-sub\">（SLPC / F12 / Other Psy OPD）</span>", plain:"其他途徑（SLPC / F12 / Other Psy OPD）", n:11, id:[]}
+    {l:"其他途徑<span class=\"opt-sub\">（SLPC / F12 / Other Psy OPD）</span>", plain:"其他途徑（SLPC / F12 / Other Psy OPD）", n:10, id:[]}
   ]},
-  {q:"AED（QEH / UCH / TKO）— 病人有沒有香港身份證（I.D. Card）？", o:[
-    {l:"有 I.D. Card", n:2, id:["wid"]},
-    {l:"無 I.D. Card (UID) → KPOU", r:"KPOU", why:"AED 無 ID → KPOU", id:["noid"]}
-  ]},
-  {q:"病人是 Known to MHS 還是 New to MHS？", o:[
-    {l:"Known to MHS（舊症）", n:3, id:["known"]},
-    {l:"New to MHS（全新症） → KPOU", r:"KPOU", why:"New to MHS → KPOU", id:["newm"], ctx:["new_to_mhs"]}
+  {q:"AED（QEH / UCH / TKO）— 香港身份證（I.D. Card）及 MHS 狀態：", type:"aed_combo", comboMode:"local", o:[
+    {key:"wid_known", l:"有 I.D. Card｜Known to MHS（舊症）", n:2, id:["wid","known"]},
+    {key:"wid_new", l:"有 I.D. Card｜New to MHS（全新症） → KPOU", r:"KPOU", why:"AED 有 ID + New to MHS → KPOU", id:["wid","newm"], ctx:["new_to_mhs"]},
+    {key:"noid", l:"無 I.D. Card (UID) → KPOU", r:"KPOU", why:"AED 無 ID → KPOU", id:["noid"]}
   ]},
   {q:"Known to MHS — 是否符合以下任何一項收症條件？", d:"符合以下三項條件之一即由 KPOU 收症；三項都不符合則轉介相關負責醫院／病房：", o:[
     {l:"過去 12 個月有 FU OPD（YFS/KH/UCH/TKOH） → KPOU", r:"KPOU", why:"過去12個月有 FU OPD → KPOU", id:["kcond"], ctx:["kcc_kec_opd"]},
@@ -870,20 +854,21 @@ const QUESTIONS = [
     {l:"符合其中一項 → KPOU", r:"KPOU", why:"SLPC 符合其中一項 → KPOU", id:["slpcok"], ctx:["slpc"]},
     {l:"兩項都不符合 → 轉介", r:"Refer", why:"SLPC 兩項都不符合 → 轉介", id:["slpcno"]}
   ]},
-  {q:"AED（其他醫院，Except QEH / UCH / TKOH）— 病人有沒有香港身份證（I.D. Card）？", o:[
-    {l:"有 I.D. Card", n:7, id:["oaw"]},
-    {l:"無 I.D. Card (UID) → 轉介", r:"Refer", why:"其他 AED 無 ID → 轉介", id:["oan"]}
+  {q:"AED（其他醫院，Except QEH / UCH / TKOH）— 香港身份證（I.D. Card）及 MHS 狀態：", type:"aed_combo", comboMode:"other", o:[
+    {key:"wid_known", l:"有 I.D. Card｜Known to MHS（舊症）", n:6, id:["oaw","oak"]},
+    {key:"wid_new", l:"有 I.D. Card｜Not Known to MHS（全新症） → 轉介相關負責醫院", r:"Refer", why:"其他 AED 有 ID 但 Not Known to MHS → 轉介相關負責醫院", id:["oaw","oanew"]},
+    {key:"noid", l:"無 I.D. Card (UID) → 轉介相關負責醫院", r:"Refer", why:"其他 AED 無 ID → 轉介相關負責醫院", id:["oan"]}
   ]},
-  {q:"AED（其他醫院，有 I.D. Card）— 請選擇病人符合的情況：", d:"KC/KE症：一年內曾在 KH/YFS/UCH/TKO PSY OPD 門診就診；或 KH 出院 28 日內且一年內無其他 OPD FU 紀錄。\nNon KC/KE症：FU other Psy OPD／default 超過 1 年、或從其他 Gazetted Ward 出院 ≤28 日且一年內無任何 Psy OPD 紀錄。", o:[
+  {q:"AED（其他醫院，有 I.D. Card・Known to MHS）— 請選擇病人符合的情況：", d:"KC/KE症：一年內曾在 KH/YFS/UCH/TKO PSY OPD 門診就診；或 KH 出院 28 日內且一年內無其他 OPD FU 紀錄。\nNon KC/KE症：FU other Psy OPD／default 超過 1 年、或從其他 Gazetted Ward 出院 ≤28 日且一年內無任何 Psy OPD 紀錄。", o:[
     {l:"一年內曾經 FU YFS/UCH/KH/TKOH → KPOU", r:"KPOU", why:"一年內曾經 FU → KPOU", id:["lastfu"], ctx:["kcc_kec_opd"]},
     {l:"KH 出院 ≤28 日，且一年內無其他 OPD FU 紀錄 → KPOU", r:"KPOU", why:"KH 出院不超過28日，而且一年內沒有任何其他OPD FU紀錄 → KPOU", id:["lastfu"], ctx:["kh_dc_28d"]},
-    {l:"FU other Psy OPD / default FU 超過 1 年 → 轉介相關醫院", r:"Refer", why:"FU other Psy OPD/ default FU 超過一年 → 轉介相關醫院", id:["fuo"]},
-    {l:"從其他 Gazetted Ward 出院 ≤28 日，且一年內無任何 Psy OPD 紀錄 → 轉介相關醫院", r:"Refer", why:"從其他Gazetted Ward出院不超過28日，且一年內沒有FU 任何 Psy OPD紀錄 → 轉介相關醫院", id:["fuo"]}
+    {l:"FU other Psy OPD / default FU 超過 1 年 → 轉介相關負責醫院", r:"Refer", why:"FU other Psy OPD/ default FU 超過一年 → 轉介相關負責醫院", id:["fuo"]},
+    {l:"從其他 Gazetted Ward 出院 ≤28 日，且一年內無任何 Psy OPD 紀錄 → 轉介相關負責醫院", r:"Refer", why:"從其他Gazetted Ward出院不超過28日，且一年內沒有FU 任何 Psy OPD紀錄 → 轉介相關負責醫院", id:["fuo"]}
   ]},
   {q:"In-patient（其他醫院）－ 邊個情況？", o:[
     {l:"PYH HBOT 高壓氧治療中心 in-pt case", r:"KPOU", why:"PYH HBOT 高壓氧治療中心 in-pt case → KPOU", id:["hbot"]},
-    {l:"KWH 廣華醫院 in-pt (C&A) case", n:9, id:["kwh"], ctx:["cap_kwh"]},
-    {l:"HKCH 兒童醫院 in-pt case", n:9, id:["hkch"], ctx:["cap_hkch"]},
+    {l:"KWH 廣華醫院 in-pt (C&A) case", n:8, id:["kwh"], ctx:["cap_kwh"]},
+    {l:"HKCH 兒童醫院 in-pt case", n:8, id:["hkch"], ctx:["cap_hkch"]},
     {l:"以上條件均不符合", r:"Refer", why:"以上條件均不符合 → 轉介相關負責醫院/病房", id:["othip"]}
   ]},
   {q:"病人是否 FU KCH Child Psy SOPD/ CAMS ，或QEH Child Psy SOPD？", o:[
@@ -895,8 +880,8 @@ const QUESTIONS = [
     {l:"否 → 轉介相關負責醫院", r:"Refer", why:"F12 / CD form location 不是 KPOU → 轉介相關負責醫院", id:["f12n"]}
   ]},
   {q:"其他途徑 — 請選擇具體病人來源：", o:[
-    {l:"SLPC", n:5, id:["slpc"]},
-    {l:"Form 12（28天內發出）", n:10, id:["f12"]},
+    {l:"SLPC", n:4, id:["slpc"]},
+    {l:"Form 12（28天內發出）", n:9, id:["f12"]},
     {l:"已有其他 Psy OPD / Gazette 跟進", r:"Refer", why:"右上角拒收條件 → 轉介", id:["other"]}
   ]}
 ];
@@ -926,13 +911,16 @@ const EDGES = [
   {d:"M72 337 L84 336", from:"slpc", to:"slpcok", on:s=>has(s,"slpc")&&!has(s,"slpcno")},
   {d:"M16 337 L4 337 L4 710 L800 710 L800 474 L770 474", from:"slpcno", to:"result", on:(s,r)=>r==="Refer"&&has(s,"slpcno"), bad:true},
   {d:"M234 335 L342 300", from:"slpcok", to:"result", on:(s,r)=>r==="KPOU"&&has(s,"slpcok"), win:true},
-  {d:"M146 392 L160 376", from:"oa", to:"oaw", on:s=>has(s,"oa")&&has(s,"oaw")},
-  {d:"M146 408 L160 404", from:"oa", to:"oan", on:s=>has(s,"oa")&&has(s,"oan")},
-  {d:"M248 372 L266 366", from:"oaw", to:"lastfu", on:s=>has(s,"lastfu")},
-  {d:"M248 392 L266 408", from:"oaw", to:"fuo", on:s=>has(s,"fuo")},
-  {d:"M356 348 L356 330 L400 322", from:"lastfu", to:"result", on:(s,r)=>r==="KPOU"&&has(s,"lastfu"), win:true},
-  {d:"M444 410 L500 474", from:"fuo", to:"result", on:(s,r)=>r==="Refer"&&has(s,"fuo"), bad:true},
-  {d:"M248 404 L248 438 L490 438 L490 474 L500 474", from:"oan", to:"result", on:(s,r)=>r==="Refer"&&has(s,"oan"), bad:true},
+  {d:"M146 392 L162 372", from:"oa", to:"oaw", on:s=>has(s,"oa")&&has(s,"oaw")},
+  {d:"M146 408 L162 404", from:"oa", to:"oan", on:s=>has(s,"oa")&&has(s,"oan")},
+  {d:"M248 370 L264 366", from:"oaw", to:"oak", on:s=>has(s,"oaw")&&has(s,"oak")},
+  {d:"M248 378 L264 402", from:"oaw", to:"oanew", on:s=>has(s,"oaw")&&has(s,"oanew")},
+  {d:"M368 366 L384 366", from:"oak", to:"lastfu", on:s=>has(s,"oak")&&has(s,"lastfu")},
+  {d:"M368 372 L384 408", from:"oak", to:"fuo", on:s=>has(s,"oak")&&has(s,"fuo")},
+  {d:"M456 348 L456 319", from:"lastfu", to:"result", on:(s,r)=>r==="KPOU"&&has(s,"lastfu"), win:true},
+  {d:"M540 428 L540 448", from:"fuo", to:"result", on:(s,r)=>r==="Refer"&&has(s,"fuo"), bad:true},
+  {d:"M316 414 L316 458 L500 458", from:"oanew", to:"result", on:(s,r)=>r==="Refer"&&has(s,"oanew"), bad:true},
+  {d:"M205 416 L205 474 L500 474", from:"oan", to:"result", on:(s,r)=>r==="Refer"&&has(s,"oan"), bad:true},
   {d:"M16 202 L4 202 L4 710 L635 710 L635 580", from:"kch", to:"result", on:(s,r)=>r==="KCH"&&has(s,"kch")},
   {d:"M330 504 L330 620 L800 620 L800 280 L488 280", from:"hbot", to:"result", on:(s,r)=>r==="KPOU"&&has(s,"hbot"), win:true},
   {d:"M158 454 L162 504", from:"ipo", to:"hbot", on:s=>has(s,"ipo")&&has(s,"hbot")},
@@ -947,11 +935,12 @@ const EDGES = [
 ];
 
 let cur=0, log=[], lit=new Set(), ctxTags=new Set(), trail=[], pathIds=[], stepHistory=[], picking=false;
+let part1Combo = { idCard: null, mhsStatus: null };
 let finishedResult = null;
 let pickTimer=null, kpouUnlockTimer=null, mapZoomUnlockTimer=null;
 
 /* --- sessionStorage Auto-Save & 30-Min Recovery (P0-3) --- */
-const KPOU_SESSION_KEY = "kpou_checker_session_v226";
+const KPOU_SESSION_KEY = "kpou_checker_session_v240";
 const KPOU_SESSION_TTL_MS = 30 * 60 * 1000;
 
 function serializeStepSnap(s) {
@@ -961,7 +950,8 @@ function serializeStepSnap(s) {
     lit: Array.from(s.lit || []),
     ctxTags: Array.from(s.ctxTags || []),
     trail: (s.trail || []).map(t => ({ q: t.q, a: t.a })),
-    pathIds: [...(s.pathIds || [])]
+    pathIds: [...(s.pathIds || [])],
+    part1Combo: s.part1Combo ? { idCard: s.part1Combo.idCard || null, mhsStatus: s.part1Combo.mhsStatus || null } : { idCard: null, mhsStatus: null }
   };
 }
 
@@ -972,7 +962,8 @@ function deserializeStepSnap(s) {
     lit: new Set(Array.isArray(s.lit) ? s.lit : []),
     ctxTags: new Set(Array.isArray(s.ctxTags) ? s.ctxTags : []),
     trail: Array.isArray(s.trail) ? s.trail.map(t => ({ q: t.q, a: t.a })) : [],
-    pathIds: Array.isArray(s.pathIds) ? [...s.pathIds] : []
+    pathIds: Array.isArray(s.pathIds) ? [...s.pathIds] : [],
+    part1Combo: s.part1Combo ? { idCard: s.part1Combo.idCard || null, mhsStatus: s.part1Combo.mhsStatus || null } : { idCard: null, mhsStatus: null }
   };
 }
 
@@ -994,6 +985,7 @@ function saveSessionProgress() {
         ctxTags: Array.from(ctxTags),
         trail: trail.map(t => ({ q: t.q, a: t.a })),
         pathIds: [...pathIds],
+        part1Combo: { idCard: part1Combo.idCard || null, mhsStatus: part1Combo.mhsStatus || null },
         stepHistory: stepHistory.map(serializeStepSnap),
         finishedResult: finishedResult ? { type: finishedResult.type, why: finishedResult.why, direct: !!finishedResult.direct } : null
       },
@@ -1049,6 +1041,7 @@ function restoreSavedSession() {
   trail = Array.isArray(p1.trail) ? p1.trail.map(t => ({ q: t.q, a: t.a })) : [];
   pathIds = Array.isArray(p1.pathIds) ? [...p1.pathIds] : [];
   stepHistory = Array.isArray(p1.stepHistory) ? p1.stepHistory.map(deserializeStepSnap) : [];
+  part1Combo = p1.part1Combo ? { idCard: p1.part1Combo.idCard || null, mhsStatus: p1.part1Combo.mhsStatus || null } : { idCard: null, mhsStatus: null };
   picking = false;
   finishedResult = p1.finishedResult || null;
 
@@ -1092,15 +1085,64 @@ function clearPart1Timers() {
 }
 
 function progressWidth(){return (8 + Math.min(trail.length, MAX_DEPTH) / MAX_DEPTH * 85) + "%";}
-function snapState(){return {cur, log:[...log], lit:new Set(lit), ctxTags:new Set(ctxTags), trail:trail.map(t=>({q:t.q,a:t.a})), pathIds:[...pathIds]};}
-function restoreState(s){cur=s.cur; log=s.log; lit=s.lit; ctxTags=s.ctxTags; trail=s.trail; pathIds=s.pathIds; finishedResult=null;}
+function snapState(){return {cur, log:[...log], lit:new Set(lit), ctxTags:new Set(ctxTags), trail:trail.map(t=>({q:t.q,a:t.a})), pathIds:[...pathIds], part1Combo:{idCard:part1Combo.idCard, mhsStatus:part1Combo.mhsStatus}};}
+function restoreState(s){cur=s.cur; log=s.log; lit=s.lit; ctxTags=s.ctxTags; trail=s.trail; pathIds=s.pathIds; part1Combo=s.part1Combo?{idCard:s.part1Combo.idCard||null,mhsStatus:s.part1Combo.mhsStatus||null}:{idCard:null,mhsStatus:null}; finishedResult=null;}
 function goBack(){if(picking || !stepHistory.length) return; restoreState(stepHistory.pop()); document.getElementById("p").style.width=progressWidth(); saveSessionProgress(); render();}
+
+function getPart1ComboMeta(q, combo) {
+  const c = combo || {};
+  const isLocal = !q || q.comboMode !== "other";
+  const idCard = c.idCard || null;
+  const mhsStatus = idCard === "no" ? null : (c.mhsStatus || null);
+  const lockMhs = (idCard === "no");
+  const lockNoId = !!mhsStatus;
+  let optKey = null;
+  if (idCard === "no") optKey = "noid";
+  else if (idCard === "yes" && mhsStatus === "known") optKey = "wid_known";
+  else if (idCard === "yes" && mhsStatus === "new") optKey = "wid_new";
+  const optIndex = (optKey && q && Array.isArray(q.o)) ? q.o.findIndex(o => o.key === optKey) : -1;
+  const missing = [];
+  if (!idCard) missing.push("香港身份證（I.D. Card）");
+  if (idCard !== "no" && !mhsStatus) missing.push("是否 Known to MHS");
+  const opt = optIndex >= 0 ? q.o[optIndex] : null;
+  const nextLabel = opt
+    ? `下一步（${stripHtml(opt.l)}）→`
+    : `請先選擇：${missing.join("、")}`;
+  return { isLocal, idCard, mhsStatus, lockMhs, lockNoId, optKey, optIndex, ready: optIndex >= 0, missing, nextLabel };
+}
+
+function setPart1ComboField(field, val) {
+  const q = QUESTIONS[cur];
+  if (picking || !q || q.type !== "aed_combo") return;
+  if (field === "idCard") {
+    if (val === "no" && part1Combo.mhsStatus) return;
+    if (part1Combo.idCard === val) {
+      part1Combo.idCard = null;
+    } else {
+      part1Combo.idCard = val;
+      if (val === "no") part1Combo.mhsStatus = null;
+    }
+  } else if (field === "mhsStatus") {
+    if (part1Combo.idCard === "no") return;
+    part1Combo.mhsStatus = (part1Combo.mhsStatus === val) ? null : val;
+  }
+  saveSessionProgress();
+  render();
+}
+
+function submitPart1Combo() {
+  const q = QUESTIONS[cur];
+  if (picking || !q || q.type !== "aed_combo") return;
+  const meta = getPart1ComboMeta(q, part1Combo);
+  if (!meta.ready) return;
+  pick(meta.optIndex, { instant: true });
+}
 
 function enterDirectAssignMode(opts){
   clearPart1Timers();
   const rb = document.getElementById("resumeBanner");
   if (rb && rb.style.display !== "none") { rb.style.display = "none"; rb.innerHTML = ""; }
-  cur=0; log=[]; lit=new Set(); ctxTags=new Set(); trail=[]; pathIds=[]; stepHistory=[]; picking=false;
+  cur=0; log=[]; lit=new Set(); ctxTags=new Set(); trail=[]; pathIds=[]; stepHistory=[]; part1Combo={idCard:null,mhsStatus:null}; picking=false;
   finishedResult = { type: "KPOU", why: "已確認 KPOU 收症（直接進入編症模式）", direct: true };
   document.getElementById("p").style.width="100%";
   document.getElementById("app").innerHTML = `
@@ -1120,8 +1162,33 @@ function render(){
   h+=trail.map((s,i)=>`<div class="done"><span class="tag">0${i+1}</span> ${escapeHtml(s.q)}<b>${escapeHtml(s.a)}</b></div>`).join("");
   h+=`<span class="tag">STEP ${String(trail.length+1).padStart(2,"0")}</span><div class="q">${escapeHtml(q.q)}</div>`;
   if(q.d) h+=`<div class="detail">${escapeHtml(q.d).replace(/\n/g,"<br>")}</div>`;
-  q.o.forEach((o,i)=>h+=`<button type="button" class="btn" onclick="pick(${i})">${o.l}</button>`);
-  h+=`<div class="navrow"><button type="button" class="back" onclick="goBack()" ${stepHistory.length>0?"":"disabled"} aria-label="上一步">上一步</button><span class="kbd-hint">鍵盤：1–${q.o.length} 快選｜Alt+← 返回</span></div>`;
+  if(q.type==="aed_combo"){
+    const m = getPart1ComboMeta(q, part1Combo);
+    const noIdSub = m.isLocal ? "直出 KPOU" : "轉介相關負責醫院";
+    const noIdSelCls = m.idCard === "no" ? (m.isLocal ? " sel-ok" : " sel-bad") : "";
+    const newTitle = m.isLocal ? "New to MHS" : "Not Known to MHS";
+    const newSub = m.isLocal ? "全新症 → KPOU" : "全新症 → 轉介相關負責醫院";
+    const newSelCls = m.mhsStatus === "new" ? (m.isLocal ? " sel-ok" : " sel-bad") : "";
+    const idHint = m.lockNoId ? "已選 MHS 狀態，無 I.D. 已封鎖（再點 MHS 可解除）" : "選無 I.D. 自動封鎖 MHS 選項";
+    const mhsHint = m.lockMhs ? "無 I.D. (UID) 已自動封鎖（再點無 I.D. 或改選有 I.D. 可解除）" : "須配合有 I.D. Card 使用";
+    h += `<div class="cs-group"><div class="cs-lbl"><span>1. 病人有沒有香港身份證（I.D. Card）？</span><span class="cs-hint">${escapeHtml(idHint)}</span></div>
+      <div class="cs-pills two">
+        <button type="button" class="cs-pill${m.idCard === "yes" ? " sel" : ""}" id="p1IdYesBtn" onclick="setPart1ComboField('idCard','yes')">有 I.D. Card<small>須核對下方 MHS 狀態</small></button>
+        <button type="button" class="cs-pill${noIdSelCls}" id="p1IdNoBtn" onclick="setPart1ComboField('idCard','no')" ${m.lockNoId ? "disabled" : ""}>無 I.D. Card (UID)<small>${escapeHtml(noIdSub)}</small></button>
+      </div>
+    </div>`;
+    h += `<div class="cs-group"><div class="cs-lbl"><span>2. 病人是否 Known to MHS？</span><span class="cs-hint">${escapeHtml(mhsHint)}</span></div>
+      <div class="cs-pills two">
+        <button type="button" class="cs-pill${m.mhsStatus === "known" ? " sel" : ""}" id="p1MhsKnownBtn" onclick="setPart1ComboField('mhsStatus','known')" ${m.lockMhs ? "disabled" : ""}>Known to MHS<small>舊症 → 進入收症條件</small></button>
+        <button type="button" class="cs-pill${newSelCls}" id="p1MhsNewBtn" onclick="setPart1ComboField('mhsStatus','new')" ${m.lockMhs ? "disabled" : ""}>${escapeHtml(newTitle)}<small>${escapeHtml(newSub)}</small></button>
+      </div>
+    </div>`;
+    h += `<button type="button" class="cs-submit" id="p1ComboSubmitBtn" onclick="submitPart1Combo()" ${m.ready ? "" : "disabled"}>${escapeHtml(m.nextLabel)}</button>`;
+    h += `<div class="navrow"><button type="button" class="back" onclick="goBack()" ${stepHistory.length>0?"":"disabled"} aria-label="上一步">上一步</button><span class="kbd-hint">Alt+← 返回</span></div>`;
+  } else {
+    q.o.forEach((o,i)=>h+=`<button type="button" class="btn" onclick="pick(${i})">${o.l}</button>`);
+    h+=`<div class="navrow"><button type="button" class="back" onclick="goBack()" ${stepHistory.length>0?"":"disabled"} aria-label="上一步">上一步</button><span class="kbd-hint">鍵盤：1–${q.o.length} 快選｜Alt+← 返回</span></div>`;
+  }
   if(cur===0 && trail.length===0){
     h+=`<button type="button" class="direct-assign-btn" id="directAssignShortcutBtn" onclick="enterDirectAssignMode()"><span>⚡ 已確認 KPOU 收症 → 直接進入編症</span><small>跳過 Part 1</small></button>`;
   }
@@ -1130,7 +1197,7 @@ function render(){
   if (trail.length > 0 && box.lastElementChild) box.lastElementChild.scrollIntoView({block:"nearest",behavior:"smooth"});
 }
 
-function pick(i){
+function pick(i, opts){
   if(picking) return;
   const rb = document.getElementById("resumeBanner");
   if (rb && rb.style.display !== "none") { rb.style.display = "none"; rb.innerHTML = ""; }
@@ -1142,10 +1209,11 @@ function pick(i){
   (o.ctx||[]).forEach(t=>ctxTags.add(t));
   const proceed = () => {
     picking=false;
+    part1Combo = { idCard: null, mhsStatus: null };
     if(o.r) finish(o.r,o.why);
     else {trail.push({q:QUESTIONS[cur].q,a:ans}); cur=o.n; saveSessionProgress(); render();}
   };
-  if (UI.nextDelay <= 0) {
+  if (UI.nextDelay <= 0 || (opts && opts.instant)) {
     proceed();
     return;
   }
@@ -1219,8 +1287,10 @@ function finish(type, why, opts){
     <rect class="n ${cls('ipo')}" data-id="ipo" x="16" y="428" width="142" height="52" rx="4"/><text class="tx ${cls('ipo')}" x="87" y="444" text-anchor="middle" font-size="9">In-patient 其他醫院</text><text class="tx ${cls('ipo')}" x="87" y="458" text-anchor="middle" font-size="7">（Except QEH / UCH</text><text class="tx ${cls('ipo')}" x="87" y="470" text-anchor="middle" font-size="7">/ TKO / KH）</text>
     <rect class="n ${cls('oaw')}" data-id="oaw" x="162" y="360" width="86" height="24" rx="4"/><text class="tx ${cls('oaw')}" x="205" y="376" text-anchor="middle">With I.D.</text>
     <rect class="n ${cls('oan')}" data-id="oan" x="162" y="392" width="86" height="24" rx="4"/><text class="tx ${cls('oan')}" x="205" y="408" text-anchor="middle">Without I.D. (UID)</text>
-    <rect class="n ${cls('lastfu')}" data-id="lastfu" x="260" y="348" width="196" height="36" rx="4"/><text class="tx ${cls('lastfu')}" x="358" y="362" text-anchor="middle" font-size="9">一年內 FU YFS/UCH/KH/TKOH</text><text class="tx ${cls('lastfu')}" x="358" y="374" text-anchor="middle" font-size="8">或 KH 出院 ≤28日+一年內沒有FU紀錄</text>
-    <rect class="n ${cls('fuo')}" data-id="fuo" x="260" y="390" width="196" height="38" rx="4"/><text class="tx ${cls('fuo')}" x="358" y="405" text-anchor="middle" font-size="9">FU other OPD</text><text class="tx ${cls('fuo')}" x="358" y="418" text-anchor="middle" font-size="9">或 Default FU 超過1年</text>
+    <rect class="n ${cls('oak')}" data-id="oak" x="264" y="354" width="104" height="24" rx="4"/><text class="tx ${cls('oak')}" x="316" y="370" text-anchor="middle">Known to MHS</text>
+    <rect class="n ${cls('oanew')}" data-id="oanew" x="264" y="390" width="104" height="24" rx="4"/><text class="tx ${cls('oanew')}" x="316" y="405" text-anchor="middle" font-size="9">Not Known to MHS</text>
+    <rect class="n ${cls('lastfu')}" data-id="lastfu" x="384" y="348" width="196" height="36" rx="4"/><text class="tx ${cls('lastfu')}" x="482" y="362" text-anchor="middle" font-size="9">一年內 FU YFS/UCH/KH/TKOH</text><text class="tx ${cls('lastfu')}" x="482" y="374" text-anchor="middle" font-size="8">或 KH 出院 ≤28日+一年內沒有FU紀錄</text>
+    <rect class="n ${cls('fuo')}" data-id="fuo" x="384" y="390" width="196" height="38" rx="4"/><text class="tx ${cls('fuo')}" x="482" y="405" text-anchor="middle" font-size="9">FU other OPD</text><text class="tx ${cls('fuo')}" x="482" y="418" text-anchor="middle" font-size="9">或 Default FU 超過1年</text>
     <rect class="n ${cls('hbot')}" data-id="hbot" x="162" y="486" width="168" height="36" rx="4"/><text class="tx ${cls('hbot')}" x="246" y="500" text-anchor="middle" font-size="9">PYH HBOT</text><text class="tx ${cls('hbot')}" x="246" y="512" text-anchor="middle" font-size="8">高壓氧治療中心 in-pt</text>
     <rect class="n ${cls('kwh')}" data-id="kwh" x="162" y="534" width="168" height="36" rx="4"/><text class="tx ${cls('kwh')}" x="246" y="556" text-anchor="middle" font-size="8">KWH 廣華醫院 in-pt (C&amp;A)</text>
     <rect class="n ${cls('cams')||cls('camno')}" data-id="cams camno" x="340" y="528" width="150" height="48" rx="4"/><text class="tx ${cls('cams')||cls('camno')}" x="415" y="546" text-anchor="middle" font-size="8">KCH Child Psy SOPD/CAMS</text><text class="tx ${cls('cams')||cls('camno')}" x="415" y="560" text-anchor="middle" font-size="8">或 QEH Child Psy SOPD</text>
@@ -1281,7 +1351,7 @@ function finish(type, why, opts){
 function reset(){
   clearPart1Timers();
   ALL_MODAL_IDS.forEach(closeModalById);
-  cur=0; log=[]; lit=new Set(); ctxTags=new Set(); trail=[]; pathIds=[]; stepHistory=[]; picking=false; finishedResult=null;
+  cur=0; log=[]; lit=new Set(); ctxTags=new Set(); trail=[]; pathIds=[]; stepHistory=[]; part1Combo={idCard:null,mhsStatus:null}; picking=false; finishedResult=null;
   mapPanZoom.setEnabled(false);
   mapPanZoom.reset();
   clearSessionProgress();
@@ -1303,331 +1373,275 @@ render();
    + DYNAMIC TEAM ENGINE (2027-READY) + UNIFIED HKT ENGINE
    + DOCTOR/OPD SEARCH INDEX + DATA INTEGRITY VALIDATOR
    ========================================================= */
-function buildEmbeddedFallbackConfig() {
+const ROSTER_META = {
+  moTableDate: "2026-07",
+  rotaListDate: "10/8/2026",
+  version: "v2.4.0",
+  staleMonths: 6
+};
 
-  "use strict";
-
-  var ROSTER_META = {
-    moTableDate: "2026-07",
-    rotaListDate: "10/8/2026",
-    version: "v2.2.6",
-    staleMonths: 6
-  };
-
-  var TEAM_META = {
-    CAP: {
-      num: "Team 1",
-      name: "CAP",
-      shortLabel: "兒童精神科",
-      desc: "兒童及青少年精神科（18 歲以下）",
-      icCdVerified: false,
-      order: 1,
-      allowPublicRota: true,
-      agePool: "cap"
-    },
-    GAA: {
-      num: "Team 2",
-      name: "GAA",
-      shortLabel: "成人精神科",
-      desc: "成人精神科 General Adult（共用成人 Rota）",
-      icCdVerified: true,
-      order: 2,
-      allowPublicRota: true,
-      agePool: "adult"
-    },
-    GAB: {
-      num: "Team 3",
-      name: "GAB",
-      shortLabel: "成人精神科",
-      desc: "成人精神科 General Adult（共用成人 Rota）",
-      icCdVerified: true,
-      order: 3,
-      allowPublicRota: true,
-      agePool: "adult"
-    },
-    CLT: {
-      num: "Team 4",
-      name: "CLT",
-      shortLabel: "CLT",
-      desc: "Team 4 CLT（不納入公海 Rota）",
-      icCdVerified: true,
-      order: 4,
-      allowPublicRota: false,
-      agePool: "none"
-    },
-    PGT: {
-      num: "Team 5",
-      name: "PGT",
-      shortLabel: "老人精神科",
-      desc: "老人精神科（65 歲或以上）",
-      icCdVerified: false,
-      order: 5,
-      allowPublicRota: true,
-      agePool: "pgt"
-    }
-  };
-
-  var MO_LIST = {
-    CAP: [
-      { name: "Dr. Fiona Yu", code: "YOT659", rota: "CAP", publicRota: true },
-      { name: "Dr. J Sun", code: "SJ081", rota: "CAP", publicRota: true },
-      { name: "Dr. CW Liu", code: "LCW021", rota: "CAP", publicRota: true },
-      { name: "Dr. J Chan", code: "CCY298", rota: "CAP", publicRota: true },
-      { name: "Dr. J Tsui", code: "TPY640", rota: "CAP", publicRota: true },
-      { name: "Dr. L Mu", code: "ML693", rota: "CAP", publicRota: true }
-    ],
-    GAA: [
-      {
-        name: "Dr. CF Tsui", code: "TCF310", opd: "KK", rank: "CONS", rota: "N",
-        coverRule: {
-          type: "direct",
-          targetCode: "LSY495",
-          label: "KK → Dr. N Lam 代收",
-          note: "依 " + ROSTER_META.rotaListDate + " Rota List Remark：KK code 個案由 Dr. N Lam (LSY495) 代收"
-        }
-      },
-      { name: "Dr. J Tsoi", code: "TJC457", opd: "VV", rank: "AC", rota: "N" },
-      { name: "Dr. SW Leung", code: "LSW006", opd: "T", rank: "AC", rota: "N" },
-      { name: "Dr. H Siu", code: "SHY744", opd: "FB", rank: "JT", rota: "GA", publicRota: true, ic: false, cd: false },
-      { name: "Dr. E Ho", code: "HTL", opd: "M", rank: "JT", rota: "GA", publicRota: true, ic: false, cd: false },
-      { name: "Dr. H Tang", code: "TYF597", opd: "FC", rank: "ST", rota: "GA", publicRota: true },
-      { name: "Dr. R Ngai", code: "NYY843", opd: "FG", rank: "AC", rota: "N" },
-      { name: "Dr. C Ng", code: "NYT822", opd: "K", rank: "ST", rota: "GA", publicRota: true },
-      { name: "Dr. C Shu", code: "SYC587", opd: "HL", rank: "JT", rota: "GA", publicRota: true, ic: false, cd: false },
-      { name: "Dr. N Lam", code: "LSY495", opd: "I", rank: "ST", rota: "GA", publicRota: true },
-      { name: "Dr. B Lo", code: "LHY544", opd: "Q/QQ", rank: "RS", rota: "GA", publicRota: true }
-    ],
-    GAB: [
-      { name: "Dr. J Chow", code: "CSY073", opd: "HB", rank: "CONS", rota: "N" },
-      { name: "Dr. HW Lee", code: "LEEHW", opd: "HH/FA", rank: "AC", rota: "N" },
-      { name: "Dr. MT Wong", code: "WMT201", opd: "Y", rank: "AC", rota: "N" },
-      { name: "Dr. MC Yu", code: "YMC598", opd: "HG", rank: "AC", rota: "N" },
-      { name: "Dr. S Chong", code: "CHW313", opd: "V", rank: "RS", rota: "GA", publicRota: true },
-      { name: "Dr. TS Fong", code: "FTS267", opd: "FH", rank: "Resident", rota: "GA", publicRota: true },
-      { name: "Dr. M Ho", code: "HMM818", opd: "SS", rank: "ST", rota: "GA", publicRota: true },
-      { name: "Dr. R Yeung", code: "YC356", opd: "W", rank: "ST", rota: "GA", publicRota: true },
-      { name: "Dr. SK Lai", code: "LSK531", opd: "FD", rank: "ST", rota: "GA", publicRota: true },
-      { name: "Dr. Y Lee", code: "LHY450", opd: "FI", rank: "ST", rota: "GA", publicRota: true },
-      { name: "Dr. C Pon", code: "PSY049", opd: "FE", rank: "JT", rota: "GA", publicRota: true, ic: false, cd: false }
-    ],
-    CLT: [
-      {
-        name: "Dr. A Chan", code: "CKY623a", opd: "CDSA", rank: "COS/CONS", rota: "N",
-        coverRule: {
-          type: "direct",
-          targetCode: "LYH313",
-          label: "CDSA → Dr. YH Liu 代收",
-          note: "依 Remark：CDSA 個案由 Dr. YH Liu (LYH313) 代收"
-        }
-      },
-      {
-        name: "Dr. MW Siu", code: "SMW732", opd: "HA", rank: "CONS", rota: "N",
-        coverRule: {
-          type: "split",
-          label: "HAFY/HAFE → Dr. H Siu 代收",
-          note: "依 Remark：如屬 HAFY/HAFE code 由 Dr. H Siu (SHY744) 代收；其餘 HA code 維持由 Dr. MW Siu 收症",
-          options: [
-            { label: "屬 HAFY / HAFE code → 由 Dr. H Siu (SHY744・GAA) 代收", targetCode: "SHY744", remarkText: "HAFY/HAFE → Dr. H Siu 代收" },
-            { label: "非 HAFY/HAFE（維持 Dr. MW Siu）", targetCode: "SMW732", keepSelf: true }
-          ]
-        }
-      },
-      {
-        name: "Dr. TS Lau", code: "LTS379", opd: "D", rank: "AC", rota: "N",
-        coverRule: {
-          type: "direct",
-          targetCode: "SCL228",
-          label: "D → Dr. V Sing 代收",
-          note: "依 Remark：BB, D, EC, HC, MM, O codes 由 Dr. V Sing (SCL228) 代收"
-        }
-      },
-      {
-        name: "Dr. F Lai", code: "LKY244", opd: "HC", rank: "ST", rota: "N",
-        coverRule: {
-          type: "direct",
-          targetCode: "SCL228",
-          label: "HC → Dr. V Sing 代收",
-          note: "依 Remark：BB, D, EC, HC, MM, O codes 由 Dr. V Sing (SCL228) 代收"
-        }
-      },
-      {
-        name: "Dr. YH Liu", code: "LYH313", opd: "CDSB/MM", rank: "AC", rota: "CCDS",
-        coverRule: {
-          type: "split",
-          label: "MM → Dr. V Sing 代收",
-          note: "依 Remark：MM code 由 Dr. V Sing (SCL228) 代收；CDSB 個案維持由 Dr. YH Liu 收症",
-          options: [
-            { label: "屬 MM code → 由 Dr. V Sing (SCL228) 代收", targetCode: "SCL228", remarkText: "MM → Dr. V Sing 代收" },
-            { label: "屬 CDSB（維持 Dr. YH Liu）", targetCode: "LYH313", keepSelf: true }
-          ]
-        }
-      },
-      {
-        name: "Dr. T Ma", code: "MTK368", opd: "O", rank: "Resident", rota: "N",
-        coverRule: {
-          type: "direct",
-          targetCode: "SCL228",
-          label: "O → Dr. V Sing 代收",
-          note: "依 Remark：BB, D, EC, HC, MM, O codes 由 Dr. V Sing (SCL228) 代收"
-        }
-      },
-      {
-        name: "Dr. A Chu", code: "CP988", opd: "CDSD/BB", rank: "RS", rota: "CCDS",
-        coverRule: {
-          type: "split",
-          label: "BB → Dr. V Sing 代收",
-          note: "依 Remark：BB code 由 Dr. V Sing (SCL228) 代收；CDSD 個案維持由 Dr. A Chu 收症",
-          options: [
-            { label: "屬 BB code → 由 Dr. V Sing (SCL228) 代收", targetCode: "SCL228", remarkText: "BB → Dr. V Sing 代收" },
-            { label: "屬 CDSD（維持 Dr. A Chu）", targetCode: "CP988", keepSelf: true }
-          ]
-        }
-      },
-      { name: "Dr. V Sing", code: "SCL228", opd: "EC", rank: "ST", rota: "GA" }
-    ],
-    PGT: [
-      { name: "Dr. TK Poon", code: "POONTK", rota: "PGT", publicRota: true },
-      { name: "Dr. WK Lam", code: "LAMWK6", rota: "PGT", publicRota: true },
-      { name: "Dr. MM Kwan", code: "KMM174", rota: "PGT", publicRota: true },
-      { name: "Dr. C Wong", code: "WWK711", rota: "PGT", publicRota: true },
-      { name: "Dr. C Ting", code: "TKM151", rota: "PGT", publicRota: true },
-      { name: "Dr. YK Poon", code: "PYK605", rota: "PGT", publicRota: true },
-      { name: "Dr. KW Li", code: "LIKW02", rota: "PGT", publicRota: true },
-      { name: "Dr. J Lau", code: "LOY927", rota: "PGT", publicRota: true },
-      { name: "Dr. MY Lau", code: "LMY185", rota: "PGT", publicRota: true }
-    ]
-  };
-
-  var NURSE_RULES = {
-    unit: "10E (Male Gazette)",
-    excludeRanks: ["WMP"],
-    minYears: 5,
-    icCdPriorityRanks: ["APNP"],
-    capPriorityId: "chuk_ky",
-    pgtPriorityId: "cho_kw",
-    dutyWindowHours: 48,
-    longLeaveDays: 7,
-    shiftPresets: [
-      { label: "今日 P", dayOffset: 0, hour: 14, minute: 0 },
-      { label: "今晚 N", dayOffset: 0, hour: 21, minute: 0 },
-      { label: "明日 A", dayOffset: 1, hour: 7, minute: 0 },
-      { label: "明日 P", dayOffset: 1, hour: 14, minute: 0 },
-      { label: "明日 N", dayOffset: 1, hour: 21, minute: 0 },
-      { label: "後日 A", dayOffset: 2, hour: 7, minute: 0 }
-    ]
-  };
-
-  var NURSE_ROSTER = [
-    { id: "lei_pt", rank: "WMP", name: "Lei P T", appt: "2026-12-01" },
-    { id: "law_kh", rank: "APNP", name: "Ivan Law", appt: "2022-12-05", seniorExempt: true },
-    { id: "cheung_ks", rank: "APNP", name: "Cheung K S", appt: "2023-02-06", seniorExempt: true },
-    { id: "chan_hk", rank: "APNP", name: "Chan H K", appt: "2024-05-20", seniorExempt: true },
-    { id: "lai_cl", rank: "RNP", name: "Lai C L", appt: "1993-12-07", seniorExempt: true },
-    { id: "lung_kw", rank: "RNP", name: "Lung K W", appt: "2023-11-20", seniorExempt: true },
-    { id: "cheng_cl", rank: "RNP", name: "Cheng C L", appt: "2008-03-03", seniorExempt: true },
-    { id: "cho_kw", rank: "RNP", name: "Cho K W", appt: "2011-02-01", prcc: "PGT PRCC", seniorExempt: true },
-    { id: "chuk_ky", rank: "RNP", name: "Chuk K Y", appt: "2019-06-10", prcc: "CAP PRCC", seniorExempt: true },
-    { id: "cheung_sc", rank: "RNP", name: "Cheung S C", appt: "2021-09-13", seniorExempt: true },
-    { id: "lam_hk", rank: "RNP", name: "Lam H K", appt: "2021-09-27", seniorExempt: true },
-    { id: "leung_wy", rank: "RNP", name: "Leung W Y", appt: "2022-09-05" },
-    { id: "tam_sl", rank: "RNP", name: "Tam S L", appt: "2023-09-18" },
-    { id: "hung_wk", rank: "RNP", name: "Hung W K", appt: "2024-08-19" },
-    { id: "wong_kh", rank: "RNP", name: "Wong K H", appt: "2024-12-09" },
-    { id: "wan_tl", rank: "RNP", name: "Ernest Wan", appt: "2025-08-11" },
-    { id: "sin_sh", rank: "RNP", name: "Edward Sin", appt: "2025-08-18" },
-    { id: "tang_yy", rank: "RNP", name: "Tang Y Y", appt: "2025-09-15" },
-    { id: "tsang_hy", rank: "RNP", name: "Acca Tsang", appt: "2026-08-10" },
-    { id: "chiu_ts", rank: "RNP", name: "Chiu T S", appt: "2026-09-07" }
-  ];
-
-  var HK_PUBLIC_HOLIDAYS = {
-    // === 2026 年香港公眾假期（17 日）===
-    "2026-01-01": "元旦",
-    "2026-02-17": "農曆年初一",
-    "2026-02-18": "農曆年初二",
-    "2026-02-19": "農曆年初三",
-    "2026-04-03": "耶穌受難節",
-    "2026-04-04": "耶穌受難節翌日",
-    "2026-04-06": "清明節翌日",
-    "2026-04-07": "復活節星期一翌日",
-    "2026-05-01": "勞動節",
-    "2026-05-25": "佛誕翌日",
-    "2026-06-19": "端午節",
-    "2026-07-01": "香港特別行政區成立紀念日",
-    "2026-09-26": "中秋節翌日",
-    "2026-10-01": "國慶日",
-    "2026-10-19": "重陽節翌日",
-    "2026-12-25": "聖誕節",
-    "2026-12-26": "聖誕節後第一個周日",
-    // === 2027 年香港公眾假期（17 日）===
-    "2027-01-01": "元旦",
-    "2027-02-06": "農曆年初一",
-    "2027-02-08": "農曆年初三",
-    "2027-02-09": "農曆年初四",
-    "2027-03-26": "耶穌受難節",
-    "2027-03-27": "耶穌受難節翌日",
-    "2027-03-29": "復活節星期一",
-    "2027-04-05": "清明節",
-    "2027-05-01": "勞動節",
-    "2027-05-13": "佛誕",
-    "2027-06-09": "端午節",
-    "2027-07-01": "香港特別行政區成立紀念日",
-    "2027-09-16": "中秋節翌日",
-    "2027-10-01": "國慶日",
-    "2027-10-08": "重陽節",
-    "2027-12-25": "聖誕節",
-    "2027-12-27": "聖誕節後第一個周日"
-  };
-
-  return {
-    schemaVersion: 2,
-    source: "embedded_standalone",
-    ROSTER_META: ROSTER_META,
-    YFSPC_AREAS: "觀塘、牛頭角、藍田、秀茂坪、油塘、鯉魚門、茶果嶺、佐敦谷、高超道、啟業邨、順利邨、翠屏、平田、坪石、九龍灣、將軍澳、順天邨",
-    KNOWN_CTX_TAGS: [
-      "kcc_kec_opd", "kh_dc_28d", "default_over_1y",
-      "new_to_mhs", "slpc", "cap_kwh", "cap_hkch", "cd_f12"
-    ],
-    TEAM_META: TEAM_META,
-    MO_LIST: MO_LIST,
-    NURSE_RULES: NURSE_RULES,
-    NURSE_ROSTER: NURSE_ROSTER,
-    HK_PUBLIC_HOLIDAYS: HK_PUBLIC_HOLIDAYS
-  };
-
-}
-
-function isValidKpouConfig(cfg) {
-  return !!(
-    cfg &&
-    typeof cfg === "object" &&
-    cfg.ROSTER_META &&
-    cfg.TEAM_META &&
-    cfg.MO_LIST &&
-    cfg.NURSE_RULES &&
-    Array.isArray(cfg.NURSE_ROSTER) &&
-    cfg.HK_PUBLIC_HOLIDAYS
-  );
-}
-
-const CONFIG_LOAD_STATUS = (function resolveRuntimeConfig() {
-  const ext = window.KPOU_CONFIG;
-  if (isValidKpouConfig(ext)) {
-    return { config: ext, source: ext.source || "external", isError: false, notice: "" };
+const TEAM_META = {
+  CAP: {
+    num: "Team 1",
+    name: "CAP",
+    shortLabel: "兒童精神科",
+    desc: "兒童及青少年精神科（18 歲以下）",
+    icCdVerified: false,
+    order: 1,
+    allowPublicRota: true,
+    agePool: "cap"
+  },
+  GAA: {
+    num: "Team 2",
+    name: "GAA",
+    shortLabel: "成人精神科",
+    desc: "成人精神科 General Adult（共用成人 Rota）",
+    icCdVerified: true,
+    order: 2,
+    allowPublicRota: true,
+    agePool: "adult"
+  },
+  GAB: {
+    num: "Team 3",
+    name: "GAB",
+    shortLabel: "成人精神科",
+    desc: "成人精神科 General Adult（共用成人 Rota）",
+    icCdVerified: true,
+    order: 3,
+    allowPublicRota: true,
+    agePool: "adult"
+  },
+  CLT: {
+    num: "Team 4",
+    name: "CLT",
+    shortLabel: "CLT",
+    desc: "Team 4 CLT（不納入公海 Rota）",
+    icCdVerified: true,
+    order: 4,
+    allowPublicRota: false,
+    agePool: "none"
+  },
+  PGT: {
+    num: "Team 5",
+    name: "PGT",
+    shortLabel: "老人精神科",
+    desc: "老人精神科（65 歲或以上）",
+    icCdVerified: false,
+    order: 5,
+    allowPublicRota: true,
+    agePool: "pgt"
   }
-  const fb = buildEmbeddedFallbackConfig();
-  return { config: fb, source: "embedded_standalone", isError: false, notice: "" };
-})();
+};
 
-const ACTIVE_CONFIG = CONFIG_LOAD_STATUS.config;
-const ROSTER_META = ACTIVE_CONFIG.ROSTER_META;
-const YFSPC_AREAS = ACTIVE_CONFIG.YFSPC_AREAS || "";
-const KNOWN_CTX_TAGS = Array.isArray(ACTIVE_CONFIG.KNOWN_CTX_TAGS) ? ACTIVE_CONFIG.KNOWN_CTX_TAGS : [];
-const HK_PUBLIC_HOLIDAYS = ACTIVE_CONFIG.HK_PUBLIC_HOLIDAYS || {};
-const TEAM_META = ACTIVE_CONFIG.TEAM_META || {};
-const MO_LIST = ACTIVE_CONFIG.MO_LIST || {};
-const NURSE_RULES = ACTIVE_CONFIG.NURSE_RULES || {};
-const NURSE_ROSTER = Array.isArray(ACTIVE_CONFIG.NURSE_ROSTER) ? ACTIVE_CONFIG.NURSE_ROSTER : [];
+const MO_LIST = {
+  CAP: [
+    { name: "Dr. Fiona Yu", code: "YOT659", rota: "CAP", publicRota: true },
+    { name: "Dr. J Sun", code: "SJ081", rota: "CAP", publicRota: true },
+    { name: "Dr. CW Liu", code: "LCW021", rota: "CAP", publicRota: true },
+    { name: "Dr. J Chan", code: "CCY298", rota: "CAP", publicRota: true },
+    { name: "Dr. J Tsui", code: "TPY640", rota: "CAP", publicRota: true },
+    { name: "Dr. L Mu", code: "ML693", rota: "CAP", publicRota: true }
+  ],
+  GAA: [
+    {
+      name: "Dr. CF Tsui", code: "TCF310", opd: "KK", rank: "CONS", rota: "N",
+      coverRule: {
+        type: "direct",
+        targetCode: "LSY495",
+        label: "KK → Dr. N Lam 代收",
+        note: "依 " + ROSTER_META.rotaListDate + " Rota List Remark：KK code 個案由 Dr. N Lam (LSY495) 代收"
+      }
+    },
+    { name: "Dr. J Tsoi", code: "TJC457", opd: "VV", rank: "AC", rota: "N" },
+    { name: "Dr. SW Leung", code: "LSW006", opd: "T", rank: "AC", rota: "N" },
+    { name: "Dr. H Siu", code: "SHY744", opd: "FB", rank: "JT", rota: "GA", publicRota: true, ic: false, cd: false },
+    { name: "Dr. E Ho", code: "HTL", opd: "M", rank: "JT", rota: "GA", publicRota: true, ic: false, cd: false },
+    { name: "Dr. H Tang", code: "TYF597", opd: "FC", rank: "ST", rota: "GA", publicRota: true },
+    { name: "Dr. R Ngai", code: "NYY843", opd: "FG", rank: "AC", rota: "N" },
+    { name: "Dr. C Ng", code: "NYT822", opd: "K", rank: "ST", rota: "GA", publicRota: true },
+    { name: "Dr. C Shu", code: "SYC587", opd: "HL", rank: "JT", rota: "GA", publicRota: true, ic: false, cd: false },
+    { name: "Dr. N Lam", code: "LSY495", opd: "I", rank: "ST", rota: "GA", publicRota: true },
+    { name: "Dr. B Lo", code: "LHY544", opd: "Q/QQ", rank: "RS", rota: "GA", publicRota: true }
+  ],
+  GAB: [
+    { name: "Dr. J Chow", code: "CSY073", opd: "HB", rank: "CONS", rota: "N" },
+    { name: "Dr. HW Lee", code: "LEEHW", opd: "HH/FA", rank: "AC", rota: "N" },
+    { name: "Dr. MT Wong", code: "WMT201", opd: "Y", rank: "AC", rota: "N" },
+    { name: "Dr. MC Yu", code: "YMC598", opd: "HG", rank: "AC", rota: "N" },
+    { name: "Dr. S Chong", code: "CHW313", opd: "V", rank: "RS", rota: "GA", publicRota: true },
+    { name: "Dr. TS Fong", code: "FTS267", opd: "FH", rank: "Resident", rota: "GA", publicRota: true },
+    { name: "Dr. M Ho", code: "HMM818", opd: "SS", rank: "ST", rota: "GA", publicRota: true },
+    { name: "Dr. R Yeung", code: "YC356", opd: "W", rank: "ST", rota: "GA", publicRota: true },
+    { name: "Dr. SK Lai", code: "LSK531", opd: "FD", rank: "ST", rota: "GA", publicRota: true },
+    { name: "Dr. Y Lee", code: "LHY450", opd: "FI", rank: "ST", rota: "GA", publicRota: true },
+    { name: "Dr. C Pon", code: "PSY049", opd: "FE", rank: "JT", rota: "GA", publicRota: true, ic: false, cd: false }
+  ],
+  CLT: [
+    {
+      name: "Dr. A Chan", code: "CKY623a", opd: "CDSA", rank: "COS/CONS", rota: "N",
+      coverRule: {
+        type: "direct",
+        targetCode: "LYH313",
+        label: "CDSA → Dr. YH Liu 代收",
+        note: "依 Remark：CDSA 個案由 Dr. YH Liu (LYH313) 代收"
+      }
+    },
+    {
+      name: "Dr. MW Siu", code: "SMW732", opd: "HA", rank: "CONS", rota: "N",
+      coverRule: {
+        type: "split",
+        label: "HAFY/HAFE → Dr. H Siu 代收",
+        note: "依 Remark：如屬 HAFY/HAFE code 由 Dr. H Siu (SHY744) 代收；其餘 HA code 維持由 Dr. MW Siu 收症",
+        options: [
+          { label: "屬 HAFY / HAFE code → 由 Dr. H Siu (SHY744・GAA) 代收", targetCode: "SHY744", remarkText: "HAFY/HAFE → Dr. H Siu 代收" },
+          { label: "非 HAFY/HAFE（維持 Dr. MW Siu）", targetCode: "SMW732", keepSelf: true }
+        ]
+      }
+    },
+    {
+      name: "Dr. TS Lau", code: "LTS379", opd: "D", rank: "AC", rota: "N",
+      coverRule: {
+        type: "direct",
+        targetCode: "SCL228",
+        label: "D → Dr. V Sing 代收",
+        note: "依 Remark：BB, D, EC, HC, MM, O codes 由 Dr. V Sing (SCL228) 代收"
+      }
+    },
+    {
+      name: "Dr. F Lai", code: "LKY244", opd: "HC", rank: "ST", rota: "N",
+      coverRule: {
+        type: "direct",
+        targetCode: "SCL228",
+        label: "HC → Dr. V Sing 代收",
+        note: "依 Remark：BB, D, EC, HC, MM, O codes 由 Dr. V Sing (SCL228) 代收"
+      }
+    },
+    {
+      name: "Dr. YH Liu", code: "LYH313", opd: "CDSB/MM", rank: "AC", rota: "CCDS",
+      coverRule: {
+        type: "split",
+        label: "MM → Dr. V Sing 代收",
+        note: "依 Remark：MM code 由 Dr. V Sing (SCL228) 代收；CDSB 個案維持由 Dr. YH Liu 收症",
+        options: [
+          { label: "屬 MM code → 由 Dr. V Sing (SCL228) 代收", targetCode: "SCL228", remarkText: "MM → Dr. V Sing 代收" },
+          { label: "屬 CDSB（維持 Dr. YH Liu）", targetCode: "LYH313", keepSelf: true }
+        ]
+      }
+    },
+    {
+      name: "Dr. T Ma", code: "MTK368", opd: "O", rank: "Resident", rota: "N",
+      coverRule: {
+        type: "direct",
+        targetCode: "SCL228",
+        label: "O → Dr. V Sing 代收",
+        note: "依 Remark：BB, D, EC, HC, MM, O codes 由 Dr. V Sing (SCL228) 代收"
+      }
+    },
+    {
+      name: "Dr. A Chu", code: "CP988", opd: "CDSD/BB", rank: "RS", rota: "CCDS",
+      coverRule: {
+        type: "split",
+        label: "BB → Dr. V Sing 代收",
+        note: "依 Remark：BB code 由 Dr. V Sing (SCL228) 代收；CDSD 個案維持由 Dr. A Chu 收症",
+        options: [
+          { label: "屬 BB code → 由 Dr. V Sing (SCL228) 代收", targetCode: "SCL228", remarkText: "BB → Dr. V Sing 代收" },
+          { label: "屬 CDSD（維持 Dr. A Chu）", targetCode: "CP988", keepSelf: true }
+        ]
+      }
+    },
+    { name: "Dr. V Sing", code: "SCL228", opd: "EC", rank: "ST", rota: "GA" }
+  ],
+  PGT: [
+    { name: "Dr. TK Poon", code: "POONTK", rota: "PGT", publicRota: true },
+    { name: "Dr. WK Lam", code: "LAMWK6", rota: "PGT", publicRota: true },
+    { name: "Dr. MM Kwan", code: "KMM174", rota: "PGT", publicRota: true },
+    { name: "Dr. C Wong", code: "WWK711", rota: "PGT", publicRota: true },
+    { name: "Dr. C Ting", code: "TKM151", rota: "PGT", publicRota: true },
+    { name: "Dr. YK Poon", code: "PYK605", rota: "PGT", publicRota: true },
+    { name: "Dr. KW Li", code: "LIKW02", rota: "PGT", publicRota: true },
+    { name: "Dr. J Lau", code: "LOY927", rota: "PGT", publicRota: true },
+    { name: "Dr. MY Lau", code: "LMY185", rota: "PGT", publicRota: true }
+  ]
+};
+
+const NURSE_RULES = {
+  unit: "10E (Male Gazette)",
+  excludeRanks: ["WMP"],
+  minYears: 5,
+  icCdPriorityRanks: ["APNP"],
+  capPriorityId: "chuk_ky",
+  pgtPriorityId: "cho_kw",
+  dutyWindowHours: 48,
+  longLeaveDays: 7
+};
+
+const NURSE_ROSTER = [
+  { id: "lei_pt", rank: "WMP", name: "Lei P T", appt: "2026-12-01" },
+  { id: "law_kh", rank: "APNP", name: "Ivan Law", appt: "2022-12-05", seniorExempt: true },
+  { id: "cheung_ks", rank: "APNP", name: "Cheung K S", appt: "2023-02-06", seniorExempt: true },
+  { id: "chan_hk", rank: "APNP", name: "Chan H K", appt: "2024-05-20", seniorExempt: true },
+  { id: "lai_cl", rank: "RNP", name: "Lai C L", appt: "1993-12-07", seniorExempt: true },
+  { id: "lung_kw", rank: "RNP", name: "Lung K W", appt: "2023-11-20", seniorExempt: true },
+  { id: "cheng_cl", rank: "RNP", name: "Cheng C L", appt: "2008-03-03", seniorExempt: true },
+  { id: "cho_kw", rank: "RNP", name: "Cho K W", appt: "2011-02-01", prcc: "PGT PRCC", seniorExempt: true },
+  { id: "chuk_ky", rank: "RNP", name: "Chuk K Y", appt: "2019-06-10", prcc: "CAP PRCC", seniorExempt: true },
+  { id: "cheung_sc", rank: "RNP", name: "Cheung S C", appt: "2021-09-13", seniorExempt: true },
+  { id: "lam_hk", rank: "RNP", name: "Lam H K", appt: "2021-09-27", seniorExempt: true },
+  { id: "leung_wy", rank: "RNP", name: "Leung W Y", appt: "2022-09-05" },
+  { id: "tam_sl", rank: "RNP", name: "Tam S L", appt: "2023-09-18" },
+  { id: "hung_wk", rank: "RNP", name: "Hung W K", appt: "2024-08-19" },
+  { id: "wong_kh", rank: "RNP", name: "Wong K H", appt: "2024-12-09" },
+  { id: "wan_tl", rank: "RNP", name: "Ernest Wan", appt: "2025-08-11" },
+  { id: "sin_sh", rank: "RNP", name: "Edward Sin", appt: "2025-08-18" },
+  { id: "tang_yy", rank: "RNP", name: "Tang Y Y", appt: "2025-09-15" },
+  { id: "tsang_hy", rank: "RNP", name: "Acca Tsang", appt: "2026-08-10" },
+  { id: "chiu_ts", rank: "RNP", name: "Chiu T S", appt: "2026-09-07" }
+];
+
+const HK_PUBLIC_HOLIDAYS = {
+  // === 2026 年香港公眾假期（17 日）===
+  "2026-01-01": "元旦",
+  "2026-02-17": "農曆年初一",
+  "2026-02-18": "農曆年初二",
+  "2026-02-19": "農曆年初三",
+  "2026-04-03": "耶穌受難節",
+  "2026-04-04": "耶穌受難節翌日",
+  "2026-04-06": "清明節翌日",
+  "2026-04-07": "復活節星期一翌日",
+  "2026-05-01": "勞動節",
+  "2026-05-25": "佛誕翌日",
+  "2026-06-19": "端午節",
+  "2026-07-01": "香港特別行政區成立紀念日",
+  "2026-09-26": "中秋節翌日",
+  "2026-10-01": "國慶日",
+  "2026-10-19": "重陽節翌日",
+  "2026-12-25": "聖誕節",
+  "2026-12-26": "聖誕節後第一個周日",
+  // === 2027 年香港公眾假期（17 日）===
+  "2027-01-01": "元旦",
+  "2027-02-06": "農曆年初一",
+  "2027-02-08": "農曆年初三",
+  "2027-02-09": "農曆年初四",
+  "2027-03-26": "耶穌受難節",
+  "2027-03-27": "耶穌受難節翌日",
+  "2027-03-29": "復活節星期一",
+  "2027-04-05": "清明節",
+  "2027-05-01": "勞動節",
+  "2027-05-13": "佛誕",
+  "2027-06-09": "端午節",
+  "2027-07-01": "香港特別行政區成立紀念日",
+  "2027-09-16": "中秋節翌日",
+  "2027-10-01": "國慶日",
+  "2027-10-08": "重陽節",
+  "2027-12-25": "聖誕節",
+  "2027-12-27": "聖誕節後第一個周日"
+};
+
+const YFSPC_AREAS = "觀塘、牛頭角、藍田、秀茂坪、油塘、鯉魚門、茶果嶺、佐敦谷、高超道、啟業邨、順利邨、翠屏、平田、坪石、九龍灣、將軍澳、順天邨";
+const KNOWN_CTX_TAGS = [
+  "kcc_kec_opd", "kh_dc_28d", "default_over_1y",
+  "new_to_mhs", "slpc", "cap_kwh", "cap_hkch", "cd_f12"
+];
 
 /* Sync title version automatically from ROSTER_META (Single Source of Truth) */
 (function syncTitleVersion() {
@@ -1722,12 +1736,6 @@ const NURSE_BY_ID = {};
 NURSE_ROSTER.forEach(n => { NURSE_BY_ID[n.id] = n; });
 
 /* --- Pure Doctor & OPD Code Search Engine (Supports KHPC OPD / All / Public Rota) --- */
-function getAllDoctorsList(allowedTeams) {
-  if (!Array.isArray(allowedTeams) || !allowedTeams.length) return ALL_DOCTORS_INDEX.slice();
-  const allow = new Set(allowedTeams);
-  return ALL_DOCTORS_INDEX.filter(d => allow.has(d.team));
-}
-
 function getKhpcOpdEntries(query) {
   const q = String(query || "").trim().toUpperCase();
   if (!q) return KHPC_OPD_INDEX.slice();
@@ -1910,10 +1918,6 @@ function getUpcomingNurseShiftPresets(nowDate, count) {
     }
   }
   return out;
-}
-
-function isHkPublicHoliday(d) {
-  return Object.prototype.hasOwnProperty.call(HK_PUBLIC_HOLIDAYS, toYmd(d));
 }
 
 function isWorkingDay(d) {
@@ -2250,25 +2254,19 @@ function getWardIntakeSchedule(nowDate) {
   const timeStr = p.timeStr;
   const effDateStr = eff.ymd;
   const parityLabel = isOddDay ? "單數日" : "雙數日";
-  const yearRuleText = `${effYear} 年：10E 收${is10eOddYear ? "單數日" : "雙數日"}／10D 收${is10eOddYear ? "雙數日" : "單數日"}（每年 1 月 1 日互換）`;
-
-  let slotText = "";
   let actionText = "";
   if (isDaytime) {
-    slotText = "日間時段 09:00–20:00（10E／10D 以 1:1 比例輪流收症）";
     actionText = `當日值日：${dutyWard}（${effMonth}/${effDay} ${parityLabel}）｜日間 1:1 輪流收症，請先核對本輪屬 10E 或 10D。`;
   } else if (isOvernightCarry) {
-    slotText = "夜間時段 20:00–翌日 08:59（延續昨日值日病房全收）";
     actionText = `現為 ${timeStr} HKT（屬昨日 ${effMonth}/${effDay} ${parityLabel} 夜更段）→ 所有入院／預約均歸 ${dutyWard} 病房負責。`;
   } else {
-    slotText = "夜間時段 20:00–翌日 08:59（當日值日病房全收）";
     actionText = `現為 ${timeStr} HKT（${effMonth}/${effDay} ${parityLabel} 夜更段）→ 所有入院／預約均歸 ${dutyWard} 病房負責。`;
   }
 
   return {
     dutyWard, is10eDuty: dutyWard === "10E", isDaytime, isOvernightCarry,
     effYear, effMonth, effDay, effDateStr, isOddDay, is10eOddYear,
-    timeStr, parityLabel, yearRuleText, slotText, actionText
+    timeStr, parityLabel, actionText
   };
 }
 
@@ -2303,11 +2301,7 @@ function renderStartupDiagnostics() {
 
   const rep = collectDataIntegrityReport();
   const el = document.getElementById("integrityWarn");
-  const errLines = [];
-  if (CONFIG_LOAD_STATUS.isError && CONFIG_LOAD_STATUS.notice) {
-    errLines.push(CONFIG_LOAD_STATUS.notice);
-  }
-  rep.errors.forEach(x => errLines.push(x));
+  const errLines = rep.errors.slice();
   if (el && errLines.length) {
     el.style.display = "block";
     el.innerHTML = "<b>⚠️ 資料自檢異常：</b><br>" + errLines.map(escapeHtml).join("<br>");
@@ -2326,12 +2320,12 @@ function renderStartupDiagnostics() {
 
 <!-- =========================================================
      SCRIPT #3: PART 3 PURE ASSIGN ENGINE + REDUCER + DOCTOR/OPD SEARCH
-                + UI CONTROLLER + TREE MODAL (v2.2.6)
+                + UI CONTROLLER + TREE MODAL (v2.4.0)
      ========================================================= -->
 <script>
 /* =========================================================
    SCRIPT #3: PART 3 PURE ASSIGN ENGINE + REDUCER + DOCTOR/OPD SEARCH
-              + UI CONTROLLER + TREE MODAL (v2.2.6)
+              + UI CONTROLLER + TREE MODAL (v2.4.0)
    ========================================================= */
 let assignState = null;
 let assignPickTimer = null;
@@ -2448,37 +2442,12 @@ function routeToPool(a, ctx) {
 }
 
 function resolveNextAssignStep(step, a, ctx) {
-  if (step === "caseStatus") {
-    return "historyCard";
-  }
+  if (step === "caseStatus") return "historyCard";
   if (step === "historyCard") {
     if (a.switchToTier2) return "oldTeam";
     if (isKhpcRoute(a)) return "khpcTeam";
     if (a.kpou1y === "yes") return "oldTeam";
     return routeToPool(a, ctx);
-  }
-  if (step === "legalStatus") {
-    if (ctx.isNewToMHS) return ctx.isCapPreset ? "address" : "ageGroup";
-    return a.legalStatus === "F12" ? "scsStatus" : "cdStatus";
-  }
-  if (step === "cdStatus") return "scsStatus";
-  if (step === "scsStatus") {
-    if (ctx.isKH28d) return "oldTeam";
-    if (ctx.isDefaultOver1y) return "khpc2y";
-    return "opdFu";
-  }
-  if (step === "opdFu") {
-    if (a.opdFu === "khpc") return ctx.isSLPC ? "khpcTeam" : "khpcWithin14";
-    if (a.opdFu === "none") return "khpc2y";
-    return "kpou1y";
-  }
-  if (step === "khpc2y") {
-    if (a.khpc2y === "yes") return ctx.isSLPC ? "khpcTeam" : "khpcWithin14";
-    return "kpou1y";
-  }
-  if (step === "khpcWithin14") {
-    if (a.switchToTier2) return "oldTeam";
-    return "khpcTeam";
   }
   if (step === "khpcTeam") {
     if (a.switchToTier2) return "oldTeam";
@@ -2495,32 +2464,17 @@ function resolveNextAssignStep(step, a, ctx) {
     a.leaveStatus = "khpc_skip";
     return "nurseSelect";
   }
-  if (step === "kpou1y") {
-    if (a.kpou1y === "yes") return "oldTeam";
-    return routeToPool(a, ctx);
-  }
   if (step === "oldTeam") {
     if (a.oldDirectPicked) {
       if (a.oldDocStatus === "left" || a.oldDocStatus === "jt_skip") return routeToPool(a, ctx);
-      if (a.within14) {
-        if (a.opdFu === "none" && !a.khpcKccKeep && !a.address) return "address";
-        a.leaveStatus = "old_skip";
-        return "nurseSelect";
-      }
-      return "within14";
+      if (a.opdFu === "none" && !a.khpcKccKeep && !a.address) return "address";
+      a.leaveStatus = "old_skip";
+      return "nurseSelect";
     }
     return a.oldTeam === "left" ? routeToPool(a, ctx) : "oldDoc";
   }
   if (step === "oldDoc") {
     if (a.oldDocStatus === "left" || a.oldDocStatus === "jt_skip") return routeToPool(a, ctx);
-    if (a.within14) {
-      if (a.opdFu === "none" && !a.khpcKccKeep && !a.address) return "address";
-      a.leaveStatus = "old_skip";
-      return "nurseSelect";
-    }
-    return "within14";
-  }
-  if (step === "within14") {
     if (a.opdFu === "none" && !a.khpcKccKeep && !a.address) return "address";
     a.leaveStatus = "old_skip";
     return "nurseSelect";
@@ -2534,14 +2488,8 @@ function resolveNextAssignStep(step, a, ctx) {
     if (oldFixed) { a.leaveStatus = "old_skip"; return "nurseSelect"; }
     return routeToPool(a, ctx);
   }
-  if (step === "rotaDoc") return a.selectedDoc ? (a.leaveStatus === "on" ? "nurseSelect" : "leaveCheck") : "nurseSelect";
-  if (step === "leaveCheck") return "nurseSelect";
-  if (step === "nurseSelect") return (a.selectedNurseId && a.selectedNurseId !== "undecided" && a.selectedNurseId !== "slpc_defer" && a.selectedNurseId !== "ward_10d" && a.nurseDutyStatus !== "on_48h") ? "nurseDutyCheck" : "result";
+  if (step === "rotaDoc") return "nurseSelect";
   return "result";
-}
-
-function nextAssignStep(step) {
-  return resolveNextAssignStep(step, assignState.ans, assignState.ctx);
 }
 
 /* Pure Transition Reducer (P1-2): Single deterministic engine for Controller & Self-Test */
@@ -2602,15 +2550,6 @@ function applyAssignAction(state, action) {
     return { state: next, effect: null };
   }
 
-  if (action.type === "LEAVE_MODAL_OK") {
-    next.hist.push(snapAssignState(state));
-    next.ans.leaveStatus = "on";
-    next.ans._pendingRotaDoc = null;
-    next.trail.push({ q: action.qText, a: action.ansText || "經放假檢查器核對 — 醫生正常當值" });
-    next.step = "nurseSelect";
-    return { state: next, effect: null };
-  }
-
   if (action.type === "SKIP_NURSE") {
     const nid = action.nurseId || next.ans.selectedNurseId || next.ans._pendingNurseId;
     const n = NURSE_BY_ID[nid];
@@ -2624,15 +2563,6 @@ function applyAssignAction(state, action) {
     next.ans.nurseDutyStatus = null;
     next.step = "nurseSelect";
     return { state: next, effect: null };
-  }
-
-  if (action.type === "NURSE_MODAL_OK") {
-    next.hist.push(snapAssignState(state));
-    next.ans.nurseDutyStatus = "on_48h";
-    const n = NURSE_BY_ID[next.ans.selectedNurseId];
-    next.trail.push({ q: action.qText, a: `經檢查器核對 — ${n ? n.name : "該同事"} 48 小時內當值` });
-    next.step = "result";
-    return { state: next, effect: "OPEN_TREE" };
   }
 
   if (action.type === "SLPC_CONFIRM_DEFER_POOL") {
@@ -2672,12 +2602,6 @@ function applyAssignAction(state, action) {
   }
 
   return { state: next, effect: null };
-}
-
-function getTargetPoolTeamsForAge(ageGroup) {
-  if (ageGroup === "cap") return CAP_PUBLIC_ROTA_TEAMS.slice();
-  if (ageGroup === "pgt") return PGT_PUBLIC_ROTA_TEAMS.slice();
-  return ADULT_PUBLIC_ROTA_TEAMS.slice();
 }
 
 function computeAssignResultFromState(state) {
@@ -3008,7 +2932,6 @@ function openRemarkModal(origDoc, sourceStep, btnEl, optMeta) {
 function runStage2Eligibility(doc, coverInfo, sourceStep, btnEl, optMeta) {
   const a = assignState.ans;
   const isKhpcSource = (sourceStep === "khpcDoc" || sourceStep === "khpcDirect");
-  const isOldSource = (sourceStep === "oldDoc" || sourceStep === "oldDirect");
   if (isDocRestricted(doc, a.cdStatus, a.scsStatus)) {
     const blocks = getRestrictionReasons(doc, a.cdStatus, a.scsStatus);
     if (isKhpcSource) {
@@ -3166,35 +3089,10 @@ function openLeaveModal(mode) {
     okBtn.style.display = "block"; deferBtn.style.display = "block";
     okBtn.onclick = () => { closeLeaveModal(); confirmInlineRotaDoc("經放假檢查器核對正常當值"); };
     deferBtn.onclick = () => { closeLeaveModal(); deferInlineRotaDoc("經放假檢查器確認 Off-Rota → 順延改選醫生"); };
-  } else if (mode === "leaveCheck") {
-    okBtn.style.display = "block"; deferBtn.style.display = "block";
-    okBtn.onclick = () => {
-      closeLeaveModal();
-      const res = applyAssignAction(assignState, {
-        type: "LEAVE_MODAL_OK",
-        qText: getAssignStepConfig("leaveCheck").q,
-        ansText: "經放假檢查器核對 — 醫生正常當值"
-      });
-      assignState = res.state;
-      saveSessionProgress();
-      renderAssign();
-    };
-    deferBtn.onclick = () => { closeLeaveModal(); handleOffRotaDeferral("經放假檢查器確認 Off-Rota → 順延公海改選醫生"); };
   } else {
     okBtn.style.display = "none"; deferBtn.style.display = "none";
   }
   openModalById("leaveModalBg", "#lvStart");
-}
-
-function handleOffRotaDeferral(ansText) {
-  const res = applyAssignAction(assignState, {
-    type: "OFF_ROTA_DEFER",
-    qText: getAssignStepConfig("leaveCheck").q,
-    ansText
-  });
-  assignState = res.state;
-  saveSessionProgress();
-  renderAssign();
 }
 
 function applyNurseShiftPreset(val) {
@@ -3289,49 +3187,22 @@ function clearInlineNurse() {
   renderAssign();
 }
 
-function openNurseLeaveModal(mode) {
+function openNurseLeaveModal() {
   const ns = document.getElementById("nlvStart"), ne = document.getElementById("nlvEnd"), nd = document.getElementById("nlvNextDuty");
   if (ns) ns.value = "";
   if (ne) ne.value = "";
   if (nd) nd.value = "";
   renderNurseShiftPresetButtons();
-  const isInline = (mode === "nurseInline" || (assignState && assignState.step === "nurseSelect" && !!assignState.ans._pendingNurseId));
   document.getElementById("nlvOkBtn").onclick = () => {
     closeNurseLeaveModal();
-    if (isInline) {
-      confirmInlineNurse("經檢查器核對 48 小時內當值");
-      return;
-    }
-    const res = applyAssignAction(assignState, {
-      type: "NURSE_MODAL_OK",
-      qText: getAssignStepConfig("nurseDutyCheck").q
-    });
-    assignState = res.state;
-    saveSessionProgress();
-    renderAssign();
-    if (res.effect === "OPEN_TREE") openTreeModal();
+    confirmInlineNurse("經檢查器核對 48 小時內當值");
   };
   document.getElementById("nlvSkipBtn").onclick = () => {
     closeNurseLeaveModal();
-    if (isInline) {
-      skipInlineNurse("經檢查器確認 48h 無當值／長假 Off-Rota");
-      return;
-    }
-    skipSelectedNurse("經檢查器確認 48h 無當值／長假 Off-Rota");
+    skipInlineNurse("經檢查器確認 48h 無當值／長假 Off-Rota");
   };
   updateNurseLeaveCheck();
   openModalById("nurseLeaveModalBg");
-}
-
-function skipSelectedNurse(reason) {
-  const res = applyAssignAction(assignState, {
-    type: "SKIP_NURSE",
-    qText: getAssignStepConfig("nurseDutyCheck").q,
-    reason
-  });
-  assignState = res.state;
-  saveSessionProgress();
-  renderAssign();
 }
 
 /* =========================================================
@@ -3343,10 +3214,6 @@ function activateKpouTrigger() {
   svg.style.pointerEvents = "auto"; svg.classList.add("has-trig"); trig.classList.add("ready");
   if (hint) hint.classList.add("show");
   if (trig.dataset.bound !== "1") { trig.dataset.bound = "1"; trig.addEventListener("click", e => { e.stopPropagation(); openAssignMode(); }); }
-}
-
-function snapAssign() {
-  return snapAssignState(assignState);
 }
 
 function openAssignMode() {
@@ -3492,26 +3359,6 @@ function commitAssignPick(val, label, btnEl, extra) {
 function assignPick(val, label, btnEl) {
   if (!assignState || assignState.picking) return;
   const s = assignState.step, a = assignState.ans;
-  if (s === "legalStatus") { commitAssignPick(val, label, btnEl, val === "F12" ? {cdStatus:"cd"} : null); return; }
-  if (s === "khpcWithin14") {
-    const has1y = (val === "yes_14" || val === "yes_over14");
-    const extra = {within14: val === "yes_14" ? "yes" : "no", kpou1y: has1y ? "yes" : "no", switchToTier2:false};
-    if (a.khpc2y === "yes" && has1y) {
-      openAuditModal(
-        "⚠️ 罕見情況（情況 B）— 請人工審查",
-        `病人近 1 年無門診覆診，但 <b>1–2 年前曾覆診 KHPC</b>，同時 <b>過去 1 年內曾於 KPOU 留院</b>。<br><br>正常情況下，過去 1 年留院時理應已編回該 KHPC 門診醫生或其代收醫生。請人工核對 CMS 上次留院主診是否一致或曾轉組：`,
-        [
-          {text:"✅ 按預設規則繼續（第 1 層 KHPC OPD 優先，Team 不加 1）", cls:"mbtn-ok", onClick:()=>{ commitAssignPick(val, label + "（經人工審查維持 KHPC 優先）", btnEl, Object.assign(extra, {auditTriggered:true})); }},
-          {text:"↪️ 人工覆核後改編回 1 年內 KPOU 留院舊醫生（第 2 層，維持不加 1）", cls:"mbtn-warn", onClick:()=>{ commitAssignPick(val, label + "（人工覆核改走第 2 層舊留院醫生）", btnEl, {within14:val === "yes_14" ? "yes" : "no", kpou1y:"yes", switchToTier2:true, khpcKccKeep:true, auditTriggered:true}); }},
-          {text:"返回重選", cls:"mbtn-cancel", onClick:()=>{}}
-        ],
-        false
-      );
-      return;
-    }
-    commitAssignPick(val, label, btnEl, extra);
-    return;
-  }
   if (s === "khpcTeam") {
     if (val === "rota") {
       if (a.kpou1y === "yes") { openKhpcRotaAuditModal(val, label, btnEl, {khpcDirectPicked:false}); return; }
@@ -3533,8 +3380,6 @@ function assignPick(val, label, btnEl) {
   }
   if (s === "oldTeam") { commitAssignPick(val, label, btnEl, val === "left" ? {oldDocStatus:"left", oldDirectPicked:false} : {oldDirectPicked:false}); return; }
   if (s === "oldDoc") { if (val === "left") commitAssignPick(val, label, btnEl, {oldDocStatus:"left", fixedDoc:null, coverInfo:null, jtOverride:false}); else selectDoctorUnified(val, "oldDoc", btnEl); return; }
-  if (s === "leaveCheck") { if (val === "check_modal") { openLeaveModal("leaveCheck"); return; } if (val === "off") { handleOffRotaDeferral(label); return; } commitAssignPick(val, label, btnEl, {leaveStatus:"on"}); return; }
-  if (s === "nurseDutyCheck") { if (val === "check_modal") { openNurseLeaveModal(); return; } if (val === "skip_48h") { skipSelectedNurse("48 小時內無當值（暫時跳過）"); return; } if (val === "skip_long") { skipSelectedNurse("長假 ≥7 日 Off-Rota"); return; } commitAssignPick(val, label, btnEl, {nurseDutyStatus:"on_48h"}); return; }
   commitAssignPick(val, label, btnEl, null);
 }
 
@@ -3813,49 +3658,7 @@ function submitHistoryCard() {
 function getAssignStepConfigFor(step, state) {
   if (step === "caseStatus") return { q: "個案狀態確認（Legal・CD・SCS）：", d: "", o: [] };
   if (step === "historyCard") return { q: "門診、留院史與聯網分組：", d: "", o: [] };
-  const a = state.ans, ctx = state.ctx;
-  if (step === "legalStatus") {
-    if (ctx.isNewToMHS) return {q:"病人是次入院的 Legal Status（法律入院類別）為：", d:"New to MHS 全新症已自動鎖定為 Non-CD case 及 CC。", o:[{v:"Vol",l:"Vol（自願入院）"},{v:"F123",l:"F123（強制入院）"}]};
-    return {q:"病人是次入院的 Legal Status（法律入院類別）為：", d:"Vol：自願入院｜F123：強制入院｜F12：違反有條件出院令（自動設為 CD case）。", o:[{v:"Vol",l:"Vol（自願入院）"},{v:"F123",l:"F123（強制入院）"},{v:"F12",l:"F12（違反 Conditional Discharge 有條件出院令 → 自動設為 CD case）"}]};
-  }
-  if (step === "cdStatus") return {q:"病人是否為 CD（Conditional Discharge 有條件出院）個案？", d:"CD 病人即使以 Vol、F123 或 F7 入院，部分 JT 醫生（CD ✗）仍不應收治。", o:[{v:"non_cd",l:"Non-CD case（非有條件出院個案）"},{v:"cd",l:"CD case（有條件出院個案）"}]};
-  if (step === "scsStatus") return {q:"病人的 SCS（暴力傾向評估）級別為：", d:"CC：無暴力傾向紀錄｜SC：有暴力傾向紀錄｜IC：有嚴重傷人暴力傾向紀錄（部分 JT 醫生 IC ✗ 不可收治）", o:[{v:"CC",l:"CC — Conventional Care（無暴力傾向紀錄）"},{v:"SC",l:"SC — Special Care（有暴力傾向紀錄）"},{v:"IC",l:"IC — Intensive Care（有嚴重傷人暴力傾向紀錄）"}]};
-  if (step === "opdFu") {
-    const opts = [
-      {v:"khpc",l:"KHPC（九龍醫院精神科門診 — KCC，不加 1）"},
-      {v:"kec",l:"YFSMC / UCHPC / TKOPC（九龍東門診 — KEC，Team 加 1）"}
-    ];
-    if (!ctx.isKccKecOpd) {
-      opts.push(
-        {v:"other_opd",l:"Non-KC / Non-KE（九龍中／九龍東以外門診，不加 1）"},
-        {v:"none",l:"沒有任何門診就診紀錄（改按 1–2 年前 KHPC 或住址判別）"}
-      );
-    }
-    return {
-      q:"病人過去一年在哪一間精神科門診覆診（FU OPD）？",
-      d:ctx.isKccKecOpd
-        ? "已承接過去 12 個月於 KH／YFS／UCH／TKOH 門診紀錄，請選擇所屬聯網門診（KHPC 優先且不加 1；九龍東門診 Team 加 1）。"
-        : "第 1 優先：過去一年有於 KHPC 覆診 → 直接按 KHPC OPD 編症（優先於 KPOU 留院舊醫生，Team 不加 1）。",
-      o:opts
-    };
-  }
-  if (step === "khpc2y") return {
-    q:"過去 1 年無門診覆診：病人 1–2 年前曾否於 KHPC（九龍醫院精神科門診）覆診？",
-    d:"如 2 年內曾覆診過 KHPC，即使超過 1 年沒覆診，仍優先編排給原 KHPC OPD 醫生（Team 不加 1）。",
-    o:[
-      {v:"yes",l:"有（1–2 年前曾於 KHPC 覆診 → 仍按 KHPC OPD 優先編症，Team 不加 1）"},
-      {v:"no",l:"沒有（1–2 年前亦無 KHPC 覆診）"}
-    ]
-  };
-  if (step === "khpcWithin14") return {
-    q:"病人過去一年曾否於 KPOU 留院，及是否出院 14 日內再入院？",
-    d:"KHPC 門診舊症同樣按「是否 KPOU 出院 14 日內再入院」決定佔不佔 Rota（≤14 日不佔 Rota，>14 日或無留院佔 Rota）。",
-    o:[
-      {v:"yes_14",l:"是，KPOU 出院 14 日內再入院（不佔 Rota 名額）"},
-      {v:"yes_over14",l:"過去 1 年曾住 KPOU，但已超過 14 日（佔 Rota 名額）"},
-      {v:"no_kpou",l:"一年內沒有 KPOU 留院紀錄（佔 Rota 名額）"}
-    ]
-  };
+  const a = state.ans;
   if (step === "khpcTeam") return {
     q:"選擇 KHPC 門診醫生（可按 OPD Code 直選，或按 Team 分組）：",
     d:"KHPC 門診優先編配給相關門診醫生（自動套用 Rota List OPD Remark 代收；已離職或 HI / MRET 轉公海按年齡組別 Rota）。",
@@ -3869,14 +3672,6 @@ function getAssignStepConfigFor(step, state) {
       o:buildDocStepOptions(a.khpcTeam, true, a).concat([{v:"rota", l:"門診醫生已離職／屬 HI・MRET → 轉入公海按組別 Rota"}])
     };
   }
-  if (step === "kpou1y") return {
-    q:"病人有沒有一年內曾在九龍醫院精神科(KPOU)留院的紀錄？",
-    d:"非 KHPC 覆診個案：如一年內曾於 KPOU 留院，編回上次留院主診醫生（不套用 OPD Remark）。",
-    o:[
-      {v:"yes",l:"有（一年內曾於 KPOU 留院 → 編回上次留院舊醫生）"},
-      {v:"no",l:"沒有（一年內無 KPOU 留院 → 按年齡入公海 Rota）"}
-    ]
-  };
   if (step === "oldTeam") return {
     q:"選擇上次在九龍醫院留醫的負責醫生（可全院速查或按 Team）：",
     d:"第 2 層（1 年內 KPOU 留院舊症）：直接編回上次留院醫生，絕不觸發任何 OPD Remark 代收。",
@@ -3890,14 +3685,6 @@ function getAssignStepConfigFor(step, state) {
       o:buildDocStepOptions(a.oldTeam, false, a).concat([{v:"left", l:"原舊醫生已離職／不在名單上 → 轉入公海按年齡組別 Rota"}])
     };
   }
-  if (step === "within14") return {
-    q:"是否出院 14 日內再入院？",
-    d:"14 日內再入院仍編回舊醫生，但不佔 Rota 名額；超過 14 日仍佔名額。",
-    o:[
-      {v:"yes",l:"是（14 日內再入院 → 不佔 Rota 名額）"},
-      {v:"no",l:"否（超過 14 日 → 佔 Rota 名額）"}
-    ]
-  };
   if (step === "ageGroup") {
     const capTxt = CAP_PUBLIC_ROTA_TEAMS.map(t => (TEAM_META[t] ? TEAM_META[t].num + " " + t : t)).join(" / ");
     const adTxt = ADULT_PUBLIC_ROTA_TEAMS.map(t => (TEAM_META[t] ? TEAM_META[t].num + " " + t : t)).join(" / ");
@@ -3921,31 +3708,6 @@ function getAssignStepConfigFor(step, state) {
       {v:"unknown",l:"暫未知住址／無固定住址（先不加 1，待核實）"}
     ]
   };
-  if (step === "leaveCheck") {
-    const r = computeAssignResultFromState(state);
-    return {
-      q:"請核對最新醫生時間表：所屬醫生現時有否休假（Off-Rota）？",
-      d:`目前擬編配：${r.teamDisplay} ｜ ${r.doctorDisplay}\n連續 3 個工作天（自動排除星期六、日及香港公眾假期）起 Off-Rota 不收症｜Cut-off：放假前最後工作天 12:00 HKT｜Resume：假期完結翌日 00:00 HKT。`,
-      o:[
-        {v:"on",l:"已核對時間表 — 醫生正常當值 → 繼續編排專責護士"},
-        {v:"check_modal",l:"📅 需要核對休假日期 → 彈出醫生放假檢查器"},
-        {v:"off",l:"醫生正在 Off-Rota 休假 → 順延公海按 Rota 改選醫生"}
-      ]
-    };
-  }
-  if (step === "nurseDutyCheck") {
-    const n = NURSE_BY_ID[a.selectedNurseId];
-    return {
-      q:`請核對 ${NURSE_RULES.unit} 病房更表：${n ? n.name : "該同事"} 48 小時內會否當值／有無放長假？`,
-      d:"規則：須確保該同事 48 小時內會當值，否則暫時跳過；放一星期（7 日）或以上長假直接 Off-Rota，除非 48 小時內復工當值。",
-      o:[
-        {v:"on_48h",l:"已核對更表 — 該同事 48 小時內會當值 → 完成編症並顯示決策樹"},
-        {v:"check_modal",l:"📅 需要核對 48 小時當值／長假（≥7 日）→ 彈出護士更表檢查器"},
-        {v:"skip_48h",l:"該同事 48 小時內無當值 → 暫時跳過並改選下一位"},
-        {v:"skip_long",l:"該同事放長假 ≥7 日（且 48 小時內未復工）→ Off-Rota 改選下一位"}
-      ]
-    };
-  }
   return {q:"", d:"", o:[]};
 }
 
@@ -3956,10 +3718,38 @@ function getAssignStepConfig(step) {
 /* =========================================================
    QUICK DOCTOR & OPD CODE SEARCH UI RENDERERS (P0-2)
    ========================================================= */
+function renderDoctorPickCard(d, cfg) {
+  const opt = cfg || {};
+  const a = (assignState && assignState.ans) || {};
+  const blk = isDocRestricted(d, a.cdStatus, a.scsStatus);
+  const tm = TEAM_META[d.team] || { num: "", name: d.team };
+  const teamBadgeText = opt.teamText || (tm.num ? `${tm.num} ${d.team}` : d.team);
+  const picked = !!(opt.highlightPicked && a._pendingRotaDoc && a._pendingRotaDoc.code === d.code);
+  const classes = ["doc-pick-btn"];
+  if (opt.baseClass) classes.push(opt.baseClass);
+  if (blk) classes.push("jt-blocked");
+  if (opt.off) classes.push("off-skipped");
+  if (picked) classes.push("picked-now");
+
+  const badges = [`<span class="rtag tm">${escapeHtml(teamBadgeText)}</span>`];
+  if (opt.showOpd && d.opd) badges.push(`<span class="rtag opd">OPD:${escapeHtml(d.opd)}</span>`);
+  if (d.rank) badges.push(`<span class="rtag n">${escapeHtml(d.rank)}</span>`);
+  if (opt.showRota && d.rota) badges.push(`<span class="rtag ${escapeHtml(d.rota.toLowerCase())}">${escapeHtml(d.rota)}</span>`);
+  if (opt.extraTags) badges.push(opt.extraTags);
+  if (picked) badges.push(`<span class="rtag ga">✓ 已選待確認</span>`);
+  if (opt.showCover && d.coverRule) badges.push(`<span class="rtag rmk">↪ 代收</span>`);
+  if (blk) badges.push(`<span class="rtag no">IC✗/CD✗</span>`);
+  if (opt.off) badges.push(`<span class="rtag no">已標記 Off-Rota</span>`);
+
+  return `<button type="button" class="${classes.join(" ")}" onclick="${opt.onclick}">
+    <div class="doc-pick-row1"><span class="doc-pick-name">${escapeHtml(d.name)}</span><span class="doc-pick-code">${escapeHtml(d.code)}</span></div>
+    <div class="doc-pick-row2">${badges.join("")}</div>
+  </button>`;
+}
+
 function renderKhpcQuickResults() {
   const box = document.getElementById("khpcQuickResults");
   if (!box || !assignState) return;
-  const a = assignState.ans;
   const q = qsUiState.khpcQuery || "";
   if (qsUiState.khpcTab === "opd") {
     const list = getKhpcOpdEntries(q);
@@ -3967,6 +3757,7 @@ function renderKhpcQuickResults() {
       box.innerHTML = `<div class="qs-empty">找不到符合「${escapeHtml(q)}」的 OPD Code（如屬 CAP / PGT 無 OPD Code 醫生，可切換右側「全醫生速查」）</div>`;
       return;
     }
+    const a = assignState.ans;
     box.innerHTML = `<div class="opd-chip-grid">${list.map(it => {
       const d = it.doc;
       const blk = isDocRestricted(d, a.cdStatus, a.scsStatus);
@@ -3983,14 +3774,11 @@ function renderKhpcQuickResults() {
       box.innerHTML = `<div class="qs-empty">找不到符合「${escapeHtml(q)}」的醫生</div>`;
       return;
     }
-    box.innerHTML = `<div class="doc-grid">${list.map(d => {
-      const blk = isDocRestricted(d, a.cdStatus, a.scsStatus);
-      const tm = TEAM_META[d.team] || { num: "", name: d.team };
-      return `<button type="button" class="doc-pick-btn${blk ? " jt-blocked" : ""}" onclick="pickDirectKhpcDoctor('${escapeHtml(d.code)}','${escapeHtml(d.opd || "")}',this)">
-        <div class="doc-pick-row1"><span class="doc-pick-name">${escapeHtml(d.name)}</span><span class="doc-pick-code">${escapeHtml(d.code)}</span></div>
-        <div class="doc-pick-row2"><span class="rtag tm">${escapeHtml(tm.num ? tm.num + " " + d.team : d.team)}</span>${d.opd ? `<span class="rtag opd">OPD:${escapeHtml(d.opd)}</span>` : ""}${d.rank ? `<span class="rtag n">${escapeHtml(d.rank)}</span>` : ""}${d.coverRule ? `<span class="rtag rmk">↪ 代收</span>` : ""}${blk ? `<span class="rtag no">IC✗/CD✗</span>` : ""}</div>
-      </button>`;
-    }).join("")}</div>`;
+    box.innerHTML = `<div class="doc-grid">${list.map(d => renderDoctorPickCard(d, {
+      onclick: `pickDirectKhpcDoctor('${escapeHtml(d.code)}','${escapeHtml(d.opd || "")}',this)`,
+      showOpd: true,
+      showCover: true
+    })).join("")}</div>`;
   }
 }
 
@@ -4010,21 +3798,16 @@ function onKhpcQuickInput(val) {
 function renderOldQuickResults() {
   const box = document.getElementById("oldQuickResults");
   if (!box || !assignState) return;
-  const a = assignState.ans;
   const q = qsUiState.oldQuery || "";
   const list = searchDoctors(q, { mode: "all" });
   if (!list.length) {
     box.innerHTML = `<div class="qs-empty">找不到符合「${escapeHtml(q)}」的醫生</div>`;
     return;
   }
-  box.innerHTML = `<div class="doc-grid">${list.map(d => {
-    const blk = isDocRestricted(d, a.cdStatus, a.scsStatus);
-    const tm = TEAM_META[d.team] || { num: "", name: d.team };
-    return `<button type="button" class="doc-pick-btn${blk ? " jt-blocked" : ""}" onclick="pickDirectOldDoctor('${escapeHtml(d.code)}',this)">
-      <div class="doc-pick-row1"><span class="doc-pick-name">${escapeHtml(d.name)}</span><span class="doc-pick-code">${escapeHtml(d.code)}</span></div>
-      <div class="doc-pick-row2"><span class="rtag tm">${escapeHtml(tm.num ? tm.num + " " + d.team : d.team)}</span>${d.rank ? `<span class="rtag n">${escapeHtml(d.rank)}</span>` : ""}${d.opd ? `<span class="rtag opd">OPD:${escapeHtml(d.opd)}</span>` : ""}${blk ? `<span class="rtag no">IC✗/CD✗</span>` : ""}</div>
-    </button>`;
-  }).join("")}</div>`;
+  box.innerHTML = `<div class="doc-grid">${list.map(d => renderDoctorPickCard(d, {
+    onclick: `pickDirectOldDoctor('${escapeHtml(d.code)}',this)`,
+    showOpd: true
+  })).join("")}</div>`;
 }
 
 function onOldQuickInput(val) {
@@ -4053,11 +3836,14 @@ function renderRotaDoctorList() {
       const off = assignState.offRotaCodes.includes(d.code);
       const tm = TEAM_META[d.team] || { num: "", name: d.team };
       const pv = d.team + (r.addOne ? "1" : "");
-      const picked = !!(a._pendingRotaDoc && a._pendingRotaDoc.code === d.code);
-      return `<button type="button" class="doc-pick-btn${inPool && !blk && !off ? " ga-elig" : ""}${blk ? " jt-blocked" : ""}${off ? " off-skipped" : ""}${picked ? " picked-now" : ""}" onclick="pickRotaDoctor('${escapeHtml(d.code)}',this,${inPool ? "false" : "true"})">
-        <div class="doc-pick-row1"><span class="doc-pick-name">${escapeHtml(d.name)}</span><span class="doc-pick-code">${escapeHtml(d.code)}</span></div>
-        <div class="doc-pick-row2"><span class="rtag tm">${escapeHtml(tm.num ? tm.num + " " + pv : pv)}</span>${d.rank ? `<span class="rtag n">${escapeHtml(d.rank)}</span>` : ""}${inPool ? '<span class="rtag ga">本組公海</span>' : '<span class="rtag rmk">非本組公海</span>'}${picked ? '<span class="rtag ga">✓ 已選待確認</span>' : ""}${blk ? '<span class="rtag no">IC✗/CD✗</span>' : ""}${off ? '<span class="rtag no">已標記 Off-Rota</span>' : ""}</div>
-      </button>`;
+      return renderDoctorPickCard(d, {
+        onclick: `pickRotaDoctor('${escapeHtml(d.code)}',this,${inPool ? "false" : "true"})`,
+        teamText: tm.num ? `${tm.num} ${pv}` : pv,
+        baseClass: (inPool && !blk && !off) ? "ga-elig" : "",
+        off,
+        highlightPicked: true,
+        extraTags: inPool ? '<span class="rtag ga">本組公海</span>' : '<span class="rtag rmk">非本組公海</span>'
+      });
     }).join("")}</div>`;
     return;
   }
@@ -4072,12 +3858,16 @@ function renderRotaDoctorList() {
     const pv = t + (r.addOne ? "1" : "");
     html += `<div class="doc-team-grp"><div class="doc-team-hd">${escapeHtml(m.num)} ${escapeHtml(m.name)}（選定後 Team Code：${escapeHtml(pv)}）</div><div class="doc-grid">`;
     docs.forEach(d => {
-      const blk = isDocRestricted(d, a.cdStatus, a.scsStatus), off = assignState.offRotaCodes.includes(d.code);
-      const picked = !!(a._pendingRotaDoc && a._pendingRotaDoc.code === d.code);
-      html += `<button type="button" class="doc-pick-btn${isGa && !blk && !off ? " ga-elig" : ""}${blk ? " jt-blocked" : ""}${off ? " off-skipped" : ""}${picked ? " picked-now" : ""}" onclick="pickRotaDoctor('${escapeHtml(d.code)}',this,false)">
-        <div class="doc-pick-row1"><span class="doc-pick-name">${escapeHtml(d.name)}</span><span class="doc-pick-code">${escapeHtml(d.code)}</span></div>
-        <div class="doc-pick-row2"><span class="rtag tm">${escapeHtml(m.num ? m.num + " " + pv : pv)}</span>${d.rank ? `<span class="rtag n">${escapeHtml(d.rank)}</span>` : ""}${d.rota ? `<span class="rtag ${escapeHtml(d.rota.toLowerCase())}">${escapeHtml(d.rota)}</span>` : ""}${picked ? '<span class="rtag ga">✓ 已選待確認</span>' : ""}${blk ? '<span class="rtag no">IC✗/CD✗</span>' : ""}${off ? '<span class="rtag no">已標記 Off-Rota</span>' : ""}</div>
-      </button>`;
+      const blk = isDocRestricted(d, a.cdStatus, a.scsStatus);
+      const off = assignState.offRotaCodes.includes(d.code);
+      html += renderDoctorPickCard(d, {
+        onclick: `pickRotaDoctor('${escapeHtml(d.code)}',this,false)`,
+        teamText: m.num ? `${m.num} ${pv}` : pv,
+        baseClass: (isGa && !blk && !off) ? "ga-elig" : "",
+        off,
+        showRota: true,
+        highlightPicked: true
+      });
     });
     html += `</div></div>`;
   });
@@ -4482,7 +4272,7 @@ function renderAssign() {
         <div class="icb-sub">請核對 ${escapeHtml(NURSE_RULES.unit)} 更表：須確保 <b>48 小時內會當值</b>；放 <b>≥7 日長假</b> 直接 Off-Rota（除非 48 小時內復工當值）。</div>
         <div class="icb-acts">
           <button type="button" class="icb-btn ok" id="nurseConfirm48Btn" onclick="confirmInlineNurse()">✅ 確認 48 小時內當值 → 完成編症並顯示決策樹</button>
-          <button type="button" class="icb-btn warn" id="nurseOpenCheckerBtn" onclick="openNurseLeaveModal('nurseInline')">📅 核對 48 小時當值／長假檢查器（含快捷更次）</button>
+          <button type="button" class="icb-btn warn" id="nurseOpenCheckerBtn" onclick="openNurseLeaveModal()">📅 核對 48 小時當值／長假檢查器（含快捷更次）</button>
           <div class="icb-row2">
             <button type="button" class="icb-btn bad" id="nurseSkip48Btn" onclick="skipInlineNurse('48 小時內無當值（暫時跳過）')">⏸ 48h 內無當值（跳過）</button>
             <button type="button" class="icb-btn bad" id="nurseSkipLongBtn" onclick="skipInlineNurse('長假 ≥7 日 Off-Rota')">🏖️ 長假 ≥7 日（跳過）</button>
@@ -4590,12 +4380,12 @@ function renderAssign() {
 
 <!-- =========================================================
      SCRIPT #4: BUILT-IN AUTOMATED REGRESSION SELF-TEST SUITE (3 TAPS ON TITLE)
-                + STARTUP DIAGNOSTICS BOOTSTRAP (v2.2.6)
+                + STARTUP DIAGNOSTICS BOOTSTRAP (v2.4.0)
      ========================================================= -->
 <script>
 /* =========================================================
    SCRIPT #4: BUILT-IN AUTOMATED REGRESSION SELF-TEST SUITE (3 TAPS ON TITLE)
-              + STARTUP DIAGNOSTICS BOOTSTRAP (v2.2.6)
+              + STARTUP DIAGNOSTICS BOOTSTRAP (v2.4.0)
    ========================================================= */
 let lastSelfTestReportText = "";
 
@@ -4717,7 +4507,7 @@ function runKpouSelfTestSuite() {
       });
     });
 
-    test("Part 1 全數 26 條終端路徑可達、無迴圈，且每條均有對應亮燈終點連線", () => {
+    test("Part 1 全數 27 條終端路徑可達、無迴圈，且每條均有唯一對應亮燈終點連線", () => {
       const terminalPaths = [];
       function dfs(qIdx, picks, sLit) {
         QUESTIONS[qIdx].o.forEach((opt, oi) => {
@@ -4732,10 +4522,10 @@ function runKpouSelfTestSuite() {
         });
       }
       dfs(0, [], new Set());
-      assert(terminalPaths.length >= 26, `終端路徑數異常：${terminalPaths.length}`);
+      assertEq(terminalPaths.length, 27, "Part 1 終端路徑總數應為 27 條");
       terminalPaths.forEach((p, idx) => {
         const resEdges = EDGES.filter(e => e.to === "result" && e.on(p.lit, p.res));
-        assert(resEdges.length >= 1, `第 ${idx + 1} 條路徑 [${p.picks.join(",")}] → ${p.res} 沒有任何對應終點連線`);
+        assertEq(resEdges.length, 1, `第 ${idx + 1} 條路徑 [${p.picks.join(",")}] → ${p.res} 應恰好對應 1 條終點連線`);
       });
     });
 
@@ -4747,89 +4537,101 @@ function runKpouSelfTestSuite() {
   /* =========================================================
      GROUP 2: PART 1 ADMISSION SCREENING & CONTEXT HANDOFF
      ========================================================= */
-  group("2. Part 1 原版 12 題收症樹（Q0–Q11）與第二階段語意承接", () => {
-    test("原版問題樹結構：12 道題目（Q0–Q11）、MAX_DEPTH=4、首頁 6 大來源（無孤立題目）", () => {
-      assertEq(QUESTIONS.length, 12, "原版 Part 1 應為 12 題（Q0–Q11）");
-      assertEq(MAX_DEPTH, 4, "MAX_DEPTH 應為 4");
+  group("2. Part 1 收症樹（Q0–Q10・同版 AED 雙欄選擇卡）與第二階段語意承接", () => {
+    test("問題樹結構：11 道題目（Q0–Q10）、MAX_DEPTH=3、首頁 6 大來源＋兩張 AED 同版雙欄卡", () => {
+      assertEq(QUESTIONS.length, 11, "Part 1 應為 11 題（Q0–Q10）");
+      assertEq(MAX_DEPTH, 3, "MAX_DEPTH 應為 3");
       assertEq(QUESTIONS[0].o.length, 6, "首頁應為 6 個主要來源選項");
-      assertEq(QUESTIONS[0].o[0].n, 1, "第 1 項應為 AED(QEH/UCH/TKO) → Q1（有/無 ID）");
-      assertEq(QUESTIONS[0].o[1].n, 6, "第 2 項應為 AED(其他醫院) → Q6（有/無 ID）");
-      assertEq(QUESTIONS[0].o[2].n, 4, "第 3 項應為 In-patient(QEH/UCH/TKO/KH) → Q4");
-      assertEq(QUESTIONS[0].o[3].n, 8, "第 4 項應為 In-patient(其他醫院) → Q8");
+      assertEq(QUESTIONS[0].o[0].n, 1, "第 1 項應為 AED(QEH/UCH/TKO) → Q1（同版 ID+MHS 卡）");
+      assertEq(QUESTIONS[0].o[1].n, 5, "第 2 項應為 AED(其他醫院) → Q5（同版 ID+MHS 卡）");
+      assertEq(QUESTIONS[0].o[2].n, 3, "第 3 項應為 In-patient(QEH/UCH/TKO/KH) → Q3");
+      assertEq(QUESTIONS[0].o[3].n, 7, "第 4 項應為 In-patient(其他醫院) → Q7");
       assertEq(QUESTIONS[0].o[4].r, "KPOU", "第 5 項應為 Psy OPD → KPOU");
-      assertEq(QUESTIONS[0].o[5].n, 11, "第 6 項應為其他途徑 → Q11");
+      assertEq(QUESTIONS[0].o[5].n, 10, "第 6 項應為其他途徑 → Q10");
       assertEq(QUESTIONS[0].o[5].id.length, 0, "其他途徑分組選項不應污染 SVG 節點 ID");
-      assertEq(QUESTIONS[1].o.length, 2, "Q1 AED 身份證題應有 2 個選項");
-      assertEq(QUESTIONS[2].o.length, 2, "Q2 Known/New 題應有 2 個選項");
-      assertEq(QUESTIONS[3].o.length, 4, "Q3 Known 三項條件題應有 4 個選項");
-      assertEq(QUESTIONS[6].o.length, 2, "Q6 其他醫院 AED 身份證題應有 2 個選項");
-      assertEq(QUESTIONS[7].o.length, 4, "Q7 其他醫院 AED 有 ID 條件題應有 4 個選項");
-      assertEq(QUESTIONS[11].o.length, 3, "Q11 其他途徑應含 SLPC / Form 12 / Other Psy OPD 三項");
+      assertEq(QUESTIONS[1].type, "aed_combo", "Q1 應為本院 AED 同版雙欄卡");
+      assertEq(QUESTIONS[1].o.length, 3, "Q1 本院 AED 同版卡應對應 3 組有效結果");
+      assertEq(QUESTIONS[2].o.length, 4, "Q2 Known 三項條件題應有 4 個選項");
+      assertEq(QUESTIONS[5].type, "aed_combo", "Q5 應為其他醫院 AED 同版雙欄卡");
+      assertEq(QUESTIONS[5].o.length, 3, "Q5 其他醫院 AED 同版卡應對應 3 組有效結果");
+      assertEq(QUESTIONS[6].o.length, 4, "Q6 其他醫院 AED Known 條件題應有 4 個選項");
+      assertEq(QUESTIONS[10].o.length, 3, "Q10 其他途徑應含 SLPC / Form 12 / Other Psy OPD 三項");
     });
 
-    test("AED(QEH/UCH/TKO) → 有 ID → Known → 12m FU OPD ⇒ KPOU + 完整 SVG 引線 + 承接門診紀錄", () => {
-      const r = simPart1([0, 0, 0, 0]);
+    test("AED(QEH/UCH/TKO) → 有 ID＋Known → 12m FU OPD ⇒ KPOU + 完整 SVG 引線 + 承接門診紀錄", () => {
+      const r = simPart1([0, 0, 0]);
       assertEq(r.res, "KPOU");
       assert(r.simLit.has("aed") && r.simLit.has("wid") && r.simLit.has("known") && r.simLit.has("kcond"), "SVG 亮燈節點須完整");
       assert(r.ctx.isKccKecOpd && !r.ctx.isKH28d && !r.ctx.isNewToMHS, "ctx 旗標不符");
       const st = createInitialAssignState(r.ctx);
-      const opdCfg = getAssignStepConfigFor("opdFu", st);
-      assertEq(opdCfg.o.length, 2, "已承接 KCC/KEC 門診時 opdFu 應僅有 KHPC/KEC 兩項");
+      assertEq(st.step, "caseStatus");
+      assertEq(resolveNextAssignStep("caseStatus", st.ans, st.ctx), "historyCard");
+      const meta = getHistoryCardMeta({ _histOpd: "khpc_1y", _histInpt: "no_kpou" }, st.ctx);
+      assert(meta.ready && meta.isKhpc && !meta.needAddr, "已承接 KCC/KEC 門診時 historyCard 應直接分流 KHPC/KEC");
     });
 
-    test("AED(QEH/UCH/TKO) → 有 ID → Known → KH ≤28d 無他OPD ⇒ KPOU + 直入 oldTeam", () => {
-      const r = simPart1([0, 0, 0, 1]);
+    test("AED(QEH/UCH/TKO) → 有 ID＋Known → KH ≤28d 無他OPD ⇒ KPOU + 動態卡鎖定門診並直入 oldTeam", () => {
+      const r = simPart1([0, 0, 1]);
       assertEq(r.res, "KPOU");
       assert(r.ctx.isKH28d, "應標記 isKH28d");
       const st = createInitialAssignState(r.ctx);
       assertEq(st.ans.kpou1y, "yes");
       assertEq(st.ans.opdFu, "none");
-      assertEq(resolveNextAssignStep("scsStatus", st.ans, st.ctx), "oldTeam");
+      assert(getHistoryCardMeta(st.ans, st.ctx).opdLocked, "KH ≤28d 應自動鎖定門診欄");
+      assertEq(resolveNextAssignStep("historyCard", st.ans, st.ctx), "oldTeam");
     });
 
-    test("AED(QEH/UCH/TKO) → 有 ID → Known → Default >1y ⇒ KPOU + 直入 khpc2y", () => {
-      const r = simPart1([0, 0, 0, 2]);
+    test("AED(QEH/UCH/TKO) → 有 ID＋Known → Default >1y ⇒ KPOU + 動態卡承接 1–2 年 KHPC 核對", () => {
+      const r = simPart1([0, 0, 2]);
       assertEq(r.res, "KPOU");
       assert(r.ctx.isDefaultOver1y, "應標記 isDefaultOver1y");
       const st = createInitialAssignState(r.ctx);
       assertEq(st.ans.opdFu, "none");
-      assertEq(resolveNextAssignStep("scsStatus", st.ans, st.ctx), "khpc2y");
+      const meta = getHistoryCardMeta({ _histOpd: "khpc_2y", _histInpt: "no_kpou" }, st.ctx);
+      assert(meta.ready && meta.isKhpc, "Default >1y 選 1–2 年 KHPC 應符合 KHPC 優先條件");
+      assertEq(resolveNextAssignStep("historyCard", { opdFu: "none", khpc2y: "yes", kpou1y: "no" }, st.ctx), "khpcTeam");
     });
 
-    test("AED(QEH/UCH/TKO) → 有 ID → Known → 三項皆不符 ⇒ Refer（且亮起拒收連線）", () => {
-      const r = simPart1([0, 0, 0, 3]);
+    test("AED(QEH/UCH/TKO) → 有 ID＋Known → 三項皆不符 ⇒ Refer（且亮起拒收連線）", () => {
+      const r = simPart1([0, 0, 3]);
       assertEq(r.res, "Refer");
       assert(r.simLit.has("wid") && r.simLit.has("known") && r.simLit.has("kfail") && r.simLit.has("other"), "拒收節點須完整");
     });
 
-    test("AED(QEH/UCH/TKO) → 有 ID → New to MHS ⇒ KPOU + 鎖定 Non-CD/CC 並跳至 ageGroup", () => {
-      const r = simPart1([0, 0, 1]);
+    test("AED(QEH/UCH/TKO) → 有 ID＋New to MHS ⇒ KPOU + 鎖定 Non-CD/CC 與全新症並入公海 Rota", () => {
+      const r = simPart1([0, 1]);
       assertEq(r.res, "KPOU");
       assert(r.simLit.has("wid") && r.simLit.has("newm"), "New to MHS SVG 節點須完整");
       assert(r.ctx.isNewToMHS, "應標記 isNewToMHS");
       const st = createInitialAssignState(r.ctx);
       assertEq(st.ans.cdStatus, "non_cd");
       assertEq(st.ans.scsStatus, "CC");
-      assertEq(getAssignStepConfigFor("legalStatus", st).o.length, 2, "New to MHS 僅應有 Vol/F123");
+      const meta = getHistoryCardMeta(st.ans, st.ctx);
+      assert(meta.opdLocked && meta.inptLocked && meta.needAddr && meta.needAge, "New to MHS 應鎖定無門診無留院並要求住址與年齡");
       st.ans.legalStatus = "Vol";
-      assertEq(resolveNextAssignStep("legalStatus", st.ans, st.ctx), "ageGroup");
+      assertEq(resolveNextAssignStep("caseStatus", st.ans, st.ctx), "historyCard");
+      assertEq(resolveNextAssignStep("historyCard", Object.assign({}, st.ans, { address: "outside", ageGroup: "adult" }), st.ctx), "rotaDoc");
     });
 
     test("AED(QEH/UCH/TKO) → 無 ID (UID) ⇒ KPOU", () => {
-      const r = simPart1([0, 1]);
+      const r = simPart1([0, 2]);
       assertEq(r.res, "KPOU");
       assert(r.simLit.has("aed") && r.simLit.has("noid"));
     });
 
-    test("其他醫院 AED（第 2 項）：有 ID → 1年內FU / KH≤28d ⇒ KPOU + 語意承接；其他／無 ID ⇒ Refer", () => {
+    test("其他醫院 AED（第 2 項）：有 ID＋Known → 條件分流；有 ID＋Not Known / 無 ID ⇒ 轉介相關負責醫院", () => {
       const rFu = simPart1([1, 0, 0]);
-      assertEq(rFu.res, "KPOU"); assert(rFu.ctx.isKccKecOpd && rFu.simLit.has("oaw") && rFu.simLit.has("lastfu"), "應承接 isKccKecOpd");
+      assertEq(rFu.res, "KPOU"); assert(rFu.ctx.isKccKecOpd && rFu.simLit.has("oaw") && rFu.simLit.has("oak") && rFu.simLit.has("lastfu"), "應承接 isKccKecOpd 並亮起 oak");
       const rKh = simPart1([1, 0, 1]);
-      assertEq(rKh.res, "KPOU"); assert(rKh.ctx.isKH28d && rKh.simLit.has("oaw") && rKh.simLit.has("lastfu"), "應承接 isKH28d");
-      assertEq(simPart1([1, 0, 2]).res, "Refer");
-      assertEq(simPart1([1, 0, 3]).res, "Refer");
-      const rUid = simPart1([1, 1]);
-      assertEq(rUid.res, "Refer"); assert(rUid.simLit.has("oan"));
+      assertEq(rKh.res, "KPOU"); assert(rKh.ctx.isKH28d && rKh.simLit.has("oaw") && rKh.simLit.has("oak") && rKh.simLit.has("lastfu"), "應承接 isKH28d 並亮起 oak");
+      const rFuo1 = simPart1([1, 0, 2]);
+      assertEq(rFuo1.res, "Refer"); assert(rFuo1.simLit.has("oaw") && rFuo1.simLit.has("oak") && rFuo1.simLit.has("fuo"));
+      const rFuo2 = simPart1([1, 0, 3]);
+      assertEq(rFuo2.res, "Refer"); assert(rFuo2.simLit.has("oaw") && rFuo2.simLit.has("oak") && rFuo2.simLit.has("fuo"));
+      const rNotKnown = simPart1([1, 1]);
+      assertEq(rNotKnown.res, "Refer"); assert(rNotKnown.simLit.has("oa") && rNotKnown.simLit.has("oaw") && rNotKnown.simLit.has("oanew"), "Not Known to MHS 須亮起 oaw+oanew 並轉介");
+      const rUid = simPart1([1, 2]);
+      assertEq(rUid.res, "Refer"); assert(rUid.simLit.has("oa") && rUid.simLit.has("oan"));
     });
 
     test("In-patient(QEH/UCH/TKO/KH)（第 3 項）：KCH 門診/兒童科 ⇒ KCH；其餘 ⇒ KPOU", () => {
@@ -4981,7 +4783,7 @@ function runKpouSelfTestSuite() {
         switchToTier2: true, khpcKccKeep: true, auditTriggered: true,
         oldTeam: nonJtAdultDoc2.team, oldDocStatus: "active", fixedDoc: makeDocPayload(nonJtAdultDoc2)
       });
-      assertEq(resolveNextAssignStep("khpcWithin14", st.ans, st.ctx), "oldTeam");
+      assertEq(resolveNextAssignStep("historyCard", st.ans, st.ctx), "oldTeam");
       assertEq(resolveNextAssignStep("oldDoc", st.ans, st.ctx), "nurseSelect");
       const r = computeAssignResultFromState(st);
       assertEq(r.tier, 2);
@@ -5025,7 +4827,7 @@ function runKpouSelfTestSuite() {
       const base = detectAdmissionContextFromTags(new Set(["kh_dc_28d"]));
       const stKec = createInitialAssignState(base);
       Object.assign(stKec.ans, { legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC", oldTeam: nonJtAdultDoc.team, oldDocStatus: "active", fixedDoc: makeDocPayload(nonJtAdultDoc), within14: "no" });
-      assertEq(resolveNextAssignStep("within14", stKec.ans, stKec.ctx), "address");
+      assertEq(resolveNextAssignStep("oldDoc", stKec.ans, stKec.ctx), "address");
       stKec.ans.address = "yfspc";
       assertEq(resolveNextAssignStep("address", stKec.ans, stKec.ctx), "nurseSelect");
       assertEq(computeAssignResultFromState(stKec).teamDisplay, nonJtAdultDoc.team + "1");
@@ -5056,10 +4858,11 @@ function runKpouSelfTestSuite() {
       assertEq(s4.ans.ageGroup, "cap");
     });
 
-    test("Tier 3 公海選定醫生須查 leaveCheck；未定醫生直入 nurseSelect", () => {
+    test("Tier 3 公海選定醫生（同頁確認條）及未定醫生均直入 nurseSelect", () => {
       const st = createInitialAssignState(detectAdmissionContextFromTags(new Set()));
       st.ans.selectedDoc = makeDocPayload(nonJtAdultDoc);
-      assertEq(resolveNextAssignStep("rotaDoc", st.ans, st.ctx), "leaveCheck");
+      st.ans.leaveStatus = "on";
+      assertEq(resolveNextAssignStep("rotaDoc", st.ans, st.ctx), "nurseSelect");
       st.ans.selectedDoc = null;
       assertEq(resolveNextAssignStep("rotaDoc", st.ans, st.ctx), "nurseSelect");
     });
@@ -5111,12 +4914,26 @@ function runKpouSelfTestSuite() {
       assertEq(r.teamDisplay, nonJtAdultDoc.team);
     });
 
-    test("Legal Status 選 F12 自動跳過 cdStatus 直入 scsStatus", () => {
-      const st = createInitialAssignState(detectAdmissionContextFromTags(new Set()));
-      st.ans.legalStatus = "F12";
-      assertEq(resolveNextAssignStep("legalStatus", st.ans, st.ctx), "scsStatus");
-      st.ans.legalStatus = "Vol";
-      assertEq(resolveNextAssignStep("legalStatus", st.ans, st.ctx), "cdStatus");
+    test("個案狀態卡選 F12 自動鎖定 CD case，改回 Vol 則自動解鎖", () => {
+      const origState = assignState;
+      const origSave = saveSessionProgress;
+      const origRender = renderAssign;
+      try {
+        assignState = createInitialAssignState(detectAdmissionContextFromTags(new Set()));
+        saveSessionProgress = () => {};
+        renderAssign = () => {};
+        setCaseStatusField("legalStatus", "F12", false);
+        assertEq(assignState.ans.legalStatus, "F12");
+        assertEq(assignState.ans.cdStatus, "cd", "選 F12 須自動鎖定 CD case");
+        assertEq(assignState.ans._cdAutoByF12, true);
+        setCaseStatusField("legalStatus", "Vol", false);
+        assertEq(assignState.ans.legalStatus, "Vol");
+        assertEq(assignState.ans.cdStatus, undefined, "由 F12 改回 Vol 應清除自動鎖定之 CD 狀態");
+      } finally {
+        assignState = origState;
+        saveSessionProgress = origSave;
+        renderAssign = origRender;
+      }
     });
   });
 
@@ -5127,7 +4944,7 @@ function runKpouSelfTestSuite() {
     test("SLPC 未抵達入公海 ⇒ 觸發 slpcPoolDefer；預約延後保留 KEC +1 標註", () => {
       const st = createInitialAssignState(detectAdmissionContextFromTags(new Set(["slpc"])));
       Object.assign(st.ans, { scsStatus: "CC", opdFu: "kec", kpou1y: "no" });
-      assertEq(resolveNextAssignStep("kpou1y", st.ans, st.ctx), "slpcPoolDefer");
+      assertEq(resolveNextAssignStep("historyCard", st.ans, st.ctx), "slpcPoolDefer");
       Object.assign(st.ans, { slpcDeferPool: true, slpcDeferNurse: true, selectedNurseId: "slpc_defer", leaveStatus: "slpc_defer" });
       const r = computeAssignResultFromState(st);
       assertEq(r.tier, 3);
@@ -5139,7 +4956,7 @@ function runKpouSelfTestSuite() {
     test("SLPC 鎖定 KHPC 門診醫生 ⇒ 免問 khpcWithin14，醫生鎖定但專責護士可延至抵達當天", () => {
       const st = createInitialAssignState(detectAdmissionContextFromTags(new Set(["slpc"])));
       Object.assign(st.ans, { scsStatus: "CC", opdFu: "khpc" });
-      assertEq(resolveNextAssignStep("opdFu", st.ans, st.ctx), "khpcTeam");
+      assertEq(resolveNextAssignStep("historyCard", st.ans, st.ctx), "khpcTeam");
       Object.assign(st.ans, { khpcTeam: plainKhpcDoc.team, khpcDocInpt: "yes", fixedDoc: makeDocPayload(plainKhpcDoc), slpcDeferNurse: true, selectedNurseId: "slpc_defer" });
       assertEq(resolveNextAssignStep("khpcDoc", st.ans, st.ctx), "nurseSelect");
       const r = computeAssignResultFromState(st);
@@ -5446,8 +5263,8 @@ function runKpouSelfTestSuite() {
       assertEq(evaluateNurseLeave("", "", dayAfterP.value, refNow).status, "duty_over_48h_skip", "52 小時後應判逾 48h 跳過");
     });
 
-    test("P1-1：動態 Team 引擎（2027 重組友善）正確解析基底 Team 與年齡池，且設定載入器有效", () => {
-      assert(isValidKpouConfig(ACTIVE_CONFIG), "ACTIVE_CONFIG 必須通過結構驗證");
+    test("P1-1：動態 Team 引擎（2027 重組友善）正確解析基底 Team 與年齡池，且頂層設定完整", () => {
+      assert(ROSTER_META && TEAM_META && MO_LIST && NURSE_RULES && Array.isArray(NURSE_ROSTER) && HK_PUBLIC_HOLIDAYS, "頂層核心設定常數必須完整");
       assert(ORDERED_TEAMS.length === Object.keys(TEAM_META).length, "ORDERED_TEAMS 數量須與 TEAM_META 一致");
       assertEq(extractBaseTeamFromDisplay(capTeam0 + "1"), capTeam0);
       assertEq(extractBaseTeamFromDisplay(pgtTeam0 + "1"), pgtTeam0);
@@ -5469,40 +5286,40 @@ function runKpouSelfTestSuite() {
       assertEq(r1.state.step, "nurseSelect", "KHPC 直選應跳過 khpcDoc 直入 nurseSelect");
       assertEq(computeAssignResultFromState(r1.state).tier, 1);
 
-      // 2) Old doctor direct pick from oldTeam -> jumps directly to within14 & enforces zero coverInfo
+      // 2) Old doctor direct pick from oldTeam -> skips oldDoc directly to nurseSelect & enforces zero coverInfo
       let s2 = createInitialAssignState(detectAdmissionContextFromTags(new Set(["kcc_kec_opd"])));
       s2.step = "oldTeam";
-      Object.assign(s2.ans, { legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC", opdFu: "kec", kpou1y: "yes" });
+      Object.assign(s2.ans, { legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC", opdFu: "kec", kpou1y: "yes", within14: "no" });
       let r2 = applyAssignAction(s2, {
         type: "COMMIT_STEP", val: directCoverDoc.team, label: directCoverDoc.name, qText: "OLD",
         extra: { oldTeam: directCoverDoc.team, oldDirectPicked: true, oldDocStatus: "active", fixedDoc: makeDocPayload(directCoverDoc, null), coverInfo: null }
       });
-      assertEq(r2.state.step, "within14", "oldTeam 全醫生直選應跳過 oldDoc 直入 within14");
+      assertEq(r2.state.step, "nurseSelect", "oldTeam 全醫生直選應跳過 oldDoc 直入 nurseSelect");
       assertEq(computeAssignResultFromState(r2.state).coverInfo, null, "Tier 2 直選絕不可觸發 OPD Remark");
 
-      // 3) Public Rota Off-Rota deferral -> adds code to offRotaCodes & returns to rotaDoc
+      // 3) Public Rota Off-Rota deferral -> adds code to offRotaCodes & stays on rotaDoc
       let s3 = createInitialAssignState(detectAdmissionContextFromTags(new Set()));
-      s3.step = "leaveCheck";
-      Object.assign(s3.ans, { legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC", opdFu: "other_opd", kpou1y: "no", ageGroup: "adult", selectedDoc: makeDocPayload(nonJtAdultDoc) });
-      let r3 = applyAssignAction(s3, { type: "OFF_ROTA_DEFER", qText: "Leave", ansText: "Off-Rota" });
-      assertEq(r3.state.step, "rotaDoc", "Off-Rota 順延應退回 rotaDoc");
+      s3.step = "rotaDoc";
+      Object.assign(s3.ans, { legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC", opdFu: "other_opd", kpou1y: "no", ageGroup: "adult", _pendingRotaDoc: makeDocPayload(nonJtAdultDoc) });
+      let r3 = applyAssignAction(s3, { type: "OFF_ROTA_DEFER", docCode: nonJtAdultDoc.code, qText: "Leave", ansText: "Off-Rota" });
+      assertEq(r3.state.step, "rotaDoc", "Off-Rota 順延應留在 rotaDoc");
       assert(r3.state.offRotaCodes.includes(nonJtAdultDoc.code), "應記錄已順延之醫生 MO Code");
       assertEq(r3.state.ans.selectedDoc, null, "順延後應清空 selectedDoc");
 
-      // 4) SLPC deferral trigger + BACK undo cleanly restores previous step
+      // 4) SLPC deferral trigger from historyCard + BACK undo cleanly restores previous step
       let s4 = createInitialAssignState(detectAdmissionContextFromTags(new Set(["slpc"])));
-      s4.step = "kpou1y";
-      Object.assign(s4.ans, { scsStatus: "CC", opdFu: "kec" });
-      let r4 = applyAssignAction(s4, { type: "COMMIT_STEP", val: "no", label: "沒有", qText: "kpou1y" });
+      s4.step = "historyCard";
+      Object.assign(s4.ans, { scsStatus: "CC" });
+      let r4 = applyAssignAction(s4, { type: "COMMIT_STEP", val: "done", label: "KEC｜無留院", qText: "historyCard", extra: { opdFu: "kec", kpou1y: "no" } });
       assertEq(r4.effect, "SLPC_POOL_MODAL", "SLPC 入公海應回傳 SLPC_POOL_MODAL 效果");
       let r4Back = applyAssignAction(r4.state, { type: "BACK" });
-      assertEq(r4Back.state.step, "kpou1y", "SLPC 取消返回應無損還原至 kpou1y");
+      assertEq(r4Back.state.step, "historyCard", "SLPC 取消返回應無損還原至 historyCard");
 
-      // 5) Nurse skip pushes skippedNurses and returns to nurseSelect
+      // 5) Nurse skip pushes skippedNurses and stays on nurseSelect
       let s5 = createInitialAssignState(detectAdmissionContextFromTags(new Set()));
-      s5.step = "nurseDutyCheck";
-      s5.ans.selectedNurseId = apnpNurses[0].id;
-      let r5 = applyAssignAction(s5, { type: "SKIP_NURSE", qText: "Nurse", reason: "48h 無當值" });
+      s5.step = "nurseSelect";
+      s5.ans._pendingNurseId = apnpNurses[0].id;
+      let r5 = applyAssignAction(s5, { type: "SKIP_NURSE", nurseId: apnpNurses[0].id, qText: "Nurse", reason: "48h 無當值" });
       assertEq(r5.state.step, "nurseSelect");
       assert(r5.state.skippedNurses.some(x => x.id === apnpNurses[0].id), "應記錄已跳過護士 ID");
     });
@@ -5534,10 +5351,10 @@ function runKpouSelfTestSuite() {
       assertEq(pz.getState().windowBindCount, 1, "多次 bind 不同節點時 window 監聽器只應綁定 1 次");
     });
 
-    test("v2.1.1 單檔模式：無外部設定檔依賴且不觸發黃框警告", () => {
-      assertEq(CONFIG_LOAD_STATUS.source, "embedded_standalone", "單檔模式應標示 embedded_standalone");
-      assertEq(CONFIG_LOAD_STATUS.isError, false, "單檔模式不應有設定錯誤");
-      assertEq(CONFIG_LOAD_STATUS.notice, "", "單檔模式不應產生常駐黃框提示");
+    test("v2.1.1 單檔模式：純頂層內嵌設定常數，無外部設定檔依賴與多餘包裝層", () => {
+      assert(typeof ROSTER_META === "object" && typeof MO_LIST === "object" && typeof NURSE_ROSTER === "object", "頂層內嵌設定常數必須存在");
+      assertEq(typeof buildEmbeddedFallbackConfig, "undefined", "應已移除多餘的外部設定回退包裝函式");
+      assertEq(typeof CONFIG_LOAD_STATUS, "undefined", "應已移除多餘的外部設定載入狀態物件");
     });
 
     test("v2.1.1 鍵盤數字快選防呆：nurseSelect / rotaDoc / result 頁停用 1–9 避免誤觸 10D 或未定", () => {
@@ -5713,8 +5530,8 @@ function runKpouSelfTestSuite() {
     });
 
     test("v2.2.6 驗收：首頁載入不自動捲動、聚合卡／確認條零停頓切換、決策樹 v2.0.3 節奏與獨立 sessionStorage Key", () => {
-      // 1) sessionStorage key upgraded to prevent v2.2.4 (9Q) -> v2.2.6 (12Q) collision
-      assertEq(KPOU_SESSION_KEY, "kpou_checker_session_v226", "KPOU_SESSION_KEY 應已升版隔離舊 9 題快取");
+      // 1) sessionStorage key uses versioned isolation (v2.2.6+ -> v2.4.0)
+      assert(KPOU_SESSION_KEY.startsWith("kpou_checker_session_v2") && KPOU_SESSION_KEY !== "kpou_checker_session_v2", "KPOU_SESSION_KEY 應維持版本隔離");
 
       // 2) render() only scrolls when trail.length > 0
       const renderSrc = String(render);
@@ -5744,6 +5561,99 @@ function runKpouSelfTestSuite() {
         assignState = origState;
       }
     });
+
+    test("v2.3.0 驗收：10 個退役舊步驟與死函式清除完畢、共用醫生卡片渲染器與速查控制項完整", () => {
+      // 1) Retired legacy steps cleanly removed from step router & config
+      const retiredSteps = ["legalStatus", "cdStatus", "scsStatus", "opdFu", "khpc2y", "khpcWithin14", "kpou1y", "within14", "leaveCheck", "nurseDutyCheck"];
+      const resSrc = String(resolveNextAssignStep);
+      const cfgSrc = String(getAssignStepConfigFor);
+      retiredSteps.forEach(st => {
+        assert(!resSrc.includes(`"${st}"`), `resolveNextAssignStep 不應殘留退役步驟 ${st}`);
+        assert(!cfgSrc.includes(`"${st}"`), `getAssignStepConfigFor 不應殘留退役步驟 ${st}`);
+      });
+
+      // 2) Dead utility functions removed, live quick-search handlers intact
+      assertEq(typeof closeTopmostModal, "undefined", "closeTopmostModal 應已移除");
+      assertEq(typeof getAllDoctorsList, "undefined", "getAllDoctorsList 應已移除");
+      assertEq(typeof handleOffRotaDeferral, "undefined", "handleOffRotaDeferral 應已移除");
+      assertEq(typeof skipSelectedNurse, "undefined", "skipSelectedNurse 應已移除");
+      assertEq(typeof setKhpcQuickTab, "function", "setKhpcQuickTab 必須存在");
+      assertEq(typeof onKhpcQuickInput, "function", "onKhpcQuickInput 必須存在");
+      assertEq(typeof onOldQuickInput, "function", "onOldQuickInput 必須存在");
+
+      // 3) Unified renderDoctorPickCard() renders badges, cover, JT restriction & Off-Rota cleanly
+      const origState = assignState;
+      try {
+        assignState = createInitialAssignState(detectAdmissionContextFromTags(new Set()));
+        assignState.ans.cdStatus = "cd";
+        assignState.ans.scsStatus = "IC";
+        const cardJt = renderDoctorPickCard(jtDocAdult, { onclick: "void(0)", showOpd: true, off: true });
+        assert(cardJt.includes(jtDocAdult.code) && cardJt.includes("jt-blocked") && cardJt.includes("off-skipped") && cardJt.includes("IC✗/CD✗") && cardJt.includes("已標記 Off-Rota"), "共用醫生卡片應正確渲染 JT 限制與 Off-Rota 標籤");
+        if (directCoverDoc) {
+          const cardCov = renderDoctorPickCard(directCoverDoc, { onclick: "void(0)", showCover: true });
+          assert(cardCov.includes("↪ 代收") && cardCov.includes(directCoverDoc.code), "共用醫生卡片應正確渲染 OPD 代收標籤");
+        }
+      } finally {
+        assignState = origState;
+      }
+    });
+
+    test("v2.4.0 驗收：本院／其他醫院 AED 同版雙欄卡、雙向防矛盾封鎖、Not Known 轉介與新 SVG 結構", () => {
+      // 1) Session key bumped to v240 to isolate old 12-question cache
+      assertEq(KPOU_SESSION_KEY, "kpou_checker_session_v240", "KPOU_SESSION_KEY 應升版至 v240");
+
+      // 2) Bidirectional contradiction locks in getPart1ComboMeta() for both local & other AED
+      [QUESTIONS[1], QUESTIONS[5]].forEach(q => {
+        const empty = getPart1ComboMeta(q, {});
+        assert(!empty.ready && !empty.lockMhs && !empty.lockNoId, "初始狀態未完成且雙欄均未鎖定");
+
+        const noId = getPart1ComboMeta(q, { idCard: "no", mhsStatus: "known" });
+        assert(noId.ready && noId.lockMhs && !noId.lockNoId && noId.optKey === "noid" && noId.mhsStatus === null, "選無 ID 須封鎖 MHS 並鎖定 noid 選項");
+
+        const mhsOnly = getPart1ComboMeta(q, { mhsStatus: "known" });
+        assert(!mhsOnly.ready && mhsOnly.lockNoId && !mhsOnly.lockMhs, "先選 MHS 須封鎖無 ID 選項且未可提交");
+
+        const widKnown = getPart1ComboMeta(q, { idCard: "yes", mhsStatus: "known" });
+        assert(widKnown.ready && widKnown.lockNoId && widKnown.optKey === "wid_known", "有 ID + Known 須命中 wid_known");
+
+        const widNew = getPart1ComboMeta(q, { idCard: "yes", mhsStatus: "new" });
+        assert(widNew.ready && widNew.lockNoId && widNew.optKey === "wid_new", "有 ID + New/Not Known 須命中 wid_new");
+      });
+
+      // 3) Interactive state guard in setPart1ComboField() & keyboard 1-9 block on aed_combo
+      const origCur = cur, origCombo = { idCard: part1Combo.idCard, mhsStatus: part1Combo.mhsStatus };
+      const origSave = saveSessionProgress, origRender = render;
+      try {
+        saveSessionProgress = () => {};
+        render = () => {};
+        cur = 5; // Other hospital AED combo
+        part1Combo = { idCard: null, mhsStatus: null };
+        assertEq(getNumericShortcutButtons(false, null).length, 0, "aed_combo 頁須停用鍵盤 1–9 快選");
+        setPart1ComboField("idCard", "no");
+        assertEq(part1Combo.idCard, "no");
+        setPart1ComboField("mhsStatus", "known"); // must be blocked
+        assertEq(part1Combo.mhsStatus, null, "無 ID 時點選 MHS 必須遭阻擋");
+        setPart1ComboField("idCard", "yes"); // switches to yes -> unlocks MHS
+        setPart1ComboField("mhsStatus", "new");
+        assertEq(part1Combo.mhsStatus, "new");
+        setPart1ComboField("idCard", "no"); // must be blocked while mhsStatus is set
+        assertEq(part1Combo.idCard, "yes", "已選 MHS 時點選無 ID 必須遭阻擋");
+        setPart1ComboField("mhsStatus", "new"); // toggle off -> unlocks no-ID
+        assertEq(part1Combo.mhsStatus, null);
+        setPart1ComboField("idCard", "no");
+        assertEq(part1Combo.idCard, "no", "解除 MHS 後應可順利改選無 ID");
+      } finally {
+        cur = origCur;
+        part1Combo = origCombo;
+        saveSessionProgress = origSave;
+        render = origRender;
+      }
+
+      // 4) New SVG nodes (oak, oanew) & EDGES present cleanly
+      const finSrc = String(finish);
+      assert(finSrc.includes('data-id="oak"') && finSrc.includes('data-id="oanew"'), "SVG 須包含 oak 與 oanew 新方塊");
+      assert(EDGES.some(e => e.from === "oaw" && e.to === "oak") && EDGES.some(e => e.from === "oaw" && e.to === "oanew") && EDGES.some(e => e.from === "oanew" && e.to === "result"), "EDGES 須包含其他醫院 AED 之 Known / Not Known 引線");
+    });
   });
 
   const elapsedMs = Math.max(1, Math.round(((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now()) - t0));
@@ -5752,7 +5662,7 @@ function runKpouSelfTestSuite() {
   const repLines = [
     `【KPOU Checker ${ROSTER_META.version} 自動化回歸自檢報告】`,
     `總計：${totalCount} 項｜通過：${totalPass}｜失敗：${totalFail}｜耗時：${elapsedMs}ms`,
-    `設定來源：${CONFIG_LOAD_STATUS.source}｜名單版本：MO ${ROSTER_META.moTableDate} / Rota ${ROSTER_META.rotaListDate}`,
+    `設定模式：獨立單檔內嵌｜名單版本：MO ${ROSTER_META.moTableDate} / Rota ${ROSTER_META.rotaListDate}`,
     ""
   ];
   groups.forEach(g => {
@@ -5773,7 +5683,7 @@ function runKpouSelfTestSuite() {
   </div>`;
 
   if (totalFail === 0) {
-    html += `<div class="leave-out on"><b>✅ 全路徑自動化驗證通過（${totalPass}/${totalCount}，耗時 ${elapsedMs}ms）</b><br>設定來源：<b>${escapeHtml(CONFIG_LOAD_STATUS.source)}</b>｜涵蓋資料自檢、Part 1 全部 26 條終端路徑、三層嚴格隔離、OPD Code／全醫生速查、Reducer 狀態轉換、JT 限制、SLPC 預約延後、護士優先序與快捷更次、HKT 統一時間及 10E／10D 值日。</div>`;
+    html += `<div class="leave-out on"><b>✅ 全路徑自動化驗證通過（${totalPass}/${totalCount}，耗時 ${elapsedMs}ms）</b><br>設定模式：<b>獨立單檔內嵌（${escapeHtml(ROSTER_META.version)}）</b>｜涵蓋資料自檢、Part 1 全部 27 條終端路徑、三層嚴格隔離、OPD Code／全醫生速查、Reducer 狀態轉換、JT 限制、SLPC 預約延後、護士優先序與快捷更次、HKT 統一時間及 10E／10D 值日。</div>`;
   } else {
     html += `<div class="ar-alert danger"><b>❌ 偵測到 ${totalFail} 項回歸異常（耗時 ${elapsedMs}ms）</b><br>請檢查下方標紅項目，確認剛修改之名單、條件或路徑是否影響既有規則。</div>`;
   }
