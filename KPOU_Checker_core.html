@@ -266,7 +266,7 @@ window.onerror = function(msg, src, line) {
 <div class="wrap">
   <header>
     <div class="logo">KPOU admission checker</div>
-    <h1 id="appTitle">Admission 簡易覆檢工具 v2.1.1</h1>
+    <h1 id="appTitle">Admission 簡易覆檢工具 v2.1.2</h1>
   </header>
   <div class="warn"><span>僅供輔助使用，詳情請參照相關Guidelines及CL notes(如有）</span></div>
   <div id="wardDutyBanner" class="ward-duty-bar"></div>
@@ -1223,7 +1223,7 @@ function buildEmbeddedFallbackConfig() {
   var ROSTER_META = {
     moTableDate: "2026-07",
     rotaListDate: "10/8/2026",
-    version: "v2.1.1",
+    version: "v2.1.2",
     staleMonths: 6
   };
 
@@ -2214,12 +2214,12 @@ function renderStartupDiagnostics() {
 
 <!-- =========================================================
      SCRIPT #3: PART 3 PURE ASSIGN ENGINE + REDUCER + DOCTOR/OPD SEARCH
-                + UI CONTROLLER + TREE MODAL (v2.1.1)
+                + UI CONTROLLER + TREE MODAL (v2.1.2)
      ========================================================= -->
 <script>
 /* =========================================================
    SCRIPT #3: PART 3 PURE ASSIGN ENGINE + REDUCER + DOCTOR/OPD SEARCH
-              + UI CONTROLLER + TREE MODAL (v2.1.1)
+              + UI CONTROLLER + TREE MODAL (v2.1.2)
    ========================================================= */
 let assignState = null;
 let assignPickTimer = null;
@@ -2274,7 +2274,7 @@ function detectAdmissionContextFromTags(tagSet) {
   const badges = [];
   if (isNewToMHS) badges.push({t:"已承接：New to MHS（自動設 Non-CD case・CC・全新症無門診）"});
   if (isCD) badges.push({t:"已承接：Form 12（自動設 Legal Status: F12、CD Status: CD case）", warn:true});
-  if (isSLPC) badges.push({t:"已承接：SLPC（自動設 F7 實證病人・Non-CD・免問 14 日內出院）", warn:true});
+  if (isSLPC) badges.push({t:"已承接：SLPC（自動設 F7 實證病人・免問 14 日內出院）", warn:true});
   if (isKH28d) badges.push({t:"已承接：KH 出院 ≤28 日且無其他 OPD（直入 1 年內 KPOU 舊症，問 14 日再入院及按住址判 +1）"});
   if (isCapPreset) badges.push({t:`已承接：${capPresetLabel}（預設 Team 1 CAP 症）`});
   if (isKccKecOpd) badges.push({t:"已承接：過去 12 個月有精神科門診覆診紀錄"});
@@ -2295,7 +2295,7 @@ function createInitialAssignState(ctx) {
   } else if (c.isCD) {
     ans.legalStatus = "F12"; ans.cdStatus = "cd"; first = "scsStatus";
   } else if (c.isSLPC) {
-    ans.legalStatus = "F7"; ans.cdStatus = "non_cd"; ans.within14 = "no"; first = "scsStatus";
+    ans.legalStatus = "F7"; ans.within14 = "no"; first = "cdStatus";
   }
   if (c.isKH28d) {
     ans.kpou1y = "yes"; ans.opdFu = "none"; ans.khpc2y = "no";
@@ -3384,7 +3384,7 @@ function getAssignStepConfigFor(step, state) {
     if (ctx.isNewToMHS) return {q:"病人是次入院的 Legal Status（法律入院類別）為：", d:"New to MHS 全新症已自動鎖定為 Non-CD case 及 CC。", o:[{v:"Vol",l:"Vol（自願入院）"},{v:"F123",l:"F123（強制入院）"}]};
     return {q:"病人是次入院的 Legal Status（法律入院類別）為：", d:"Vol：自願入院｜F123：強制入院｜F12：違反有條件出院令（自動設為 CD case）。", o:[{v:"Vol",l:"Vol（自願入院）"},{v:"F123",l:"F123（強制入院）"},{v:"F12",l:"F12（違反 Conditional Discharge 有條件出院令 → 自動設為 CD case）"}]};
   }
-  if (step === "cdStatus") return {q:"病人是否為 CD（Conditional Discharge 有條件出院）個案？", d:"CD 病人即使以 Vol 或 F123 入院，部分 JT 醫生（CD ✗）仍不應收治。", o:[{v:"non_cd",l:"Non-CD case（非有條件出院個案）"},{v:"cd",l:"CD case（有條件出院個案）"}]};
+  if (step === "cdStatus") return {q:"病人是否為 CD（Conditional Discharge 有條件出院）個案？", d:"CD 病人即使以 Vol、F123 或 F7 入院，部分 JT 醫生（CD ✗）仍不應收治。", o:[{v:"non_cd",l:"Non-CD case（非有條件出院個案）"},{v:"cd",l:"CD case（有條件出院個案）"}]};
   if (step === "scsStatus") return {q:"病人的 SCS（暴力傾向評估）級別為：", d:"CC：無暴力傾向紀錄｜SC：有暴力傾向紀錄｜IC：有嚴重傷人暴力傾向紀錄（部分 JT 醫生 IC ✗ 不可收治）", o:[{v:"CC",l:"CC — Conventional Care（無暴力傾向紀錄）"},{v:"SC",l:"SC — Special Care（有暴力傾向紀錄）"},{v:"IC",l:"IC — Intensive Care（有嚴重傷人暴力傾向紀錄）"}]};
   if (step === "opdFu") {
     const opts = [
@@ -3943,12 +3943,12 @@ function renderAssign() {
 
 <!-- =========================================================
      SCRIPT #4: BUILT-IN AUTOMATED REGRESSION SELF-TEST SUITE (3 TAPS ON TITLE)
-                + STARTUP DIAGNOSTICS BOOTSTRAP (v2.1.1)
+                + STARTUP DIAGNOSTICS BOOTSTRAP (v2.1.2)
      ========================================================= -->
 <script>
 /* =========================================================
    SCRIPT #4: BUILT-IN AUTOMATED REGRESSION SELF-TEST SUITE (3 TAPS ON TITLE)
-              + STARTUP DIAGNOSTICS BOOTSTRAP (v2.1.1)
+              + STARTUP DIAGNOSTICS BOOTSTRAP (v2.1.2)
    ========================================================= */
 let lastSelfTestReportText = "";
 
@@ -4194,15 +4194,16 @@ function runKpouSelfTestSuite() {
       assert(r.ctx.isKccKecOpd, "Psy OPD 應承接 isKccKecOpd");
     });
 
-    test("其他途徑 → SLPC：符合 ⇒ KPOU + 預鎖 F7/Non-CD/within14=no；不符 ⇒ Refer", () => {
+    test("其他途徑 → SLPC：符合 ⇒ KPOU + 預鎖 F7/within14=no、取消 Non-CD 預設並首步問 cdStatus；不符 ⇒ Refer", () => {
       const rYes = simPart1([5, 0, 0]);
       assertEq(rYes.res, "KPOU");
       assert(rYes.ctx.isSLPC, "應標記 isSLPC");
       const st = createInitialAssignState(rYes.ctx);
-      assertEq(st.step, "scsStatus");
+      assertEq(st.step, "cdStatus");
       assertEq(st.ans.legalStatus, "F7");
-      assertEq(st.ans.cdStatus, "non_cd");
+      assertEq(st.ans.cdStatus, undefined);
       assertEq(st.ans.within14, "no");
+      assertEq(resolveNextAssignStep("cdStatus", st.ans, st.ctx), "scsStatus");
       assertEq(simPart1([5, 0, 1]).res, "Refer");
     });
 
@@ -4488,8 +4489,21 @@ function runKpouSelfTestSuite() {
 
     test("SLPC 標記今日已抵達 (slpcArrivedToday=true) ⇒ 按正常公海流程編排不延後", () => {
       const st = createInitialAssignState(detectAdmissionContextFromTags(new Set(["slpc"])));
-      Object.assign(st.ans, { scsStatus: "CC", opdFu: "other_opd", kpou1y: "no", slpcArrivedToday: true });
+      Object.assign(st.ans, { cdStatus: "non_cd", scsStatus: "CC", opdFu: "other_opd", kpou1y: "no", slpcArrivedToday: true });
       assertEq(routeToPool(st.ans, st.ctx), "ageGroup");
+    });
+
+    test("SLPC 選取 CD case ⇒ 維持 F7 並啟用 CD 嚴格模式（攔截 JT 醫生）", () => {
+      const st = createInitialAssignState(detectAdmissionContextFromTags(new Set(["slpc"])));
+      assertEq(st.step, "cdStatus");
+      const afterCd = applyAssignAction(st, { type: "COMMIT_STEP", val: "cd", label: "CD case", qText: "CD" });
+      assertEq(afterCd.state.step, "scsStatus");
+      assertEq(afterCd.state.ans.legalStatus, "F7");
+      assertEq(afterCd.state.ans.cdStatus, "cd");
+      Object.assign(afterCd.state.ans, { scsStatus: "CC", opdFu: "other_opd", kpou1y: "no", slpcArrivedToday: true, ageGroup: "adult" });
+      const r = computeAssignResultFromState(afterCd.state);
+      assert(r.needStrict && r.doctorDisplay.includes("排除 JT"), "SLPC + CD case 必須啟用嚴格模式排除 JT");
+      assertEq(isDocRestricted(jtDocAdult, afterCd.state.ans.cdStatus, afterCd.state.ans.scsStatus), true);
     });
   });
 
