@@ -32,7 +32,7 @@ h1{font-size:1.28rem;letter-spacing:.4px}
 .btn:active{transform:scale(.985)}
 .btn.mist{animation:mist .45s ease forwards;filter:blur(0)}
 @keyframes mist{40%{filter:blur(5px);opacity:.55;transform:scale(1.025)}100%{filter:blur(14px);opacity:0;transform:scale(1.06)}}
-.btn:focus-visible,.go:focus-visible,.back:focus-visible,.doc-pick-btn:focus-visible,.mbtn-primary:focus-visible,.mbtn-ok:focus-visible,.mbtn-sec:focus-visible,.mbtn-warn:focus-visible,.mbtn-cancel:focus-visible,.ttool:focus-visible,.assign-mini:focus-visible,.shift-pill:focus-visible,.qs-input:focus-visible,.qs-tab:focus-visible,.resume-btn:focus-visible,.copy-summary-btn:focus-visible,.tree-launch-btn:focus-visible,.cs-pill:focus-visible,.cs-quick-btn:focus-visible,.cs-submit:focus-visible,.direct-assign-btn:focus-visible,.kpou-launch-btn:focus-visible,.icb-btn:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+.btn:focus-visible,.go:focus-visible,.back:focus-visible,.doc-pick-btn:focus-visible,.mbtn-primary:focus-visible,.mbtn-ok:focus-visible,.mbtn-sec:focus-visible,.mbtn-warn:focus-visible,.mbtn-cancel:focus-visible,.ttool:focus-visible,.assign-mini:focus-visible,.shift-pill:focus-visible,.qs-input:focus-visible,.qs-tab:focus-visible,.resume-btn:focus-visible,.copy-summary-btn:focus-visible,.tree-launch-btn:focus-visible,.cs-pill:focus-visible,.cs-quick-btn:focus-visible,.cs-submit:focus-visible,.direct-assign-btn:focus-visible,.icb-btn:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .aedopt{display:block;max-width:100%}.aedmain{display:block;line-height:1.25}
 .emrow{position:relative;display:block;height:.72em;margin-top:1px}
@@ -243,10 +243,9 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 .st-item.pass .st-badge{background:rgba(52,211,153,.18);color:#34d399}
 .st-item.fail .st-badge{background:rgba(248,113,113,.25);color:#fca5a5}
 .st-err-detail{display:block;margin-top:3px;font-size:.71rem;color:#fde68a;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-word}
-.direct-assign-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:11px 14px;margin:0 0 12px;border:1px solid rgba(52,211,153,.55);border-radius:12px;background:linear-gradient(135deg,rgba(16,185,129,.2),rgba(34,211,238,.14));color:#d1fae5;font-weight:700;font-size:.86rem;cursor:pointer;font-family:inherit;text-align:left;transition:border-color .14s ease,background .14s ease}
+.direct-assign-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:11px 14px;margin:12px 0 0;border:1px solid rgba(52,211,153,.55);border-radius:12px;background:linear-gradient(135deg,rgba(16,185,129,.2),rgba(34,211,238,.14));color:#d1fae5;font-weight:700;font-size:.86rem;cursor:pointer;font-family:inherit;text-align:left;transition:border-color .14s ease,background .14s ease}
 .direct-assign-btn:hover{border-color:#34d399;background:linear-gradient(135deg,rgba(16,185,129,.3),rgba(34,211,238,.22))}
 .direct-assign-btn small{font-size:.72rem;font-weight:500;color:#a7f3d0}
-.kpou-launch-btn{width:100%;padding:13px 16px;min-height:48px;margin:0 0 8px;border:1px solid rgba(52,211,153,.72);border-radius:12px;background:linear-gradient(135deg,#10b981,#0891b2);color:#fff;font-weight:700;font-size:.96rem;cursor:pointer;font-family:inherit;box-shadow:0 0 20px rgba(52,211,153,.28)}
 .direct-head-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 12px;margin-bottom:10px;border-radius:12px;border:1px solid rgba(52,211,153,.45);background:rgba(16,185,129,.1);color:#d1fae5;font-size:.8rem;font-weight:700}
 .cs-quick-btn{width:100%;padding:11px 14px;margin:4px 0 10px;border:1px solid rgba(52,211,153,.6);border-radius:11px;background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(34,211,238,.16));color:#d1fae5;font-weight:700;font-size:.86rem;cursor:pointer;font-family:inherit;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;transition:border-color .14s ease,background .14s ease}
 .cs-quick-btn:hover{border-color:#34d399;background:linear-gradient(135deg,rgba(16,185,129,.34),rgba(34,211,238,.24))}
@@ -324,7 +323,7 @@ window.onerror = function(msg, src, line) {
 <div class="wrap">
   <header>
     <div class="logo">KPOU admission checker</div>
-    <h1 id="appTitle">Admission 簡易覆檢工具 v2.2.4</h1>
+    <h1 id="appTitle">Admission 簡易覆檢工具 v2.2.6</h1>
   </header>
   <div class="warn"><span>僅供輔助使用，詳情請參照相關Guidelines及CL notes(如有）</span></div>
   <div id="wardDutyBanner" class="ward-duty-bar"></div>
@@ -836,25 +835,31 @@ function createPanZoom(opts) {
 
 const mapPanZoom = createPanZoom({ maxScale: 2.5, ignoreSelector: "#kpouTrigger.ready" });
 
-/* --- Part 1: Admission Screening Tree (Plain-Text Safe + Accelerated Animation) --- */
-const UI = { nextDelay: 0, boxStep: 0.08, lineLag: 0.04, lineDraw: 0.44 };
-const MAX_DEPTH = 3;
+/* --- Part 1: Admission Screening Tree (Original 12-Question Tree + Standard Animation Timing) --- */
+const UI = { nextDelay: 320, boxStep: 0.14, lineLag: 0.06, lineDraw: 0.68 };
+const MAX_DEPTH = 4;
 const QUESTIONS = [
   {q:"病人來源 Admission source？", o:[
     {l:"<span class=\"aedopt\"><span class=\"aedmain\">AED（QEH / UCH / TKO）</span><span class=\"emrow\"><span class=\"em\">（EM ward = AED）</span></span></span>", plain:"AED（QEH / UCH / TKO）（EM ward = AED）", n:1, id:["aed"]},
-    {l:"<span class=\"aedopt\"><span class=\"aedmain\">AED（其他醫院）（Except QEH/UCH/TKOH）</span><span class=\"emrow\"><span class=\"em\">（EM ward = AED）</span></span></span>", plain:"AED（其他醫院）（Except QEH/UCH/TKOH）（EM ward = AED）", n:4, id:["oa"]},
-    {l:"In-patient（QEH / UCH / TKO / KH）", n:2, id:["ip"]},
-    {l:"In-patient（其他醫院）（Except QEH / UCH / TKO / KH）", n:5, id:["ipo"]},
+    {l:"<span class=\"aedopt\"><span class=\"aedmain\">AED（其他醫院）（Except QEH/UCH/TKOH）</span><span class=\"emrow\"><span class=\"em\">（EM ward = AED）</span></span></span>", plain:"AED（其他醫院）（Except QEH/UCH/TKOH）（EM ward = AED）", n:6, id:["oa"]},
+    {l:"In-patient（QEH / UCH / TKO / KH）", n:4, id:["ip"]},
+    {l:"In-patient（其他醫院）（Except QEH / UCH / TKO / KH）", n:8, id:["ipo"]},
     {l:"Psy OPD（YFSPC / UCH / KH / TKOH）", r:"KPOU", why:"Psy OPD (KH / YFS / UCH / TKO) → KPOU", id:["psy"], ctx:["kcc_kec_opd"]},
-    {l:"其他途徑<span class=\"opt-sub\">（SLPC / F12 / Other Psy OPD）</span>", plain:"其他途徑（SLPC / F12 / Other Psy OPD）", n:8, id:[]}
+    {l:"其他途徑<span class=\"opt-sub\">（SLPC / F12 / Other Psy OPD）</span>", plain:"其他途徑（SLPC / F12 / Other Psy OPD）", n:11, id:[]}
   ]},
-  {q:"AED（QEH / UCH / TKO）— 請選擇病人符合的情況：", d:"無香港身份證（UID）或 New to MHS 直接選首兩項；有 I.D. 且 Known to MHS 請核對以下三項條件：", o:[
-    {l:"無 I.D. Card (UID) → KPOU", r:"KPOU", why:"AED 無 ID → KPOU", id:["noid"]},
-    {l:"有 I.D. Card — New to MHS（全新症） → KPOU", r:"KPOU", why:"New to MHS → KPOU", id:["wid","newm"], ctx:["new_to_mhs"]},
-    {l:"有 I.D. Card（Known）— 過去 12 個月有 FU OPD（YFS/KH/UCH/TKOH） → KPOU", r:"KPOU", why:"過去12個月有 FU OPD → KPOU", id:["wid","known","kcond"], ctx:["kcc_kec_opd"]},
-    {l:"有 I.D. Card（Known）— KH 出院 ≤28 日，且一年內無其他 OPD FU 紀錄 → KPOU", r:"KPOU", why:"KH 出院不超過28日，而且一年內沒有任何其他OPD FU紀錄 → KPOU", id:["wid","known","kcond"], ctx:["kh_dc_28d"]},
-    {l:"有 I.D. Card（Known）— PSY FU default 超過 1 年，且 28 日內無其他 Gazetted Ward 出院紀錄 → KPOU", r:"KPOU", why:"PSY FU default 超過1年，且28日內沒有從其他Gazetted Ward出院的紀錄 → KPOU", id:["wid","known","kcond"], ctx:["default_over_1y"]},
-    {l:"有 I.D. Card（Known）— 以上三項都不符合 → 轉介", r:"Refer", why:"不符合三條件 → 轉介相關負責醫院/病房", id:["wid","known","kfail","other"]}
+  {q:"AED（QEH / UCH / TKO）— 病人有沒有香港身份證（I.D. Card）？", o:[
+    {l:"有 I.D. Card", n:2, id:["wid"]},
+    {l:"無 I.D. Card (UID) → KPOU", r:"KPOU", why:"AED 無 ID → KPOU", id:["noid"]}
+  ]},
+  {q:"病人是 Known to MHS 還是 New to MHS？", o:[
+    {l:"Known to MHS（舊症）", n:3, id:["known"]},
+    {l:"New to MHS（全新症） → KPOU", r:"KPOU", why:"New to MHS → KPOU", id:["newm"], ctx:["new_to_mhs"]}
+  ]},
+  {q:"Known to MHS — 是否符合以下任何一項收症條件？", d:"符合以下三項條件之一即由 KPOU 收症；三項都不符合則轉介相關負責醫院／病房：", o:[
+    {l:"過去 12 個月有 FU OPD（YFS/KH/UCH/TKOH） → KPOU", r:"KPOU", why:"過去12個月有 FU OPD → KPOU", id:["kcond"], ctx:["kcc_kec_opd"]},
+    {l:"KH 出院 ≤28 日，且一年內無其他 OPD FU 紀錄 → KPOU", r:"KPOU", why:"KH 出院不超過28日，而且一年內沒有任何其他OPD FU紀錄 → KPOU", id:["kcond"], ctx:["kh_dc_28d"]},
+    {l:"PSY FU default 超過 1 年，且 28 日內無其他 Gazetted Ward 出院紀錄 → KPOU", r:"KPOU", why:"PSY FU default 超過1年，且28日內沒有從其他Gazetted Ward出院的紀錄 → KPOU", id:["kcond"], ctx:["default_over_1y"]},
+    {l:"以上三項都不符合 → 轉介", r:"Refer", why:"不符合三條件 → 轉介相關負責醫院/病房", id:["kfail","other"]}
   ]},
   {q:"是否 QEH 住院病人，而且目前由 KCH follow-up/ FU KCH、QEH Child Psy SOPD service？", o:[
     {l:"是QEH in-pt病人，且正在接受由KCH門診提供的服務 → 由 KCH 繼續護理", r:"KCH", why:"QEH in-pt + KCH 門診 → 由 KCH 繼續護理", id:["kch"]},
@@ -865,17 +870,20 @@ const QUESTIONS = [
     {l:"符合其中一項 → KPOU", r:"KPOU", why:"SLPC 符合其中一項 → KPOU", id:["slpcok"], ctx:["slpc"]},
     {l:"兩項都不符合 → 轉介", r:"Refer", why:"SLPC 兩項都不符合 → 轉介", id:["slpcno"]}
   ]},
-  {q:"AED（其他醫院，Except QEH / UCH / TKOH）— 請選擇病人符合的情況：", d:"KC/KE症：一年內曾在 KH/YFS/UCH/TKO PSY OPD 門診就診；或 KH 出院 28 日內且一年內無其他 OPD FU 紀錄。\nNon KC/KE症：無 ID（UID）、FU other Psy OPD／default 超過 1 年、或從其他 Gazetted Ward 出院 ≤28 日且一年內無任何 Psy OPD 紀錄。", o:[
-    {l:"有 I.D. Card — 一年內曾經 FU YFS/UCH/KH/TKOH → KPOU", r:"KPOU", why:"一年內曾經 FU → KPOU", id:["oaw","lastfu"], ctx:["kcc_kec_opd"]},
-    {l:"有 I.D. Card — KH 出院 ≤28 日，且一年內無其他 OPD FU 紀錄 → KPOU", r:"KPOU", why:"KH 出院不超過28日，而且一年內沒有任何其他OPD FU紀錄 → KPOU", id:["oaw","lastfu"], ctx:["kh_dc_28d"]},
-    {l:"有 I.D. Card — FU other Psy OPD / default FU 超過 1 年 → 轉介相關醫院", r:"Refer", why:"FU other Psy OPD/ default FU 超過一年 → 轉介相關醫院", id:["oaw","fuo"]},
-    {l:"有 I.D. Card — 從其他 Gazetted Ward 出院 ≤28 日，且一年內無任何 Psy OPD 紀錄 → 轉介相關醫院", r:"Refer", why:"從其他Gazetted Ward出院不超過28日，且一年內沒有FU 任何 Psy OPD紀錄 → 轉介相關醫院", id:["oaw","fuo"]},
+  {q:"AED（其他醫院，Except QEH / UCH / TKOH）— 病人有沒有香港身份證（I.D. Card）？", o:[
+    {l:"有 I.D. Card", n:7, id:["oaw"]},
     {l:"無 I.D. Card (UID) → 轉介", r:"Refer", why:"其他 AED 無 ID → 轉介", id:["oan"]}
+  ]},
+  {q:"AED（其他醫院，有 I.D. Card）— 請選擇病人符合的情況：", d:"KC/KE症：一年內曾在 KH/YFS/UCH/TKO PSY OPD 門診就診；或 KH 出院 28 日內且一年內無其他 OPD FU 紀錄。\nNon KC/KE症：FU other Psy OPD／default 超過 1 年、或從其他 Gazetted Ward 出院 ≤28 日且一年內無任何 Psy OPD 紀錄。", o:[
+    {l:"一年內曾經 FU YFS/UCH/KH/TKOH → KPOU", r:"KPOU", why:"一年內曾經 FU → KPOU", id:["lastfu"], ctx:["kcc_kec_opd"]},
+    {l:"KH 出院 ≤28 日，且一年內無其他 OPD FU 紀錄 → KPOU", r:"KPOU", why:"KH 出院不超過28日，而且一年內沒有任何其他OPD FU紀錄 → KPOU", id:["lastfu"], ctx:["kh_dc_28d"]},
+    {l:"FU other Psy OPD / default FU 超過 1 年 → 轉介相關醫院", r:"Refer", why:"FU other Psy OPD/ default FU 超過一年 → 轉介相關醫院", id:["fuo"]},
+    {l:"從其他 Gazetted Ward 出院 ≤28 日，且一年內無任何 Psy OPD 紀錄 → 轉介相關醫院", r:"Refer", why:"從其他Gazetted Ward出院不超過28日，且一年內沒有FU 任何 Psy OPD紀錄 → 轉介相關醫院", id:["fuo"]}
   ]},
   {q:"In-patient（其他醫院）－ 邊個情況？", o:[
     {l:"PYH HBOT 高壓氧治療中心 in-pt case", r:"KPOU", why:"PYH HBOT 高壓氧治療中心 in-pt case → KPOU", id:["hbot"]},
-    {l:"KWH 廣華醫院 in-pt (C&A) case", n:6, id:["kwh"], ctx:["cap_kwh"]},
-    {l:"HKCH 兒童醫院 in-pt case", n:6, id:["hkch"], ctx:["cap_hkch"]},
+    {l:"KWH 廣華醫院 in-pt (C&A) case", n:9, id:["kwh"], ctx:["cap_kwh"]},
+    {l:"HKCH 兒童醫院 in-pt case", n:9, id:["hkch"], ctx:["cap_hkch"]},
     {l:"以上條件均不符合", r:"Refer", why:"以上條件均不符合 → 轉介相關負責醫院/病房", id:["othip"]}
   ]},
   {q:"病人是否 FU KCH Child Psy SOPD/ CAMS ，或QEH Child Psy SOPD？", o:[
@@ -887,8 +895,8 @@ const QUESTIONS = [
     {l:"否 → 轉介相關負責醫院", r:"Refer", why:"F12 / CD form location 不是 KPOU → 轉介相關負責醫院", id:["f12n"]}
   ]},
   {q:"其他途徑 — 請選擇具體病人來源：", o:[
-    {l:"SLPC", n:3, id:["slpc"]},
-    {l:"Form 12（28天內發出）", n:7, id:["f12"]},
+    {l:"SLPC", n:5, id:["slpc"]},
+    {l:"Form 12（28天內發出）", n:10, id:["f12"]},
     {l:"已有其他 Psy OPD / Gazette 跟進", r:"Refer", why:"右上角拒收條件 → 轉介", id:["other"]}
   ]}
 ];
@@ -943,7 +951,7 @@ let finishedResult = null;
 let pickTimer=null, kpouUnlockTimer=null, mapZoomUnlockTimer=null;
 
 /* --- sessionStorage Auto-Save & 30-Min Recovery (P0-3) --- */
-const KPOU_SESSION_KEY = "kpou_checker_session_v21";
+const KPOU_SESSION_KEY = "kpou_checker_session_v226";
 const KPOU_SESSION_TTL_MS = 30 * 60 * 1000;
 
 function serializeStepSnap(s) {
@@ -1109,17 +1117,17 @@ function render(){
   document.getElementById("p").style.width=progressWidth();
   const q=QUESTIONS[cur];
   let h="";
-  if(cur===0 && trail.length===0){
-    h+=`<button type="button" class="direct-assign-btn" id="directAssignShortcutBtn" onclick="enterDirectAssignMode()"><span>⚡ 已確認 KPOU 收症 → 直接進入編症</span><small>跳過 Part 1</small></button>`;
-  }
   h+=trail.map((s,i)=>`<div class="done"><span class="tag">0${i+1}</span> ${escapeHtml(s.q)}<b>${escapeHtml(s.a)}</b></div>`).join("");
   h+=`<span class="tag">STEP ${String(trail.length+1).padStart(2,"0")}</span><div class="q">${escapeHtml(q.q)}</div>`;
   if(q.d) h+=`<div class="detail">${escapeHtml(q.d).replace(/\n/g,"<br>")}</div>`;
   q.o.forEach((o,i)=>h+=`<button type="button" class="btn" onclick="pick(${i})">${o.l}</button>`);
   h+=`<div class="navrow"><button type="button" class="back" onclick="goBack()" ${stepHistory.length>0?"":"disabled"} aria-label="上一步">上一步</button><span class="kbd-hint">鍵盤：1–${q.o.length} 快選｜Alt+← 返回</span></div>`;
+  if(cur===0 && trail.length===0){
+    h+=`<button type="button" class="direct-assign-btn" id="directAssignShortcutBtn" onclick="enterDirectAssignMode()"><span>⚡ 已確認 KPOU 收症 → 直接進入編症</span><small>跳過 Part 1</small></button>`;
+  }
   const box=document.getElementById("app");
   box.innerHTML=h;
-  box.lastElementChild && box.lastElementChild.scrollIntoView({block:"nearest",behavior:"smooth"});
+  if (trail.length > 0 && box.lastElementChild) box.lastElementChild.scrollIntoView({block:"nearest",behavior:"smooth"});
 }
 
 function pick(i){
@@ -1171,7 +1179,6 @@ function finish(type, why, opts){
   pathHtml+=`<li><span class="pq">${trail.length+1}. ${escapeHtml(QUESTIONS[cur].q)}</span><br><span class="pa">→ ${escapeHtml(log[log.length-1]||"")}</span></li></ul><div class="path-sum">結果：${escapeHtml(title)}</div>`;
   document.getElementById("app").innerHTML=`
   <div class="rh ${type}"><div class="tag">RESULT</div><div style="font-size:1.8rem;margin-top:6px">${icon}</div><div class="rt">${escapeHtml(title)}</div><div class="ts">${escapeHtml(ts)} HKT</div></div>
-  ${type==="KPOU"?'<button type="button" class="kpou-launch-btn" id="kpouDirectBtn" onclick="openAssignMode()">🩺 立即進入編症模式（免等動畫）</button>':''}
   <div class="svgbox"><div class="svgcam" id="svgcam"><svg viewBox="0 0 840 780" xmlns="http://www.w3.org/2000/svg">
     <defs><marker id="ah" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#64748b"/></marker></defs>
     <g id="kpouTrigger" role="${type==='KPOU'?'button':'presentation'}" aria-label="點擊 KPOU 進入編症檢查模式">
@@ -1264,10 +1271,10 @@ function finish(type, why, opts){
   EDGES.forEach((e,i)=>{if(edgeAt[i]==null&&e.to==="result"&&e.on(seen,type)) edgeAt[i]=lastBox+boxStep;});
   app.querySelectorAll(".a.on,.a.win,.a.bad").forEach(el=>{const at=edgeAt[+el.dataset.i]??0; el.style.animationDelay=at+"s"; el.style.animationDuration=lineDraw+"s"; el.style.animationFillMode="both";});
   const arriveAt=Math.max(0,...edgeAt.filter(x=>x!=null),0)+lineDraw;
-  app.querySelectorAll(".end.win,.end.on,.end.bad,.endlabel.win,.endlabel.on,.endlabel.bad").forEach(el=>{el.style.opacity=".3"; el.style.animation="arrive .26s ease forwards"; el.style.animationDelay=arriveAt+"s";});
-  app.querySelectorAll(".end.win,.end.on,.end.bad").forEach(el=>{el.style.animation="arrive .26s ease "+arriveAt+"s forwards, glow .95s ease-in-out "+(arriveAt+0.2)+"s infinite";});
-  mapZoomUnlockTimer = setTimeout(()=>{ mapZoomUnlockTimer = null; mapPanZoom.setEnabled(true); }, Math.max(0, ((arriveAt || 0) + 0.25) * 1000));
-  if(type==="KPOU" && typeof activateKpouTrigger==="function"){kpouUnlockTimer=setTimeout(()=>{ kpouUnlockTimer=null; activateKpouTrigger(); }, Math.max(0,(arriveAt+0.22)*1000));}
+  app.querySelectorAll(".end.win,.end.on,.end.bad,.endlabel.win,.endlabel.on,.endlabel.bad").forEach(el=>{el.style.opacity=".3"; el.style.animation="arrive .38s ease forwards"; el.style.animationDelay=arriveAt+"s";});
+  app.querySelectorAll(".end.win,.end.on,.end.bad").forEach(el=>{el.style.animation="arrive .38s ease "+arriveAt+"s forwards, glow 1.2s ease-in-out "+(arriveAt+0.3)+"s infinite";});
+  mapZoomUnlockTimer = setTimeout(()=>{ mapZoomUnlockTimer = null; mapPanZoom.setEnabled(true); }, Math.max(0, ((arriveAt || 0) + 0.35) * 1000));
+  if(type==="KPOU" && typeof activateKpouTrigger==="function"){kpouUnlockTimer=setTimeout(()=>{ kpouUnlockTimer=null; activateKpouTrigger(); }, Math.max(0,(arriveAt+0.30)*1000));}
   saveSessionProgress();
 }
 
@@ -1303,7 +1310,7 @@ function buildEmbeddedFallbackConfig() {
   var ROSTER_META = {
     moTableDate: "2026-07",
     rotaListDate: "10/8/2026",
-    version: "v2.2.4",
+    version: "v2.2.6",
     staleMonths: 6
   };
 
@@ -2319,12 +2326,12 @@ function renderStartupDiagnostics() {
 
 <!-- =========================================================
      SCRIPT #3: PART 3 PURE ASSIGN ENGINE + REDUCER + DOCTOR/OPD SEARCH
-                + UI CONTROLLER + TREE MODAL (v2.2.4)
+                + UI CONTROLLER + TREE MODAL (v2.2.6)
      ========================================================= -->
 <script>
 /* =========================================================
    SCRIPT #3: PART 3 PURE ASSIGN ENGINE + REDUCER + DOCTOR/OPD SEARCH
-              + UI CONTROLLER + TREE MODAL (v2.2.4)
+              + UI CONTROLLER + TREE MODAL (v2.2.6)
    ========================================================= */
 let assignState = null;
 let assignPickTimer = null;
@@ -3343,21 +3350,20 @@ function snapAssign() {
 }
 
 function openAssignMode() {
-  const panel = document.getElementById("assignPanel"), trig = document.getElementById("kpouTrigger"), subTx = document.getElementById("kpouSubTx"), hint = document.getElementById("kpouHint"), dbtn = document.getElementById("kpouDirectBtn");
+  const panel = document.getElementById("assignPanel"), trig = document.getElementById("kpouTrigger"), subTx = document.getElementById("kpouSubTx"), hint = document.getElementById("kpouHint");
   if (!panel) return;
   if (!assignState) assignState = initAssignState();
   panel.style.display = "block";
   if (trig) trig.classList.add("opened");
   if (subTx) subTx.textContent = "✓ 編症模式已展開";
   if (hint) hint.style.display = "none";
-  if (dbtn) dbtn.style.display = "none";
   renderAssign();
   saveSessionProgress();
   panel.scrollIntoView({block:"start", behavior:"smooth"});
 }
 
 function restoreAssignSessionState(savedPart3) {
-  const panel = document.getElementById("assignPanel"), trig = document.getElementById("kpouTrigger"), subTx = document.getElementById("kpouSubTx"), hint = document.getElementById("kpouHint"), dbtn = document.getElementById("kpouDirectBtn");
+  const panel = document.getElementById("assignPanel"), trig = document.getElementById("kpouTrigger"), subTx = document.getElementById("kpouSubTx"), hint = document.getElementById("kpouHint");
   if (!panel || !savedPart3) return;
   const ctx = detectAdmissionContext();
   assignState = {
@@ -3374,7 +3380,6 @@ function restoreAssignSessionState(savedPart3) {
   if (trig) trig.classList.add("opened");
   if (subTx) subTx.textContent = "✓ 編症模式已展開";
   if (hint) hint.style.display = "none";
-  if (dbtn) dbtn.style.display = "none";
   renderAssign();
 }
 
@@ -3467,18 +3472,20 @@ function commitAssignPick(val, label, btnEl, extra) {
     }
   };
 
-  if (UI.nextDelay <= 0) {
+  if (UI.nextDelay <= 0 || !btnEl || !document.contains(btnEl)) {
     finalize();
     return;
   }
 
   assignState.picking = true;
   const panel = document.getElementById("assignPanel");
-  panel.querySelectorAll(".abtn,.doc-pick-btn,.opd-pick-btn").forEach(b => {
-    if (b === btnEl) { b.classList.add("on"); b.classList.add("mist"); }
-    else { b.style.opacity = ".35"; b.style.pointerEvents = "none"; }
-  });
-  const bb = panel.querySelector(".aback"); if (bb) { bb.disabled = true; bb.style.pointerEvents = "none"; }
+  if (panel) {
+    panel.querySelectorAll(".abtn,.doc-pick-btn,.opd-pick-btn").forEach(b => {
+      if (b === btnEl) { b.classList.add("on"); b.classList.add("mist"); }
+      else if (btnEl) { b.style.opacity = ".35"; b.style.pointerEvents = "none"; }
+    });
+    const bb = panel.querySelector(".aback"); if (bb) { bb.disabled = true; bb.style.pointerEvents = "none"; }
+  }
   assignPickTimer = setTimeout(() => { assignPickTimer = null; finalize(); }, UI.nextDelay);
 }
 
@@ -4094,12 +4101,12 @@ function onRotaQuickInput(val) {
 }
 
 /* =========================================================
-   STANDALONE POP-UP ASSIGN DECISION TREE (ACCELERATED + PANZOOM)
+   STANDALONE POP-UP ASSIGN DECISION TREE (STANDARD ANIMATION + PANZOOM)
    ========================================================= */
 function resetTreeView() { treePanZoom.reset(); }
 
 function buildAssignTreeSvg(r) {
-  const a = assignState.ans, BOX_STEP = 0.06, LINE_DRAW = 0.34;
+  const a = assignState.ans, BOX_STEP = 0.08, LINE_DRAW = 0.48;
   const seqNodes = ["a_start", "a_stat"], seqEdges = ["e_start_stat"];
   if (r.tier === 1) {
     seqNodes.push("t1_hd", "t1_doc", "a_plus1", "a_leave", "a_nurse", "a_end");
@@ -4177,7 +4184,7 @@ function buildAssignTreeSvg(r) {
 }
 
 function buildTreeResultCards(r, startSec) {
-  const a = assignState.ans, d = i => `style="animation-delay:${(startSec + i * 0.24).toFixed(2)}s"`;
+  const a = assignState.ans, d = i => `style="animation-delay:${(startSec + i * 0.36).toFixed(2)}s"`;
   let docHtml = escapeHtml(r.doctorDisplay);
   if (r.highlightCode) {
     docHtml = `<span>${escapeHtml(r.doctorDisplay.replace(/（[^）]*）/, "").trim())}</span><span class="tc-mocode">${escapeHtml(r.highlightCode)}</span>${r.coverInfo ? '<span class="rmk-pill">OPD Remark 代收</span>' : ""}`;
@@ -4583,12 +4590,12 @@ function renderAssign() {
 
 <!-- =========================================================
      SCRIPT #4: BUILT-IN AUTOMATED REGRESSION SELF-TEST SUITE (3 TAPS ON TITLE)
-                + STARTUP DIAGNOSTICS BOOTSTRAP (v2.2.4)
+                + STARTUP DIAGNOSTICS BOOTSTRAP (v2.2.6)
      ========================================================= -->
 <script>
 /* =========================================================
    SCRIPT #4: BUILT-IN AUTOMATED REGRESSION SELF-TEST SUITE (3 TAPS ON TITLE)
-              + STARTUP DIAGNOSTICS BOOTSTRAP (v2.2.4)
+              + STARTUP DIAGNOSTICS BOOTSTRAP (v2.2.6)
    ========================================================= */
 let lastSelfTestReportText = "";
 
@@ -4740,24 +4747,28 @@ function runKpouSelfTestSuite() {
   /* =========================================================
      GROUP 2: PART 1 ADMISSION SCREENING & CONTEXT HANDOFF
      ========================================================= */
-  group("2. Part 1 收症準則、扁平化 AED 路徑與第二階段語意承接", () => {
-    test("首頁 Q0 精簡 6 項且 AED / 其他醫院 AED 扁平化至最多 2 步完成（無孤立題目）", () => {
-      assertEq(QUESTIONS.length, 9, "扁平化後 Part 1 應為 9 題");
-      assertEq(QUESTIONS[0].o.length, 6, "首頁應精簡為 6 個選項");
-      assertEq(QUESTIONS[0].o[0].n, 1, "第 1 項應為 AED(QEH/UCH/TKO) → Q1");
-      assertEq(QUESTIONS[0].o[1].n, 4, "第 2 項應為 AED(其他醫院) → Q4");
-      assertEq(QUESTIONS[0].o[2].n, 2, "第 3 項應為 In-patient(QEH/UCH/TKO/KH) → Q2");
-      assertEq(QUESTIONS[0].o[3].n, 5, "第 4 項應為 In-patient(其他醫院) → Q5");
+  group("2. Part 1 原版 12 題收症樹（Q0–Q11）與第二階段語意承接", () => {
+    test("原版問題樹結構：12 道題目（Q0–Q11）、MAX_DEPTH=4、首頁 6 大來源（無孤立題目）", () => {
+      assertEq(QUESTIONS.length, 12, "原版 Part 1 應為 12 題（Q0–Q11）");
+      assertEq(MAX_DEPTH, 4, "MAX_DEPTH 應為 4");
+      assertEq(QUESTIONS[0].o.length, 6, "首頁應為 6 個主要來源選項");
+      assertEq(QUESTIONS[0].o[0].n, 1, "第 1 項應為 AED(QEH/UCH/TKO) → Q1（有/無 ID）");
+      assertEq(QUESTIONS[0].o[1].n, 6, "第 2 項應為 AED(其他醫院) → Q6（有/無 ID）");
+      assertEq(QUESTIONS[0].o[2].n, 4, "第 3 項應為 In-patient(QEH/UCH/TKO/KH) → Q4");
+      assertEq(QUESTIONS[0].o[3].n, 8, "第 4 項應為 In-patient(其他醫院) → Q8");
       assertEq(QUESTIONS[0].o[4].r, "KPOU", "第 5 項應為 Psy OPD → KPOU");
-      assertEq(QUESTIONS[0].o[5].n, 8, "第 6 項應為其他途徑 → Q8");
+      assertEq(QUESTIONS[0].o[5].n, 11, "第 6 項應為其他途徑 → Q11");
       assertEq(QUESTIONS[0].o[5].id.length, 0, "其他途徑分組選項不應污染 SVG 節點 ID");
-      assertEq(QUESTIONS[1].o.length, 6, "AED(QEH/UCH/TKO) 扁平化單頁應含 6 個互斥選項");
-      assertEq(QUESTIONS[4].o.length, 5, "AED(其他醫院) 扁平化單頁應含 5 個互斥選項");
-      assertEq(QUESTIONS[8].o.length, 3, "Q8 其他途徑應含 SLPC / Form 12 / Other Psy OPD 三項");
+      assertEq(QUESTIONS[1].o.length, 2, "Q1 AED 身份證題應有 2 個選項");
+      assertEq(QUESTIONS[2].o.length, 2, "Q2 Known/New 題應有 2 個選項");
+      assertEq(QUESTIONS[3].o.length, 4, "Q3 Known 三項條件題應有 4 個選項");
+      assertEq(QUESTIONS[6].o.length, 2, "Q6 其他醫院 AED 身份證題應有 2 個選項");
+      assertEq(QUESTIONS[7].o.length, 4, "Q7 其他醫院 AED 有 ID 條件題應有 4 個選項");
+      assertEq(QUESTIONS[11].o.length, 3, "Q11 其他途徑應含 SLPC / Form 12 / Other Psy OPD 三項");
     });
 
-    test("AED(QEH/UCH/TKO) 單頁 → Known 12m FU OPD ⇒ KPOU + 完整 SVG 引線 + 承接門診紀錄", () => {
-      const r = simPart1([0, 2]);
+    test("AED(QEH/UCH/TKO) → 有 ID → Known → 12m FU OPD ⇒ KPOU + 完整 SVG 引線 + 承接門診紀錄", () => {
+      const r = simPart1([0, 0, 0, 0]);
       assertEq(r.res, "KPOU");
       assert(r.simLit.has("aed") && r.simLit.has("wid") && r.simLit.has("known") && r.simLit.has("kcond"), "SVG 亮燈節點須完整");
       assert(r.ctx.isKccKecOpd && !r.ctx.isKH28d && !r.ctx.isNewToMHS, "ctx 旗標不符");
@@ -4766,8 +4777,8 @@ function runKpouSelfTestSuite() {
       assertEq(opdCfg.o.length, 2, "已承接 KCC/KEC 門診時 opdFu 應僅有 KHPC/KEC 兩項");
     });
 
-    test("AED(QEH/UCH/TKO) 單頁 → Known KH ≤28d 無他OPD ⇒ KPOU + 直入 oldTeam", () => {
-      const r = simPart1([0, 3]);
+    test("AED(QEH/UCH/TKO) → 有 ID → Known → KH ≤28d 無他OPD ⇒ KPOU + 直入 oldTeam", () => {
+      const r = simPart1([0, 0, 0, 1]);
       assertEq(r.res, "KPOU");
       assert(r.ctx.isKH28d, "應標記 isKH28d");
       const st = createInitialAssignState(r.ctx);
@@ -4776,8 +4787,8 @@ function runKpouSelfTestSuite() {
       assertEq(resolveNextAssignStep("scsStatus", st.ans, st.ctx), "oldTeam");
     });
 
-    test("AED(QEH/UCH/TKO) 單頁 → Known Default >1y ⇒ KPOU + 直入 khpc2y", () => {
-      const r = simPart1([0, 4]);
+    test("AED(QEH/UCH/TKO) → 有 ID → Known → Default >1y ⇒ KPOU + 直入 khpc2y", () => {
+      const r = simPart1([0, 0, 0, 2]);
       assertEq(r.res, "KPOU");
       assert(r.ctx.isDefaultOver1y, "應標記 isDefaultOver1y");
       const st = createInitialAssignState(r.ctx);
@@ -4785,14 +4796,14 @@ function runKpouSelfTestSuite() {
       assertEq(resolveNextAssignStep("scsStatus", st.ans, st.ctx), "khpc2y");
     });
 
-    test("AED(QEH/UCH/TKO) 單頁 → Known 三項皆不符 ⇒ Refer（且亮起拒收連線）", () => {
-      const r = simPart1([0, 5]);
+    test("AED(QEH/UCH/TKO) → 有 ID → Known → 三項皆不符 ⇒ Refer（且亮起拒收連線）", () => {
+      const r = simPart1([0, 0, 0, 3]);
       assertEq(r.res, "Refer");
       assert(r.simLit.has("wid") && r.simLit.has("known") && r.simLit.has("kfail") && r.simLit.has("other"), "拒收節點須完整");
     });
 
-    test("AED(QEH/UCH/TKO) 單頁 → New to MHS ⇒ KPOU + 鎖定 Non-CD/CC 並跳至 ageGroup", () => {
-      const r = simPart1([0, 1]);
+    test("AED(QEH/UCH/TKO) → 有 ID → New to MHS ⇒ KPOU + 鎖定 Non-CD/CC 並跳至 ageGroup", () => {
+      const r = simPart1([0, 0, 1]);
       assertEq(r.res, "KPOU");
       assert(r.simLit.has("wid") && r.simLit.has("newm"), "New to MHS SVG 節點須完整");
       assert(r.ctx.isNewToMHS, "應標記 isNewToMHS");
@@ -4804,20 +4815,20 @@ function runKpouSelfTestSuite() {
       assertEq(resolveNextAssignStep("legalStatus", st.ans, st.ctx), "ageGroup");
     });
 
-    test("AED(QEH/UCH/TKO) 單頁 → UID (無身份證) ⇒ KPOU", () => {
-      const r = simPart1([0, 0]);
+    test("AED(QEH/UCH/TKO) → 無 ID (UID) ⇒ KPOU", () => {
+      const r = simPart1([0, 1]);
       assertEq(r.res, "KPOU");
       assert(r.simLit.has("aed") && r.simLit.has("noid"));
     });
 
-    test("其他醫院 AED 單頁（第 2 項）：1年內FU / KH≤28d ⇒ KPOU + 語意承接；其他／UID ⇒ Refer", () => {
-      const rFu = simPart1([1, 0]);
+    test("其他醫院 AED（第 2 項）：有 ID → 1年內FU / KH≤28d ⇒ KPOU + 語意承接；其他／無 ID ⇒ Refer", () => {
+      const rFu = simPart1([1, 0, 0]);
       assertEq(rFu.res, "KPOU"); assert(rFu.ctx.isKccKecOpd && rFu.simLit.has("oaw") && rFu.simLit.has("lastfu"), "應承接 isKccKecOpd");
-      const rKh = simPart1([1, 1]);
+      const rKh = simPart1([1, 0, 1]);
       assertEq(rKh.res, "KPOU"); assert(rKh.ctx.isKH28d && rKh.simLit.has("oaw") && rKh.simLit.has("lastfu"), "應承接 isKH28d");
-      assertEq(simPart1([1, 2]).res, "Refer");
-      assertEq(simPart1([1, 3]).res, "Refer");
-      const rUid = simPart1([1, 4]);
+      assertEq(simPart1([1, 0, 2]).res, "Refer");
+      assertEq(simPart1([1, 0, 3]).res, "Refer");
+      const rUid = simPart1([1, 1]);
       assertEq(rUid.res, "Refer"); assert(rUid.simLit.has("oan"));
     });
 
@@ -5545,9 +5556,13 @@ function runKpouSelfTestSuite() {
       }
     });
 
-    test("v2.2.0 批次 1 驗收：零延遲切換 (UI.nextDelay===0) 與直入編症函式就緒", () => {
-      assertEq(UI.nextDelay, 0, "問題切換不應有多餘延遲");
+    test("v2.2.5 驗收：取消加速動畫（恢復標準 320ms 與繪線節奏）、移除免等按鈕、直入編症置於 Q0 底部", () => {
+      assertEq(UI.nextDelay, 320, "應恢復標準 320ms 切換動畫");
+      assert(UI.boxStep >= 0.14 && UI.lineDraw >= 0.68, "收症樹繪線節奏應恢復標準速度");
       assertEq(typeof enterDirectAssignMode, "function", "直入編症捷徑函式必須存在");
+      assert(!String(finish).includes("kpouDirectBtn"), "結果頁不應再出現免等動畫直入按鈕");
+      const rSrc = String(render);
+      assert(rSrc.indexOf("directAssignShortcutBtn") > rSrc.indexOf("navrow"), "直入編症按鈕應置於 Q0 底部（navrow 之後）");
     });
 
     test("v2.2.1 批次 2 驗收：個案狀態卡 (caseStatus) 全情境統一進 historyCard 且停用誤觸 1–9 快選", () => {
@@ -5695,6 +5710,39 @@ function runKpouSelfTestSuite() {
       const idxNurse = fnSrc.indexOf("SLPC_NURSE_MODAL");
       const idxSave = fnSrc.indexOf("saveSessionProgress()");
       assert(idxPool > 0 && idxNurse > 0 && idxSave > idxNurse, "commitAssignPick 須於 SLPC 彈窗早退後才呼叫 saveSessionProgress()");
+    });
+
+    test("v2.2.6 驗收：首頁載入不自動捲動、聚合卡／確認條零停頓切換、決策樹 v2.0.3 節奏與獨立 sessionStorage Key", () => {
+      // 1) sessionStorage key upgraded to prevent v2.2.4 (9Q) -> v2.2.6 (12Q) collision
+      assertEq(KPOU_SESSION_KEY, "kpou_checker_session_v226", "KPOU_SESSION_KEY 應已升版隔離舊 9 題快取");
+
+      // 2) render() only scrolls when trail.length > 0
+      const renderSrc = String(render);
+      assert(renderSrc.includes("trail.length > 0") && renderSrc.includes("scrollIntoView"), "render() 應僅於進入第 2 步後才觸發 scrollIntoView");
+
+      // 3) commitAssignPick() bypasses UI.nextDelay when btnEl is null/detached (cards & inline confirm bars)
+      const commitSrc = String(commitAssignPick);
+      assert(commitSrc.includes("!btnEl"), "commitAssignPick() 於聚合卡／內嵌確認條（無 btnEl）應零停頓切換");
+
+      // 4) Part 3 decision tree restored to v2.0.3 cadence (endArrive = 7 * (0.08 + 0.48) = 3.92s)
+      const origState = assignState;
+      try {
+        const tmpSt = createInitialAssignState(detectAdmissionContextFromTags(new Set()));
+        Object.assign(tmpSt.ans, {
+          legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC",
+          opdFu: "other_opd", kpou1y: "no", ageGroup: "adult",
+          selectedDoc: makeDocPayload(nonJtAdultDoc), leaveStatus: "on",
+          selectedNurseId: apnpNurses[0].id, nurseDutyStatus: "on_48h"
+        });
+        assignState = tmpSt;
+        const rTmp = computeAssignResultFromState(tmpSt);
+        const built = buildAssignTreeSvg(rTmp);
+        assert(Math.abs(built.endArrive - 3.92) < 0.02, `決策樹動畫總長應為 v2.0.3 節奏 3.92s，實際 ${built.endArrive}`);
+        const cardsHtml = buildTreeResultCards(rTmp, built.endArrive);
+        assert(cardsHtml.includes("animation-delay:3.92s") && cardsHtml.includes("animation-delay:4.28s"), "資訊卡延遲步進應為 0.36s（v2.0.3 節奏）");
+      } finally {
+        assignState = origState;
+      }
     });
   });
 
