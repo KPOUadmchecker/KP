@@ -36,6 +36,7 @@ h1{font-size:1.28rem;letter-spacing:.4px}
 .aedopt{display:block;max-width:100%}.aedmain{display:block;line-height:1.25}
 .emrow{position:relative;display:block;height:.72em;margin-top:1px}
 .em{position:absolute;left:4ch;top:0;transform:translateX(-50%);font-size:37.5%;line-height:1;white-space:nowrap;opacity:.8}
+.opt-sub{font-size:.76em;color:var(--d);font-weight:400;margin-left:2px}
 .btn.on{border-color:var(--p);background:rgba(34,211,238,.15)}.btn.on::after{content:"✓";position:absolute;right:12px;color:var(--ok);font-weight:700}
 .rh{text-align:center;margin-bottom:10px;padding:12px;border-radius:16px;border:1px solid rgba(148,163,184,.16);background:rgba(15,23,42,.55);animation:rise .4s ease;position:relative;overflow:hidden}
 .rh:after{content:"";position:absolute;left:0;right:0;height:40%;top:-40%;background:linear-gradient(180deg,transparent,rgba(255,255,255,.16),transparent);animation:scan 1.6s ease-in-out}
@@ -212,7 +213,7 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 <div class="wrap">
   <header>
     <div class="logo">KPOU admission checker</div>
-    <h1 id="appTitle">Admission 簡易覆檢工具 v2.0.2</h1>
+    <h1 id="appTitle">Admission 簡易覆檢工具 v2.0.3</h1>
   </header>
   <div class="warn"><span>僅供輔助使用，詳情請參照相關Guidelines及CL notes(如有）</span></div>
   <div id="wardDutyBanner" class="ward-duty-bar"></div>
@@ -316,7 +317,7 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
   </div>
 </div>
 
-<!-- Modal 7: Built-in Automated Regression Self-Test Runner (2 taps on title within 0.8s) -->
+<!-- Modal 7: Built-in Automated Regression Self-Test Runner (3 taps on title within 1.5s) -->
 <div id="selftestModalBg" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="selftestModalTitle">
   <div class="st-modal-card">
     <div class="tree-modal-top">
@@ -329,7 +330,7 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
     </div>
     <div id="selftestBody"></div>
     <div class="tree-modal-foot">
-      <div class="tree-tip">沙盒隔離測試模式（不改動當前畫面進度）｜每次修改名單、規則或新增路徑後，連點標題 2 下即可秒測</div>
+      <div class="tree-tip">沙盒隔離測試模式（不改動當前畫面進度）｜每次修改名單、規則或新增路徑後，1.5 秒內連點標題 3 下即可秒測</div>
       <button type="button" class="mbtn-primary" onclick="closeSelfTestModal()">關閉自檢報告</button>
     </div>
   </div>
@@ -394,12 +395,12 @@ document.addEventListener("keydown", function(e) {
   if (e.key === "Escape") closeTopmostModal();
 });
 
-/* --- Quick 2-Tap-Within-0.8s Trigger on Title --- */
+/* --- Quick 3-Tap-Within-1.5s Trigger on Title --- */
 (function initTitleSelfTestTrigger() {
   const titleEl = document.getElementById("appTitle");
   if (!titleEl) return;
-  const WINDOW_MS = 800;
-  const REQUIRED_TAPS = 2;
+  const WINDOW_MS = 1500;
+  const REQUIRED_TAPS = 3;
   let tapTimes = [];
   titleEl.addEventListener("click", function() {
     const now = Date.now();
@@ -541,13 +542,11 @@ const MAX_DEPTH = 4;
 const QUESTIONS = [
   {q:"病人來源 Admission source？", o:[
     {l:"<span class=\"aedopt\"><span class=\"aedmain\">AED（QEH / UCH / TKO）</span><span class=\"emrow\"><span class=\"em\">（EM ward = AED）</span></span></span>", n:1, id:["aed"]},
-    {l:"In-patient（QEH / UCH / TKO / KH）", n:4, id:["ip"]},
-    {l:"Psy OPD（YFSPC / UCH / KH / TKOH）", r:"KPOU", why:"Psy OPD (KH / YFS / UCH / TKO) → KPOU", id:["psy"], ctx:["kcc_kec_opd"]},
-    {l:"Form 12（28天內發出）", n:10, id:["f12"]},
-    {l:"SLPC", n:5, id:["slpc"]},
     {l:"<span class=\"aedopt\"><span class=\"aedmain\">AED（其他醫院）（Except QEH/UCH/TKOH）</span><span class=\"emrow\"><span class=\"em\">（EM ward = AED）</span></span></span>", n:6, id:["oa"]},
+    {l:"In-patient（QEH / UCH / TKO / KH）", n:4, id:["ip"]},
     {l:"In-patient（其他醫院）（Except QEH / UCH / TKO / KH）", n:7, id:["ipo"]},
-    {l:"已有其他 Psy OPD / Gazette 跟進", r:"Refer", why:"右上角拒收條件 → 轉介", id:["other"]}
+    {l:"Psy OPD（YFSPC / UCH / KH / TKOH）", r:"KPOU", why:"Psy OPD (KH / YFS / UCH / TKO) → KPOU", id:["psy"], ctx:["kcc_kec_opd"]},
+    {l:"其他途徑<span class=\"opt-sub\">（SLPC / F12 / Other Psy OPD）</span>", n:11, id:[]}
   ]},
   {q:"病人有沒有香港身份證？", o:[
     {l:"有 I.D. Card", n:2, id:["wid"]},
@@ -595,6 +594,11 @@ const QUESTIONS = [
   {q:"F12 / CD form location 是否 KPOU？", o:[
     {l:"是 → KPOU", r:"KPOU", why:"F12 / CD form location 是 KPOU → KPOU", id:["f12y"], ctx:["cd_f12"]},
     {l:"否 → 轉介相關負責醫院", r:"Refer", why:"F12 / CD form location 不是 KPOU → 轉介相關負責醫院", id:["f12n"]}
+  ]},
+  {q:"其他途徑 — 請選擇具體病人來源：", o:[
+    {l:"SLPC", n:5, id:["slpc"]},
+    {l:"Form 12（28天內發出）", n:10, id:["f12"]},
+    {l:"已有其他 Psy OPD / Gazette 跟進", r:"Refer", why:"右上角拒收條件 → 轉介", id:["other"]}
   ]}
 ];
 
@@ -803,6 +807,7 @@ function reset(){
   mapPanZoom.setEnabled(false);
   mapPanZoom.reset();
   if(typeof resetAssignStateOnly==="function") resetAssignStateOnly();
+  if(typeof renderWardDutyBanner==="function") renderWardDutyBanner();
   document.getElementById("p").style.width="8%";
   render();
 }
@@ -819,13 +824,13 @@ render();
      2. 更新護士名單：修改 NURSE_ROSTER 與 NURSE_RULES（capPriorityId / pgtPriorityId）。
         - 系統會自動更新排除名單文字、APNP 人數、PRCC 姓名與 5 年年資門檻。
      3. 更新公眾假期：每年於 HK_PUBLIC_HOLIDAYS 加入新一年日期即可。
-     4. 更新後驗證：連點標題 2 下，自動跑完全路徑與資料結構自檢。
+     4. 更新後驗證：1.5 秒內連點標題 3 下，自動跑完全路徑與資料結構自檢。
      ========================================================= -->
 <script>
 const ROSTER_META = {
   moTableDate: "2026-07",
   rotaListDate: "10/8/2026",
-  version: "v2.0.2",
+  version: "v2.0.3",
   staleMonths: 6
 };
 
@@ -1321,7 +1326,7 @@ function collectDataIntegrityReport() {
         });
       }
       visiting.delete(idx);
-    }
+    };
     dfsQ(0);
     for (let i = 0; i < QUESTIONS.length; i++) {
       if (!reachable.has(i)) warnings.push(`Part 1 Q${i} 無法從 Q0 到達（孤立題目）`);
@@ -1391,16 +1396,33 @@ function getWardIntakeSchedule(nowDate) {
   };
 }
 
+let wardDutyAutoRefreshBound = false;
+
 function renderWardDutyBanner(nowDate) {
-  const el = document.getElementById("wardDutyBanner");
-  if (!el) return;
   const s = getWardIntakeSchedule(nowDate);
-  el.className = "ward-duty-bar " + (s.is10eDuty ? "duty-10e" : "duty-10d");
-  el.innerHTML = `<span class="wd-tag">🏥 今日收症日提示：${escapeHtml(s.dutyWard)} 值日（${s.effMonth}/${s.effDay} ${escapeHtml(s.parityLabel)}）</span><br>${escapeHtml(s.actionText)}`;
+  const el = document.getElementById("wardDutyBanner");
+  if (el) {
+    el.className = "ward-duty-bar " + (s.is10eDuty ? "duty-10e" : "duty-10d");
+    el.innerHTML = `<span class="wd-tag">🏥 今日收症日提示：${escapeHtml(s.dutyWard)} 值日（${s.effMonth}/${s.effDay} ${escapeHtml(s.parityLabel)}）</span><br>${escapeHtml(s.actionText)}`;
+  }
+  const nel = document.getElementById("nurseWardDutyBar");
+  if (nel) {
+    nel.className = "ward-duty-bar " + (s.is10eDuty ? "duty-10e" : "duty-10d");
+    nel.innerHTML = `<span class="wd-tag">🏥 10E／10D 收症日：${escapeHtml(s.dutyWard)} 值日（${s.effMonth}/${s.effDay} ${escapeHtml(s.parityLabel)}）</span><br>${escapeHtml(s.actionText)}`;
+  }
+}
+
+function bindWardDutyAutoRefresh() {
+  if (wardDutyAutoRefreshBound) return;
+  wardDutyAutoRefreshBound = true;
+  setInterval(() => renderWardDutyBanner(), 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) renderWardDutyBanner(); });
+  window.addEventListener("focus", () => renderWardDutyBanner());
 }
 
 function renderStartupDiagnostics() {
   renderWardDutyBanner();
+  bindWardDutyAutoRefresh();
   const rep = collectDataIntegrityReport();
   const el = document.getElementById("integrityWarn");
   if (el && rep.errors.length) {
@@ -1417,7 +1439,7 @@ function renderStartupDiagnostics() {
 </script>
 
 <!-- =========================================================
-     SCRIPT #3: PART 3 PURE ASSIGN ENGINE + UI CONTROLLER + TREE MODAL (v2.0.2)
+     SCRIPT #3: PART 3 PURE ASSIGN ENGINE + UI CONTROLLER + TREE MODAL (v2.0.3)
      ========================================================= -->
 <script>
 let assignState = null;
@@ -2618,7 +2640,7 @@ function renderAssign() {
     const plan = getNursePriorityGroups({isIcCd:(a.scsStatus === "IC" || a.cdStatus === "cd"), isCap:tb === "CAP", isPgt:tb === "PGT"});
     const wd = getWardIntakeSchedule();
     h += `<span class="tag">ASSIGN STEP ${String(assignState.trail.length + 1).padStart(2, "0")}</span><div class="q">請選擇病房專責護士（Primary Nurse）：</div>
-    <div class="ward-duty-bar ${wd.is10eDuty ? "duty-10e" : "duty-10d"}" style="margin:6px 0 8px"><span class="wd-tag">🏥 10E／10D 收症日：${escapeHtml(wd.dutyWard)} 值日（${wd.effMonth}/${wd.effDay} ${escapeHtml(wd.parityLabel)}）</span><br>${escapeHtml(wd.actionText)}</div>
+    <div id="nurseWardDutyBar" class="ward-duty-bar ${wd.is10eDuty ? "duty-10e" : "duty-10d"}" style="margin:6px 0 8px"><span class="wd-tag">🏥 10E／10D 收症日：${escapeHtml(wd.dutyWard)} 值日（${wd.effMonth}/${wd.effDay} ${escapeHtml(wd.parityLabel)}）</span><br>${escapeHtml(wd.actionText)}</div>
     <div class="detail">${escapeHtml(plan.summary)}</div>`;
     if (assignState.skippedNurses.length) h += `<div class="ar-alert">↪️ 已跳過 48 小時內無當值或放長假 Off-Rota 之同事，請選擇下一位合資格護士。</div>`;
     plan.groups.forEach((grp, gi) => {
@@ -2683,8 +2705,8 @@ function renderAssign() {
 </script>
 
 <!-- =========================================================
-     SCRIPT #4: BUILT-IN AUTOMATED REGRESSION SELF-TEST SUITE (2 TAPS ON TITLE)
-                + STARTUP DIAGNOSTICS BOOTSTRAP (v2.0.2)
+     SCRIPT #4: BUILT-IN AUTOMATED REGRESSION SELF-TEST SUITE (3 TAPS ON TITLE)
+                + STARTUP DIAGNOSTICS BOOTSTRAP (v2.0.3)
      ========================================================= -->
 <script>
 let lastSelfTestReportText = "";
@@ -2829,7 +2851,19 @@ function runKpouSelfTestSuite() {
   /* =========================================================
      GROUP 2: PART 1 ADMISSION SCREENING & CONTEXT HANDOFF
      ========================================================= */
-  group("2. Part 1 收症準則與第二階段語意承接", () => {
+  group("2. Part 1 收症準則、精簡首頁排序與第二階段語意承接", () => {
+    test("首頁 Q0 精簡為 6 項並依序排列（AED / 其他AED / In-pt / 其他In-pt / Psy OPD / 其他途徑→Q11）", () => {
+      assertEq(QUESTIONS[0].o.length, 6, "首頁應精簡為 6 個選項");
+      assertEq(QUESTIONS[0].o[0].n, 1, "第 1 項應為 AED(QEH/UCH/TKO)");
+      assertEq(QUESTIONS[0].o[1].n, 6, "第 2 項應為 AED(其他醫院)");
+      assertEq(QUESTIONS[0].o[2].n, 4, "第 3 項應為 In-patient(QEH/UCH/TKO/KH)");
+      assertEq(QUESTIONS[0].o[3].n, 7, "第 4 項應為 In-patient(其他醫院)");
+      assertEq(QUESTIONS[0].o[4].r, "KPOU", "第 5 項應為 Psy OPD → KPOU");
+      assertEq(QUESTIONS[0].o[5].n, 11, "第 6 項應為其他途徑 → Q11");
+      assertEq(QUESTIONS[0].o[5].id.length, 0, "其他途徑分組選項不應污染 SVG 節點 ID");
+      assertEq(QUESTIONS[11].o.length, 3, "Q11 其他途徑應含 SLPC / Form 12 / Other Psy OPD 三項");
+    });
+
     test("AED(QEH/UCH/TKO) → 有ID → Known → 12m FU OPD ⇒ KPOU + 承接門診紀錄（opdFu 僅 2 選項）", () => {
       const r = simPart1([0, 0, 0, 0]);
       assertEq(r.res, "KPOU");
@@ -2878,31 +2912,41 @@ function runKpouSelfTestSuite() {
       assertEq(simPart1([0, 1]).res, "KPOU");
     });
 
-    test("In-patient(QEH/UCH/TKO/KH)：KCH 門診/兒童科 ⇒ KCH；其餘 ⇒ KPOU", () => {
-      assertEq(simPart1([1, 0]).res, "KCH");
-      assertEq(simPart1([1, 1]).res, "KCH");
-      assertEq(simPart1([1, 2]).res, "KPOU");
+    test("其他醫院 AED（第 2 項）：UID ⇒ Refer；有 ID 1年內FU / KH≤28d ⇒ KPOU + 正確語意；其他 ⇒ Refer", () => {
+      assertEq(simPart1([1, 1]).res, "Refer");
+      const rFu = simPart1([1, 0, 0]);
+      assertEq(rFu.res, "KPOU"); assert(rFu.ctx.isKccKecOpd, "應承接 isKccKecOpd");
+      const rKh = simPart1([1, 0, 1]);
+      assertEq(rKh.res, "KPOU"); assert(rKh.ctx.isKH28d, "應承接 isKH28d");
+      assertEq(simPart1([1, 0, 2]).res, "Refer");
+      assertEq(simPart1([1, 0, 3]).res, "Refer");
     });
 
-    test("Psy OPD (YFSPC/UCH/KH/TKOH) ⇒ KPOU + 承接 isKccKecOpd", () => {
-      const r = simPart1([2]);
+    test("In-patient(QEH/UCH/TKO/KH)（第 3 項）：KCH 門診/兒童科 ⇒ KCH；其餘 ⇒ KPOU", () => {
+      assertEq(simPart1([2, 0]).res, "KCH");
+      assertEq(simPart1([2, 1]).res, "KCH");
+      assertEq(simPart1([2, 2]).res, "KPOU");
+    });
+
+    test("其他醫院 In-pt（第 4 項）：PYH HBOT ⇒ KPOU；KWH/HKCH 兒童科分流及 CAP 預設承接；其他 ⇒ Refer", () => {
+      assertEq(simPart1([3, 0]).res, "KPOU");
+      assertEq(simPart1([3, 1, 0]).res, "KCH");
+      const rKwh = simPart1([3, 1, 1]);
+      assertEq(rKwh.res, "KPOU"); assert(rKwh.ctx.isCapPreset, "KWH 應預設 CAP");
+      assertEq(simPart1([3, 2, 0]).res, "KCH");
+      const rHkch = simPart1([3, 2, 1]);
+      assertEq(rHkch.res, "KPOU"); assert(rHkch.ctx.isCapPreset, "HKCH 應預設 CAP");
+      assertEq(simPart1([3, 3]).res, "Refer");
+    });
+
+    test("Psy OPD (YFSPC/UCH/KH/TKOH)（第 5 項）⇒ KPOU + 承接 isKccKecOpd", () => {
+      const r = simPart1([4]);
       assertEq(r.res, "KPOU");
       assert(r.ctx.isKccKecOpd, "Psy OPD 應承接 isKccKecOpd");
     });
 
-    test("Form 12：location=KPOU ⇒ KPOU + 預鎖 F12/CD 首步 scsStatus；非 KPOU ⇒ Refer", () => {
-      const rYes = simPart1([3, 0]);
-      assertEq(rYes.res, "KPOU");
-      assert(rYes.ctx.isCD, "應標記 isCD");
-      const st = createInitialAssignState(rYes.ctx);
-      assertEq(st.step, "scsStatus");
-      assertEq(st.ans.legalStatus, "F12");
-      assertEq(st.ans.cdStatus, "cd");
-      assertEq(simPart1([3, 1]).res, "Refer");
-    });
-
-    test("SLPC：符合 ⇒ KPOU + 預鎖 F7/Non-CD/within14=no；不符 ⇒ Refer", () => {
-      const rYes = simPart1([4, 0]);
+    test("其他途徑 → SLPC：符合 ⇒ KPOU + 預鎖 F7/Non-CD/within14=no；不符 ⇒ Refer", () => {
+      const rYes = simPart1([5, 0, 0]);
       assertEq(rYes.res, "KPOU");
       assert(rYes.ctx.isSLPC, "應標記 isSLPC");
       const st = createInitialAssignState(rYes.ctx);
@@ -2910,32 +2954,24 @@ function runKpouSelfTestSuite() {
       assertEq(st.ans.legalStatus, "F7");
       assertEq(st.ans.cdStatus, "non_cd");
       assertEq(st.ans.within14, "no");
-      assertEq(simPart1([4, 1]).res, "Refer");
+      assertEq(simPart1([5, 0, 1]).res, "Refer");
     });
 
-    test("其他醫院 AED：UID ⇒ Refer；有 ID 1年內FU / KH≤28d ⇒ KPOU + 正確語意；其他 ⇒ Refer", () => {
-      assertEq(simPart1([5, 1]).res, "Refer");
-      const rFu = simPart1([5, 0, 0]);
-      assertEq(rFu.res, "KPOU"); assert(rFu.ctx.isKccKecOpd, "應承接 isKccKecOpd");
-      const rKh = simPart1([5, 0, 1]);
-      assertEq(rKh.res, "KPOU"); assert(rKh.ctx.isKH28d, "應承接 isKH28d");
-      assertEq(simPart1([5, 0, 2]).res, "Refer");
-      assertEq(simPart1([5, 0, 3]).res, "Refer");
+    test("其他途徑 → Form 12：location=KPOU ⇒ KPOU + 預鎖 F12/CD 首步 scsStatus；非 KPOU ⇒ Refer", () => {
+      const rYes = simPart1([5, 1, 0]);
+      assertEq(rYes.res, "KPOU");
+      assert(rYes.ctx.isCD, "應標記 isCD");
+      const st = createInitialAssignState(rYes.ctx);
+      assertEq(st.step, "scsStatus");
+      assertEq(st.ans.legalStatus, "F12");
+      assertEq(st.ans.cdStatus, "cd");
+      assertEq(simPart1([5, 1, 1]).res, "Refer");
     });
 
-    test("其他醫院 In-pt：PYH HBOT ⇒ KPOU；KWH/HKCH 兒童科分流及 CAP 預設承接；其他 ⇒ Refer", () => {
-      assertEq(simPart1([6, 0]).res, "KPOU");
-      assertEq(simPart1([6, 1, 0]).res, "KCH");
-      const rKwh = simPart1([6, 1, 1]);
-      assertEq(rKwh.res, "KPOU"); assert(rKwh.ctx.isCapPreset, "KWH 應預設 CAP");
-      assertEq(simPart1([6, 2, 0]).res, "KCH");
-      const rHkch = simPart1([6, 2, 1]);
-      assertEq(rHkch.res, "KPOU"); assert(rHkch.ctx.isCapPreset, "HKCH 應預設 CAP");
-      assertEq(simPart1([6, 3]).res, "Refer");
-    });
-
-    test("右上角已有其他 Psy OPD / Gazette 跟進 ⇒ Refer", () => {
-      assertEq(simPart1([7]).res, "Refer");
+    test("其他途徑 → 已有其他 Psy OPD / Gazette 跟進 ⇒ Refer（且正確亮燈終點連線）", () => {
+      const r = simPart1([5, 2]);
+      assertEq(r.res, "Refer");
+      assert(r.activeEdges.some(e => e.to === "result"), "Other Psy OPD 應有對應終點連線");
     });
   });
 
@@ -3462,7 +3498,7 @@ function runKpouSelfTestSuite() {
   </div>`;
 
   if (totalFail === 0) {
-    html += `<div class="leave-out on"><b>✅ 全路徑自動化驗證通過（${totalPass}/${totalCount}，耗時 ${elapsedMs}ms）</b><br>涵蓋名單資料自檢、Part 1 全部 26 條終端路徑、三層嚴格隔離、OPD Remark 代收、JT IC/CD 限制、SLPC 預約延後、護士優先序及香港公眾假期扣除。</div>`;
+    html += `<div class="leave-out on"><b>✅ 全路徑自動化驗證通過（${totalPass}/${totalCount}，耗時 ${elapsedMs}ms）</b><br>涵蓋名單資料自檢、Part 1 精簡首頁及全部 26 條終端路徑、三層嚴格隔離、OPD Remark 代收、JT IC/CD 限制、SLPC 預約延後、護士優先序、10E／10D 值日與 10D 分流及香港公眾假期扣除。</div>`;
   } else {
     html += `<div class="ar-alert danger"><b>❌ 偵測到 ${totalFail} 項回歸異常（耗時 ${elapsedMs}ms）</b><br>請檢查下方標紅項目，確認剛修改之名單、條件或路徑是否影響既有規則。</div>`;
   }
