@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KPOU_Checker_core v2.6.0</title>
+<title>KPOU_Checker_core v2.7.0</title>
 <style>
 :root{--bg:#0b1120;--card:#111827;--p:#22d3ee;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;--t:#e2e8f0;--d:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -32,8 +32,8 @@ h1{font-size:1.28rem;letter-spacing:.4px}
 .btn:active{transform:scale(.985)}
 .btn.mist{animation:mist .45s ease forwards;filter:blur(0)}
 @keyframes mist{40%{filter:blur(5px);opacity:.55;transform:scale(1.025)}100%{filter:blur(14px);opacity:0;transform:scale(1.06)}}
-.btn:focus-visible,.go:focus-visible,.back:focus-visible,.doc-pick-btn:focus-visible,.mbtn-primary:focus-visible,.mbtn-ok:focus-visible,.mbtn-sec:focus-visible,.mbtn-warn:focus-visible,.mbtn-cancel:focus-visible,.ttool:focus-visible,.assign-mini:focus-visible,.shift-pill:focus-visible,.qs-input:focus-visible,.qs-tab:focus-visible,.resume-btn:focus-visible,.copy-summary-btn:focus-visible,.tree-launch-btn:focus-visible,.cs-pill:focus-visible,.cs-submit:focus-visible,.direct-assign-btn:focus-visible,.icb-btn:focus-visible,.p1-src-card:focus-visible,.cs-select:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
-.btn,.go,.back,.p1-src-card,.cs-pill,.cs-submit,.doc-pick-btn,.opd-pick-btn,.shift-pill,.icb-btn,.assign-mini,.ttool,.qs-tab,.resume-btn,.direct-assign-btn{-webkit-tap-highlight-color:transparent}
+.btn:focus-visible,.go:focus-visible,.back:focus-visible,.doc-pick-btn:focus-visible,.mbtn-primary:focus-visible,.mbtn-ok:focus-visible,.mbtn-sec:focus-visible,.mbtn-warn:focus-visible,.mbtn-cancel:focus-visible,.ttool:focus-visible,.assign-mini:focus-visible,.shift-pill:focus-visible,.qs-input:focus-visible,.qs-tab:focus-visible,.resume-btn:focus-visible,.copy-summary-btn:focus-visible,.tree-launch-btn:focus-visible,.cs-pill:focus-visible,.cs-submit:focus-visible,.direct-assign-btn:focus-visible,.icb-btn:focus-visible,.p1-src-card:focus-visible,.cs-select:focus-visible,.p1-ex-chip:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+.btn,.go,.back,.p1-src-card,.p1-ex-chip,.cs-pill,.cs-submit,.doc-pick-btn,.opd-pick-btn,.shift-pill,.icb-btn,.assign-mini,.ttool,.qs-tab,.resume-btn,.direct-assign-btn{-webkit-tap-highlight-color:transparent}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 /* Part 1 v2.5.0 SVG swimlane divider */
 .lane-sep{stroke:rgba(148,163,184,.18);stroke-width:1;stroke-dasharray:4 4}
@@ -301,6 +301,16 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 .p1-done-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .cs-submit.sub-bad{background:linear-gradient(135deg,#ef4444,#b91c1c)}
 .cs-submit.sub-kch{background:linear-gradient(135deg,#0284c7,#0369a1)}
+/* === v2.7.0 Batch 1: Compact Exception Toggle Bar & Single-Layer Direct Pills === */
+.p1-ex-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 8px;padding:8px 10px;border-radius:11px;background:rgba(15,23,42,.58);border:1px dashed rgba(148,163,184,.28)}
+.p1-ex-bar.active{border-style:solid;border-color:rgba(251,191,36,.52);background:rgba(251,191,36,.08)}
+.p1-ex-lbl{font-size:.69rem;color:#94a3b8;font-weight:700;letter-spacing:.3px;margin-right:2px}
+.p1-ex-chip{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;min-height:36px;border-radius:99px;border:1px solid rgba(148,163,184,.34);background:rgba(11,19,36,.92);color:#cbd5e1;font-size:.76rem;font-weight:700;cursor:pointer;font-family:inherit;line-height:1.2;transition:border-color .12s ease,background .12s ease,color .12s ease,transform .1s ease}
+@media (hover:hover) and (pointer:fine){.p1-ex-chip:hover{border-color:#22d3ee;background:rgba(34,211,238,.12);color:#e0f2fe}}
+.p1-ex-chip:active{transform:scale(.97)}
+.p1-ex-chip.on{border-color:#fbbf24;background:rgba(251,191,36,.2);color:#fef08a;box-shadow:0 0 0 1px rgba(251,191,36,.45)}
+.p1-ex-note{width:100%;font-size:.71rem;color:#fde68a;line-height:1.4;margin-top:2px}
+@media (max-width:460px){.cs-pills.stack-sm{grid-template-columns:1fr}.cs-pills.stack-sm .cs-pill{text-align:left;padding:11px 12px}}
 </style>
 <!-- 早期錯誤守衛：攔截執行期異常並顯示於頁頂紅框，確保主程式永不靜默失效 -->
 <script>
@@ -337,7 +347,7 @@ window.onerror = function(msg, src, line) {
 <div class="wrap">
   <header>
     <div class="logo">KPOU admission checker</div>
-    <h1 id="appTitle">Admission 簡易覆檢工具 v2.6.0</h1>
+    <h1 id="appTitle">Admission 簡易覆檢工具 v2.7.0</h1>
   </header>
   <div class="warn"><span>僅供輔助使用，詳情請參照相關Guidelines及CL notes(如有）</span></div>
   <div id="wardDutyBanner" class="ward-duty-bar"></div>
@@ -636,7 +646,7 @@ document.addEventListener("keydown", function(e) {
   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
     const scope = assignVisible ? assignPanel : document.getElementById("app");
     if (!scope) return;
-    const btns = Array.from(scope.querySelectorAll(".abtn, .btn, .p1-src-card, .cs-pill, .doc-pick-btn, .opd-pick-btn")).filter(b => b.offsetParent !== null && !b.disabled);
+    const btns = Array.from(scope.querySelectorAll(".abtn, .btn, .p1-src-card, .p1-ex-chip, .cs-pill, .doc-pick-btn, .opd-pick-btn")).filter(b => b.offsetParent !== null && !b.disabled);
     if (!btns.length) return;
     const curIdx = btns.indexOf(document.activeElement);
     if (curIdx !== -1) {
@@ -1205,22 +1215,25 @@ function renderPart1FormCard() {
     : "Form 12（28 天內發出）— 指定收症地點核對：")));
   h += `<span class="tag">STEP 02</span><div class="q">${escapeHtml(cardTitle)}</div>`;
 
-  if (m.showEmSpec) {
-    h += `<div class="cs-group warn-grp"><div class="cs-lbl"><span>${rowNo++}. ⚠️ 該住院病人的專科 (Spec) 是否為 EM（急症醫學科／EM Ward）？</span><span class="cs-hint">EM Ward 一律按急症室 A&amp;E 規則分流</span></div>
-      <div class="cs-pills two">
-        <button type="button" class="cs-pill${f.isEmSpec !== "YES" ? " sel-ok" : ""}" id="p1EmNoBtn" onclick="setPart1Field('isEmSpec','NO')">否（正式住院病人）<small>按聯網住院準則</small></button>
-        <button type="button" class="cs-pill${f.isEmSpec === "YES" ? " sel-warn" : ""}" id="p1EmYesBtn" onclick="setPart1Field('isEmSpec','YES')">是（EM Ward）<small>切換至急症室規則並封鎖無急症室醫院</small></button>
-      </div>
-    </div>`;
-  }
-
-  if (m.showHbo) {
-    h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 是否由他院轉往「東區醫院」做高壓氧治療 (HBO)？</span><span class="cs-hint">${m.effectiveSource === "AE" ? "預設「否」；若原院無急症室（如 BH/OLMH/KH）請改由住院入口" : "預設「否」免點擊；選「是」改以原轉介醫院計算"}</span></div>
-      <div class="cs-pills two">
-        <button type="button" class="cs-pill${f.isHbo !== "YES" ? " sel" : ""}" id="p1HboNoBtn" onclick="setPart1Field('isHbo','NO')">否（一般轉介）<small>按目前所在醫院計算</small></button>
-        <button type="button" class="cs-pill${f.isHbo === "YES" ? " sel-warn" : ""}" id="p1HboYesBtn" onclick="setPart1Field('isHbo','YES')">是（東區 HBO 轉介）<small>不計東區，改選原轉介醫院</small></button>
-      </div>
-    </div>`;
+  if (m.showEmSpec || m.showHbo) {
+    const emOn = (m.showEmSpec && f.isEmSpec === "YES");
+    const hboOn = (m.showHbo && f.isHbo === "YES");
+    const exNotes = [];
+    if (emOn) exNotes.push("⚡ EM Ward 模式已啟動：改按急症室 A&E 準則分流，並已自動封鎖無急症室醫院。");
+    if (hboOn) exNotes.push(m.effectiveSource === "AE"
+      ? "⚡ 東區 HBO 模式已啟動：不計 PYNEH，請改選原轉介醫院（若原院無急症室如 BH/OLMH/KH 請改用住院入口）。"
+      : "⚡ 東區 HBO 模式已啟動：不計 PYNEH，請於下方改選原轉介醫院。");
+    h += `<div class="p1-ex-bar${(emOn || hboOn) ? " active" : ""}" id="p1ExceptionBar"><span class="p1-ex-lbl">特殊情況（如適用請點亮）：</span>`;
+    if (m.showEmSpec) {
+      h += `<button type="button" class="p1-ex-chip${emOn ? " on" : ""}" id="p1EmToggleBtn" aria-pressed="${emOn ? "true" : "false"}" onclick="setPart1Field('toggleEmSpec','TOGGLE')">${emOn ? "✓" : "○"} 屬 EM Ward（改按 A&amp;E）</button>`;
+    }
+    if (m.showHbo) {
+      h += `<button type="button" class="p1-ex-chip${hboOn ? " on" : ""}" id="p1HboToggleBtn" aria-pressed="${hboOn ? "true" : "false"}" onclick="setPart1Field('toggleHbo','TOGGLE')">${hboOn ? "✓" : "○"} 東區 HBO 轉介（改按原院）</button>`;
+    }
+    if (exNotes.length) {
+      h += `<div class="p1-ex-note">${exNotes.map(escapeHtml).join("<br>")}</div>`;
+    }
+    h += `</div>`;
   }
 
   if (m.showHospital) {
@@ -1281,34 +1294,22 @@ function renderPart1FormCard() {
   }
 
   if (m.showIdMhs) {
-    const noIdSub = m.effectiveSource === "SLPC" ? "SLPC 按居住地區分流" : "一律當全新症處理";
-    const idHint = m.lockNoId
-      ? "已自動配對有 I.D.，無 I.D. 已封鎖（再點 MHS 可解除）"
-      : "選無 I.D. 自動封鎖 MHS；點 MHS 自動勾選有 I.D.";
-    const mhsHint = m.lockMhs
-      ? "無 I.D. (UID) 已自動封鎖（再點無 I.D. 或改選有 I.D. 可解除）"
-      : "點選即自動勾選有 I.D. Card";
-
-    h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 病人有沒有香港身份證（I.D. Card）？</span><span class="cs-hint">${escapeHtml(idHint)}</span></div>
-      <div class="cs-pills two">
-        <button type="button" class="cs-pill${m.hasHkid === "YES" ? " sel" : ""}" id="p1IdYesBtn" onclick="setPart1Field('hasHkid','YES')">有 I.D. Card<small>須核對下方 MHS 狀態</small></button>
-        <button type="button" class="cs-pill${m.hasHkid === "NO" ? " sel-warn" : ""}" id="p1IdNoBtn" onclick="setPart1Field('hasHkid','NO')" ${m.lockNoId ? "disabled" : ""}>無 I.D. Card (UID)<small>${escapeHtml(noIdSub)}</small></button>
-      </div>
-    </div>`;
-
-    h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 精神科病歷 (MHS Status)</span><span class="cs-hint">${escapeHtml(mhsHint)}</span></div>
-      <div class="cs-pills two">
-        <button type="button" class="cs-pill${m.mhsStatus === "NEW" ? " sel-ok" : ""}" id="p1MhsNewBtn" onclick="setPart1Field('mhsStatus','NEW')" ${m.lockMhs ? "disabled" : ""}>New to MHS（全新症）<small>無精神科覆診病歷</small></button>
-        <button type="button" class="cs-pill${m.mhsStatus === "KNOWN" ? " sel" : ""}" id="p1MhsKnownBtn" onclick="setPart1Field('mhsStatus','KNOWN')" ${m.lockMhs ? "disabled" : ""}>Known to MHS（舊症）<small>曾於精神科門診／病房跟進</small></button>
+    const uidSub = m.effectiveSource === "SLPC" ? "按居住地區分流" : "暫按新症分流";
+    h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 身份與精神科病歷（ID・MHS Status）</span><span class="cs-hint">單層 3 選 1 直選，可一鍵切換無須解鎖</span></div>
+      <div class="cs-pills">
+        <button type="button" class="cs-pill${m.idMhsMode === "NEW" ? " sel-ok" : ""}" id="p1IdMhs_NEW" onclick="setPart1Field('idMhsMode','NEW')">全新症<small>New to MHS（有 ID）</small></button>
+        <button type="button" class="cs-pill${m.idMhsMode === "KNOWN" ? " sel" : ""}" id="p1IdMhs_KNOWN" onclick="setPart1Field('idMhsMode','KNOWN')">舊症<small>Known to MHS（有 ID）</small></button>
+        <button type="button" class="cs-pill${m.idMhsMode === "UID" ? " sel-warn" : ""}" id="p1IdMhs_UID" onclick="setPart1Field('idMhsMode','UID')">無身份證 (UID)<small>${escapeHtml(uidSub)}</small></button>
       </div>
     </div>`;
   }
 
   if (m.showWithin1Yr) {
-    h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 過去「1 年內」有否在精神科門診覆診？</span><span class="cs-hint">12 個月內跟門診；逾 1 年核對 28 日規則</span></div>
-      <div class="cs-pills two">
-        <button type="button" class="cs-pill${f.within1Yr === "YES" ? " sel" : ""}" id="p1W1yYesBtn" onclick="setPart1Field('within1Yr','YES')">有（1 年內曾覆診）<small>依所屬精神科門診分流</small></button>
-        <button type="button" class="cs-pill${f.within1Yr === "NO" ? " sel-warn" : ""}" id="p1W1yNoBtn" onclick="setPart1Field('within1Yr','NO')">冇（超過 1 年未覆診）<small>展開 28 Days Rule 核對</small></button>
+    h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 近期跟進紀錄（先看 1 年門診，再看 28 日出院）</span><span class="cs-hint">優先次序：1 年內門診 → 28 日內出院 → 按新症分區</span></div>
+      <div class="cs-pills stack-sm">
+        <button type="button" class="cs-pill${m.aeTrack === "OPD1Y" ? " sel" : ""}" id="p1AeTrack_OPD1Y" onclick="setPart1Field('aeTrack','OPD1Y')">1 年內有門診覆診<small>依所屬精神科門診分流</small></button>
+        <button type="button" class="cs-pill${m.aeTrack === "DC28" ? " sel-warn" : ""}" id="p1AeTrack_DC28" onclick="setPart1Field('aeTrack','DC28')">逾 1 年無門診・出院 ≤28 日<small>按 28 Days Rule 返回原出院醫院</small></button>
+        <button type="button" class="cs-pill${m.aeTrack === "NONE" ? " sel-ok" : ""}" id="p1AeTrack_NONE" onclick="setPart1Field('aeTrack','NONE')">逾 1 年無門診・無近期出院<small>≥29 日・視作新症按急症室分區</small></button>
       </div>
     </div>`;
   }
@@ -1316,11 +1317,10 @@ function renderPart1FormCard() {
   if (m.showDischarge28d) {
     const extDc = ADMISSION_RULES.dischargeHospitals.filter(d => !d.isOurs);
     const isExtDcSel = f.discharge28d === "OTHER_GAZ" || extDc.some(d => d.code === f.discharge28d);
-    h += `<div class="cs-group warn-grp"><div class="cs-lbl"><span>${rowNo++}. ⚠️ 28 Days Rule：是否剛從精神科醫院出院「第 1–28 日」？</span><span class="cs-hint">出院 28 日內返回原出院醫院；≥29 日當新症</span></div>
-      <div class="cs-pills">
-        <button type="button" class="cs-pill${f.discharge28d === "NONE" ? " sel" : ""}" id="p1DcNoneBtn" onclick="setPart1Field('discharge28d','NONE')">無近期出院／≥29 日<small>視作新症按急症室分區</small></button>
-        <button type="button" class="cs-pill${f.discharge28d === "KH" ? " sel-ok" : ""}" id="p1DcKhBtn" onclick="setPart1Field('discharge28d','KH')">九龍醫院 ≤28 日<small>返回 KPOU</small></button>
-        <button type="button" class="cs-pill${isExtDcSel ? " sel-bad" : ""}" id="p1DcOtherBtn" onclick="setPart1Field('discharge28d','${escapeHtml(isExtDcSel ? f.discharge28d : "OTHER_GAZ")}')">其他精神科 ≤28 日<small>返回原出院醫院</small></button>
+    h += `<div class="cs-group warn-grp"><div class="cs-lbl"><span>${rowNo++}. ⚠️ 28 Days Rule：請選擇上次出院之精神科醫院（第 1–28 日）</span><span class="cs-hint">出院 28 日內一律返回原出院精神科醫院</span></div>
+      <div class="cs-pills two">
+        <button type="button" class="cs-pill${f.discharge28d === "KH" ? " sel-ok" : ""}" id="p1DcKhBtn" onclick="setPart1Field('discharge28d','KH')">九龍醫院精神科 ≤28 日<small>返回 KPOU 接收</small></button>
+        <button type="button" class="cs-pill${isExtDcSel ? " sel-bad" : ""}" id="p1DcOtherBtn" onclick="setPart1Field('discharge28d','${escapeHtml(isExtDcSel ? f.discharge28d : "OTHER_GAZ")}')">其他精神科醫院 ≤28 日<small>返回原出院醫院（可選下方指定院）</small></button>
       </div>`;
     if (isExtDcSel) {
       h += `<select id="p1DcOtherSelect" class="cs-select" onchange="setPart1SelectField('discharge28d',this.value)" aria-label="指定上次出院精神科醫院">
@@ -1699,7 +1699,7 @@ function reset() {
 const ROSTER_META = {
   moTableDate: "2026-07",
   rotaListDate: "10/8/2026",
-  version: "v2.6.0",
+  version: "v2.7.0",
   staleMonths: 6
 };
 
@@ -2141,6 +2141,74 @@ function applyPart1FieldChange(prevForm, field, val) {
   if (field === "source") {
     return createEmptyPart1Form(val);
   }
+  if (field === "toggleEmSpec") {
+    return applyPart1FieldChange(f, "isEmSpec", f.isEmSpec === "YES" ? "NO" : "YES");
+  }
+  if (field === "toggleHbo") {
+    return applyPart1FieldChange(f, "isHbo", f.isHbo === "YES" ? "NO" : "YES");
+  }
+  if (field === "idMhsMode") {
+    const curMode = (f.hasHkid === "NO")
+      ? "UID"
+      : ((f.hasHkid === "YES" && f.mhsStatus === "NEW") ? "NEW"
+        : ((f.hasHkid === "YES" && f.mhsStatus === "KNOWN") ? "KNOWN" : ""));
+    if (curMode === val) {
+      f.hasHkid = null;
+      f.mhsStatus = null;
+      f._idAutoByMhs = false;
+      f.within1Yr = null;
+      f.discharge28d = null;
+      f.within2Yrs = null;
+      f.clinic = null;
+      f.slpcDistrict = null;
+      return f;
+    }
+    f._idAutoByMhs = false;
+    if (val === "UID") {
+      f.hasHkid = "NO";
+      f.mhsStatus = null;
+      f.within1Yr = null;
+      f.discharge28d = null;
+      f.within2Yrs = null;
+      f.clinic = null;
+    } else if (val === "NEW") {
+      f.hasHkid = "YES";
+      f.mhsStatus = "NEW";
+      f.within1Yr = null;
+      f.discharge28d = null;
+      f.within2Yrs = null;
+      f.clinic = null;
+    } else if (val === "KNOWN") {
+      f.hasHkid = "YES";
+      f.mhsStatus = "KNOWN";
+      f.slpcDistrict = null;
+    }
+    return f;
+  }
+  if (field === "aeTrack") {
+    const curTrack = (f.within1Yr === "YES")
+      ? "OPD1Y"
+      : (f.within1Yr === "NO" ? (f.discharge28d === "NONE" ? "NONE" : "DC28") : "");
+    if (curTrack === val) {
+      f.within1Yr = null;
+      f.discharge28d = null;
+      f.clinic = null;
+      return f;
+    }
+    if (val === "OPD1Y") {
+      f.within1Yr = "YES";
+      f.discharge28d = null;
+    } else if (val === "DC28") {
+      f.within1Yr = "NO";
+      f.clinic = null;
+      if (f.discharge28d === "NONE") f.discharge28d = null;
+    } else if (val === "NONE") {
+      f.within1Yr = "NO";
+      f.discharge28d = "NONE";
+      f.clinic = null;
+    }
+    return f;
+  }
   if (field === "isEmSpec") {
     if (f.source !== "IP") return f;
     f.isEmSpec = val === "YES" ? "YES" : "NO";
@@ -2327,13 +2395,20 @@ function getPart1CardMeta(rawForm) {
   let showF12 = false;
   let ipNoOpdNotice = "";
 
+  const idMhsMode = (hasHkid === "NO")
+    ? "UID"
+    : ((hasHkid === "YES" && mhsStatus === "NEW") ? "NEW"
+      : ((hasHkid === "YES" && mhsStatus === "KNOWN") ? "KNOWN" : ""));
+  let aeTrack = "";
+
   if (effectiveSource === "AE") {
     showIdMhs = true;
     const isKnown = (hasHkid === "YES" && mhsStatus === "KNOWN");
     showWithin1Yr = isKnown;
+    aeTrack = !isKnown ? "" : (f.within1Yr === "YES" ? "OPD1Y" : (f.within1Yr === "NO" ? (f.discharge28d === "NONE" ? "NONE" : "DC28") : ""));
     showClinic = isKnown && f.within1Yr === "YES";
     if (showClinic) clinicMode = "ae_opd";
-    showDischarge28d = isKnown && f.within1Yr === "NO";
+    showDischarge28d = isKnown && f.within1Yr === "NO" && f.discharge28d !== "NONE";
   } else if (effectiveSource === "IP") {
     if (isHkchIp) {
       showIdMhs = true;
@@ -2376,12 +2451,11 @@ function getPart1CardMeta(rawForm) {
   if (!source) missing.push("入院來源");
   if (showHospital && !f.hospital) missing.push(f.isHbo === "YES" ? "原轉介醫院" : "所在醫院");
   if (showAge && !effectiveAge) missing.push("病人年齡組別");
-  if (showIdMhs) {
-    if (!hasHkid) missing.push("香港身份證");
-    if (hasHkid === "YES" && !mhsStatus) missing.push("MHS 病歷狀態");
+  if (showIdMhs && !idMhsMode) {
+    missing.push("身份與精神科病歷");
   }
-  if (showWithin1Yr && !f.within1Yr) missing.push("過去 1 年有否門診覆診");
-  if (showDischarge28d && !f.discharge28d) missing.push("28 Days Rule 出院紀錄");
+  if (showWithin1Yr && !aeTrack) missing.push("近期跟進紀錄");
+  if (showDischarge28d && !f.discharge28d) missing.push("28 日內出院醫院");
   if (showWithin2Yrs && !f.within2Yrs) missing.push("過去 2 年有否門診覆診");
   if (showClinic && !f.clinic) missing.push("所屬精神科門診");
   if (showSlpcDistrict && !f.slpcDistrict) missing.push("病人居住地區");
@@ -2401,7 +2475,7 @@ function getPart1CardMeta(rawForm) {
 
   return {
     source, effectiveSource, disabledHospitals, lockAgeAdult, effectiveAge,
-    hasHkid, mhsStatus, lockMhs, lockNoId,
+    hasHkid, mhsStatus, idMhsMode, aeTrack, lockMhs, lockNoId,
     showEmSpec, showHbo, showHospital, showAge, showIdMhs,
     showWithin1Yr, showDischarge28d, showWithin2Yrs, showClinic, clinicMode,
     showSlpcDistrict, showF12, ipNoOpdNotice,
@@ -7098,12 +7172,12 @@ function runKpouSelfTestSuite() {
         part1Form = applyPart1FieldChange(createEmptyPart1Form("IP"), "hospital", "HKCH");
         const htmlHkch = renderPart1FormCard();
         assert(htmlHkch.includes('id="p1AgeAdultBtn"') && htmlHkch.includes("disabled"), "HKCH 卡片須封鎖成人按鈕");
-        assert(htmlHkch.includes('id="p1IdYesBtn"') && htmlHkch.includes('id="p1MhsKnownBtn"'), "HKCH 卡片須展開 ID/MHS 核對");
+        assert(htmlHkch.includes('id="p1IdMhs_NEW"') && htmlHkch.includes('id="p1IdMhs_KNOWN"') && htmlHkch.includes('id="p1IdMhs_UID"'), "HKCH 卡片須展開單層 ID/MHS 3 選 1 核對");
 
         // 2) IP card with BH + ADULT bypasses ID/MHS and enables instant KPOU submit
         part1Form = applyPart1FieldChange(applyPart1FieldChange(createEmptyPart1Form("IP"), "hospital", "BH"), "ageGroup", "ADULT");
         const htmlBh = renderPart1FormCard();
-        assert(!htmlBh.includes('id="p1IdYesBtn"'), "BH 成人住院不應出現多餘 ID/MHS 欄位");
+        assert(!htmlBh.includes('id="p1IdMhs_NEW"'), "BH 成人住院不應出現多餘 ID/MHS 欄位");
         assert(htmlBh.includes("確認分流結果：KPOU（九龍醫院精神科）"), "BH 成人住院須可直接確認 KPOU");
 
         // 3) IP card switched to EM Ward disables BH/OLMH/HKCH/KH
@@ -7548,25 +7622,25 @@ function runKpouSelfTestSuite() {
         }
       }
 
-      // 3) Entering IP form defaults isEmSpec=NO: only p1EmNoBtn has sel-ok; p1EmYesBtn has no selected class (zero live DOM mutation)
+      // 3) Entering IP form defaults isEmSpec=NO & isHbo=NO: compact EM/HBO toggle chips start unlit (zero live DOM mutation)
       const origForm = part1Form;
       try {
         part1Form = createEmptyPart1Form("IP");
         const html = renderPart1FormCard();
         const wrap = document.createElement("div");
         wrap.innerHTML = html;
-        const emNo = wrap.querySelector("#p1EmNoBtn");
-        const emYes = wrap.querySelector("#p1EmYesBtn");
-        assert(!!emNo && !!emYes, "IP 表單須同時渲染 p1EmNoBtn 與 p1EmYesBtn");
-        assert(emNo.classList.contains("sel-ok"), "進入住院病人時 p1EmNoBtn 須預設點亮 sel-ok");
-        assert(!emYes.classList.contains("sel") && !emYes.classList.contains("sel-ok") && !emYes.classList.contains("sel-warn") && !emYes.classList.contains("sel-bad"), "進入住院病人時 p1EmYesBtn 不可帶有選中樣式");
+        const emToggle = wrap.querySelector("#p1EmToggleBtn");
+        const hboToggle = wrap.querySelector("#p1HboToggleBtn");
+        assert(!!emToggle && !!hboToggle, "IP 表單須渲染輕量 EM/HBO 開關條");
+        assert(!emToggle.classList.contains("on") && emToggle.getAttribute("aria-pressed") === "false", "進入住院病人時 EM Ward 開關預設不可點亮");
+        assert(!hboToggle.classList.contains("on") && hboToggle.getAttribute("aria-pressed") === "false", "進入住院病人時 HBO 開關預設不可點亮");
       } finally {
         part1Form = origForm;
       }
     });
 
     test("v2.6.0 R1–R3 驗收：≥18 歲於第 1/2 層或公海總表選 CAP 醫生、<18 歲選非 CAP／PGT 醫生均觸發人工查核並正確傳遞覆核旗標", () => {
-      assertEq(ROSTER_META.version, "v2.6.0", "ROSTER_META.version 須升至 v2.6.0");
+      assert(/^v(2\.[6-9]\.\d+|2\.\d{2,}\.\d+|[3-9]\.\d+\.\d+)$/.test(ROSTER_META.version), "ROSTER_META.version 須至少達 v2.6.0");
       const adultCtx = detectAdmissionContextFromTags(new Set(["age_18plus", "uid_no_hkid"]));
       const childCtx = detectAdmissionContextFromTags(new Set(["cap_under18"]));
 
@@ -7756,6 +7830,80 @@ function runKpouSelfTestSuite() {
         assignState = origState;
         document.body.removeChild(sandbox);
         if (livePanel) livePanel.id = "assignPanel";
+      }
+    });
+
+    test("v2.7.0 批次 1 驗收：醫院與年齡置頂、EM/HBO 輕量開關條、身份+MHS 單層 3 選 1 與 A&E 舊症單層 3 選 1", () => {
+      assertEq(ROSTER_META.version, "v2.7.0", "ROSTER_META.version 須升至 v2.7.0");
+      const titleEl = document.getElementById("appTitle");
+      if (titleEl) assert(titleEl.textContent.includes("v2.7.0"), "畫面標題須同步顯示 v2.7.0");
+
+      // 1) Compact EM/HBO toggle reducer (toggleEmSpec / toggleHbo)
+      let fIp = applyPart1FieldChange(createEmptyPart1Form("IP"), "hospital", "BH");
+      fIp = applyPart1FieldChange(fIp, "toggleEmSpec", "TOGGLE");
+      assertEq(fIp.isEmSpec, "YES", "toggleEmSpec 須開啟 EM Ward 模式");
+      assertEq(fIp.hospital, null, "開啟 EM Ward 須清除無急症室醫院 BH");
+      fIp = applyPart1FieldChange(fIp, "toggleEmSpec", "TOGGLE");
+      assertEq(fIp.isEmSpec, "NO", "再點 toggleEmSpec 須關閉 EM Ward 模式");
+
+      let fHbo = applyPart1FieldChange(createEmptyPart1Form("AE"), "hospital", "PYNEH");
+      fHbo = applyPart1FieldChange(fHbo, "toggleHbo", "TOGGLE");
+      assertEq(fHbo.isHbo, "YES", "toggleHbo 須開啟東區 HBO 模式");
+      assertEq(fHbo.hospital, null, "開啟 HBO 須清除 PYNEH");
+
+      // 2) Merged ID + MHS 3-choice direct reducer (seamless 1-tap switching NEW <-> UID <-> KNOWN & toggle off)
+      let fAe = applyPart1FieldChange(applyPart1FieldChange(createEmptyPart1Form("AE"), "hospital", "QEH"), "ageGroup", "ADULT");
+      fAe = applyPart1FieldChange(fAe, "idMhsMode", "NEW");
+      assertEq(fAe.hasHkid, "YES"); assertEq(fAe.mhsStatus, "NEW");
+      assertEq(getPart1CardMeta(fAe).idMhsMode, "NEW");
+      assertEq(evaluatePart1Admission(fAe).ctxTags.includes("new_to_mhs"), true, "idMhsMode=NEW 須寫入 new_to_mhs");
+
+      fAe = applyPart1FieldChange(fAe, "idMhsMode", "UID");
+      assertEq(fAe.hasHkid, "NO"); assertEq(fAe.mhsStatus, null);
+      assertEq(getPart1CardMeta(fAe).idMhsMode, "UID");
+      assertEq(evaluatePart1Admission(fAe).ctxTags.includes("uid_no_hkid"), true, "idMhsMode=UID 須一鍵切換並寫入 uid_no_hkid");
+
+      fAe = applyPart1FieldChange(fAe, "idMhsMode", "KNOWN");
+      assertEq(fAe.hasHkid, "YES"); assertEq(fAe.mhsStatus, "KNOWN");
+      assertEq(getPart1CardMeta(fAe).idMhsMode, "KNOWN");
+      assertEq(getPart1CardMeta(fAe).showWithin1Yr, true, "AE 舊症須展開近期跟進紀錄 3 選 1");
+
+      // 3) Merged A&E Known 3-choice direct reducer (aeTrack: NONE -> instant ready; DC28 -> 2-choice hospital; OPD1Y -> clinic)
+      let fNone = applyPart1FieldChange(fAe, "aeTrack", "NONE");
+      const mNone = getPart1CardMeta(fNone);
+      assertEq(mNone.aeTrack, "NONE");
+      assertEq(mNone.showDischarge28d, false, "選無近期出院 ≥29 日不應再展開 28 日出院醫院框");
+      assertEq(mNone.ready, true, "選無近期出院 ≥29 日須一鍵即達可提交狀態");
+      assert(evaluatePart1Admission(fNone).ctxTags.includes("default_over_1y"), "aeTrack=NONE 須寫入 default_over_1y");
+
+      let fDc = applyPart1FieldChange(fNone, "aeTrack", "DC28");
+      const mDc = getPart1CardMeta(fDc);
+      assertEq(mDc.aeTrack, "DC28");
+      assertEq(mDc.showDischarge28d, true, "切換至出院 ≤28 日須展開 28 日出院醫院選擇");
+      assertEq(mDc.ready, false, "未選具體出院醫院前不可提交");
+      fDc = applyPart1FieldChange(fDc, "discharge28d", "KH");
+      assertEq(getPart1CardMeta(fDc).ready, true);
+      assert(evaluatePart1Admission(fDc).ctxTags.includes("kh_dc_28d"), "DC28+KH 須寫入 kh_dc_28d");
+
+      let fOpd = applyPart1FieldChange(fDc, "aeTrack", "OPD1Y");
+      const mOpd = getPart1CardMeta(fOpd);
+      assertEq(mOpd.aeTrack, "OPD1Y");
+      assertEq(mOpd.showClinic, true, "aeTrack=OPD1Y 須展開門診選擇");
+      assertEq(mOpd.showDischarge28d, false, "aeTrack=OPD1Y 須收起 28 日出院選擇");
+
+      // 4) Top-first DOM ordering & zero live DOM mutation
+      const origForm = part1Form;
+      try {
+        part1Form = fAe;
+        const htmlAe = renderPart1FormCard();
+        const idxEx = htmlAe.indexOf('id="p1ExceptionBar"');
+        const idxHosp = htmlAe.indexOf('id="p1Hosp_QEH"');
+        const idxAge = htmlAe.indexOf('id="p1AgeAdultBtn"');
+        const idxIdMhs = htmlAe.indexOf('id="p1IdMhs_KNOWN"');
+        const idxTrack = htmlAe.indexOf('id="p1AeTrack_OPD1Y"');
+        assert(idxEx > -1 && idxHosp > idxEx && idxAge > idxHosp && idxIdMhs > idxAge && idxTrack > idxIdMhs, "AE 表單順序須為：輕量例外開關條 → 醫院 → 年齡 → 身份+MHS → 近期跟進紀錄");
+      } finally {
+        part1Form = origForm;
       }
     });
   });
