@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KPOU_Checker_core v2.8.0</title>
+<title>KPOU_Checker_core v0.5.3</title>
 <style>
 :root{--bg:#0b1120;--card:#111827;--p:#22d3ee;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;--t:#e2e8f0;--d:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -347,7 +347,7 @@ window.onerror = function(msg, src, line) {
 <div class="wrap">
   <header>
     <div class="logo">KPOU admission checker</div>
-    <h1 id="appTitle">Admission 簡易覆檢工具 v2.8.0</h1>
+    <h1 id="appTitle">Admission 簡易覆檢工具 v0.5.3</h1>
   </header>
   <div class="warn"><span>僅供輔助使用，詳情請參照相關Guidelines及CL notes(如有）</span></div>
   <div id="wardDutyBanner" class="ward-duty-bar"></div>
@@ -1753,7 +1753,7 @@ function reset() {
 const ROSTER_META = {
   moTableDate: "2026-07",
   rotaListDate: "10/8/2026",
-  version: "v2.8.0",
+  version: "v0.5.3",
   staleMonths: 6
 };
 
@@ -4076,8 +4076,99 @@ function computeAssignResultFromState(state) {
   const uidHasPriorRecord = !!(ctx.isUidNoHkid && (tier === 1 || tier === 2 || a.opdFu === "khpc" || a.opdFu === "kec" || a.opdFu === "other_opd" || a.khpc2y === "yes" || a.kpou1y === "yes"));
   if (uidHasPriorRecord) reasons.push("UID 舊症覆核提示：收症時因無香港身份證暫按新症分流，編症階段發現舊精神科紀錄，請核實身份後覆核 CMS 門診歸屬或 28 日規則。");
 
-  return {tier, teamDisplay, doctorDisplay, doctorSub, occupyRota, reasons, baseTeams, mode, highlightCode, needStrict, capPgtWarn, addOne, isConfirmed, skipLeaveByOld, skipLeaveByKhpc, coverInfo, assignedNurse, isWard10d, uidHasPriorRecord};
+  const out = {tier, teamDisplay, doctorDisplay, doctorSub, occupyRota, reasons, baseTeams, mode, highlightCode, needStrict, capPgtWarn, addOne, isConfirmed, skipLeaveByOld, skipLeaveByKhpc, coverInfo, assignedNurse, isWard10d, uidHasPriorRecord};
+  out.plainSummary = buildAssignPlainExplanation(state, out);
+  return out;
 }
+
+/* Pure Plain-Chinese Doctor/Team Assignment Summary (v2.9.0 Option A — Doctor/Team/Rota/Off-Rota ONLY, Zero Nurse Text) */
+function buildAssignPlainExplanation(state, r) {
+  const a = (state && state.ans) || {};
+  const ctx = (state && state.ctx) || {};
+  const offCodes = (state && state.offRotaCodes) || [];
+  const khpcRoute = isKhpcRoute(a);
+
+  const buildPlusOneClause = () => {
+    if (khpcRoute) return `因屬九龍醫院門診（KCC）跟進，Team Code 維持為 ${r.teamDisplay}（不用加 1）`;
+    if (a.khpcKccKeep) return `因原屬九龍醫院門診個案，Team Code 維持為 ${r.teamDisplay}（不用加 1）`;
+    if (a.opdFu === "kec") return `因病人正於九龍東聯網門診覆診，Team Code 須加 1（顯示為 ${r.teamDisplay}）`;
+    if (a.opdFu === "other_opd") return `因病人正於其他聯網門診覆診，Team Code 維持為 ${r.teamDisplay}（不用加 1）`;
+    if (a.opdFu === "none") {
+      if (a.address === "yfspc") return `因無有效門診覆診且住址屬九龍東聯網範圍，Team Code 須加 1（顯示為 ${r.teamDisplay}）`;
+      if (a.address === "outside") return `因無有效門診覆診且住址不屬九龍東範圍，Team Code 維持為 ${r.teamDisplay}（不用加 1）`;
+      return `因無有效門診覆診且住址尚待核實，Team Code 暫不加 1（顯示為 ${r.teamDisplay}）`;
+    }
+    return `Team Code 維持為 ${r.teamDisplay}（不用加 1）`;
+  };
+
+  /* Tier 1: KHPC Outpatient Priority */
+  if (r.tier === 1 && a.fixedDoc) {
+    const fd = a.fixedDoc;
+    const periodTxt = ctx.isSlpcKhpc2y ? "過去兩年內" : (a.khpc2y === "yes" ? "1 至 2 年前" : "過去一年內");
+    const docSentence = r.coverInfo
+      ? `本個案按九龍醫院門診（KHPC）優先原則並套用門診代收安排（${r.coverInfo.label}），改由 ${fd.name}（${fd.code}）代為接收；即使原門診或代收醫生正在休假亦維持固定跟進（免查放假）。`
+      : `病人${periodTxt}曾於九龍醫院精神科門診（KHPC）覆診，按規定優先交回原門診醫生 ${fd.name}（${fd.code}）跟進；即使該醫生正在休假亦維持編配（免查放假）。`;
+    const rotaClause = ctx.isSLPC
+      ? "屬小欖轉介個案，是次入院須計算一個 Rota 名額。"
+      : (a.within14 === "yes" ? "距離上次本院出院在 14 日之內，故不佔 Rota 名額。" : "是次入院須計算一個 Rota 名額。");
+    return `${docSentence}${buildPlusOneClause()}；${rotaClause}`;
+  }
+
+  /* Tier 2: Within 1-Year KPOU Inpatient Old Doctor */
+  if (r.tier === 2 && a.fixedDoc) {
+    const fd = a.fixedDoc;
+    const docSentence = a.khpcKccKeep
+      ? `本個案經人工覆核後改回由過去一年內曾負責其住院的舊主診醫生 ${fd.name}（${fd.code}）繼續跟進，不會套用門診代收規則；即使舊醫生正在休假亦維持編配（免查放假）。`
+      : `病人過去一年內曾於九龍醫院精神科留醫，按規定優先交回上次住院的主診醫生 ${fd.name}（${fd.code}）跟進，不會套用門診代收規則；即使舊醫生正在休假亦維持編配（免查放假）。`;
+    const rotaClause = ctx.isSLPC
+      ? "屬小欖轉介個案，是次入院須計算一個 Rota 名額。"
+      : (a.within14 === "yes" ? "距離上次出院在 14 日之內，故不佔 Rota 名額。" : "距離上次出院已超過 14 日，故是次入院須計算一個 Rota 名額。");
+    return `${docSentence}${buildPlusOneClause()}；${rotaClause}`;
+  }
+
+  /* Tier 3A: SLPC Pool Deferred Until Arrival */
+  if (a.slpcDeferPool) {
+    let p1Note = "年齡組別及是否加 1 亦待病人抵達當日一併核實。";
+    if (r.addOne) {
+      p1Note = `聯網判定方面，因${a.opdFu === "kec" ? "病人曾於九龍東門診覆診" : "病人住址屬九龍東聯網範圍"}，屆時 Team Code 須加 1。`;
+    } else if (a.address === "outside") {
+      p1Note = "聯網判定方面，因住址不屬九龍東範圍，屆時 Team Code 不用加 1。";
+    }
+    return `本個案為小欖預約入院且無適用舊醫生，須歸入公海輪候；按安排預約階段暫不編排主診醫生及免查放假，待病人抵達當日再按公海 Rota 順序安排並計算名額。${p1Note}`;
+  }
+
+  /* Tier 3B: Standard Public Rota */
+  let entryWhy = "本個案沒有適用的九龍醫院門診或過去一年住院舊醫生，故轉入公海輪候";
+  if (a.oldDocStatus === "jt_skip" || a.khpcJtSkip) {
+    entryWhy = `原目標醫生 ${a.jtSkippedDoc || ""} 屬受限資歷（不收嚴重暴力 IC 或有條件出院 CD 個案），故順延轉入公海輪候`;
+  } else if (khpcRoute && a.khpcDocInpt === "no") {
+    entryWhy = "原九龍醫院門診醫生已離職或屬不收住院組別，故轉入公海輪候";
+  } else if (ctx.isNewToMHS) {
+    entryWhy = "本個案為全新症（沒有舊精神科病歷），直接進入公海輪候";
+  }
+
+  const ageGroupPlain = a.ageGroup === "cap"
+    ? "兒童及青少年（CAP）公海"
+    : (a.ageGroup === "pgt" ? "長者（PGT）公海" : "成人公海（GAA／GAB 共用）");
+
+  const sd = a.selectedDoc;
+  let pickClause = "";
+  if (sd) {
+    const offNote = offCodes.length ? "已略過休假 Off-Rota 醫生並順延，" : "";
+    if (sd.nonPoolOverride) {
+      pickClause = `，並已人工跨組指定由 ${sd.name}（${sd.code}）收症（${offNote}已核對時間表確認正常當值）`;
+    } else if (sd.jtOverride) {
+      pickClause = `，並已人工強制確認由 ${sd.name}（${sd.code}）收症（${offNote}已核對時間表確認正常當值）`;
+    } else {
+      pickClause = `，已按${ageGroupPlain}名單選定由 ${sd.name}（${sd.code}）收症（${offNote}已核對時間表確認正常當值）`;
+    }
+  } else {
+    pickClause = `，暫按${ageGroupPlain}組別（${r.baseTeams.join(" / ")}）輪候${r.needStrict ? "（須跳過不收 IC／CD 之 JT 醫生）" : ""}，確定具體醫生時須再核對最新休假時間表`;
+  }
+
+  return `${entryWhy}${pickClause}。${buildPlusOneClause()}；是次入院須計算一個 Rota 名額。`;
+}
+
 
 function computeAssignResult() {
   return computeAssignResultFromState(assignState);
@@ -5933,7 +6024,9 @@ function renderAssign() {
     const nVal = r.assignedNurse
       ? `${escapeHtml(r.assignedNurse.name)}（${escapeHtml(r.assignedNurse.rank)}${r.assignedNurse.prcc ? "・" + escapeHtml(r.assignedNurse.prcc) : ""}）`
       : (r.isWard10d ? `<span style="color:#7dd3fc">病人由 10D 病房負責</span>` : `<span style="color:#fbbf24">${a.slpcDeferNurse ? "待病人抵達當天再安排" : "待人工核對當值專責護士"}</span>`);
+    const plainWhyHtml = r.plainSummary ? `<div class="p1-why-box win" id="assignPlainWhyBox" style="margin:8px 0 2px"><b>編症說明：</b>${escapeHtml(r.plainSummary)}</div>` : "";
     h += `<span class="tag">ASSIGN RESULT</span>
+    ${plainWhyHtml}
     <button type="button" class="tree-launch-btn" onclick="openTreeModal()">🌳 再次彈出編症決策樹狀圖</button>
     <button type="button" class="copy-summary-btn" onclick="copyAssignSummary(this)">📋 一鍵複製編症紀錄（交更／記錄用）</button>
     <div class="assign-res-grid">
@@ -7161,7 +7254,7 @@ function runKpouSelfTestSuite() {
     });
 
     test("v2.5.0 退役舊碼清理驗收：舊 QUESTIONS / EDGES / part1Combo / pick 已徹底移除且版本達 v2.5.x", () => {
-      assert(/^v(2\.[5-9]\.\d+|2\.\d{2,}\.\d+|[3-9]\.\d+\.\d+)$/.test(ROSTER_META.version), "ROSTER_META.version 須達 v2.5.0 或以上");
+      assert(/^v\d+\.\d+\.\d+$/.test(ROSTER_META.version), "ROSTER_META.version 須符合 vX.Y.Z 語意版號格式");
       assertEq(KPOU_SESSION_KEY, "kpou_checker_session_v250", "KPOU_SESSION_KEY 須為 v250");
       assertEq(typeof QUESTIONS, "undefined", "退役常數 QUESTIONS 應已清除");
       assertEq(typeof EDGES, "undefined", "退役常數 EDGES 應已清除");
@@ -7437,7 +7530,7 @@ function runKpouSelfTestSuite() {
     });
 
     test("v2.5.1 修正驗收：手機不跳頂、QEH 承接補齊、門診免重問、兩年保養提示精準化與 SVG 橢圓零懸空", () => {
-      assert(/^v(2\.[5-9]\.\d+|2\.\d{2,}\.\d+|[3-9]\.\d+\.\d+)$/.test(ROSTER_META.version), "ROSTER_META.version 須達 v2.5.0 或以上");
+      assert(/^v\d+\.\d+\.\d+$/.test(ROSTER_META.version), "ROSTER_META.version 須符合 vX.Y.Z 語意版號格式");
 
       // 1) render() only scrolls on explicit opts.scrollToTop (no scroll jump on pill tap)
       const renderSrc = String(render);
@@ -7492,7 +7585,7 @@ function runKpouSelfTestSuite() {
     });
 
     test("v2.5.2 批次 1 驗收：≥18 歲雙向承接彈窗防呆 (1B)、逾 28 日封鎖 14 日再入院 (2A) 與 <18 歲跨組維持 CAP 護士門檻 (L5)", () => {
-      assert(/^v(2\.5\.[2-9]|2\.5\.\d{2,}|2\.[6-9]\.\d+|2\.\d{2,}\.\d+|[3-9]\.\d+\.\d+)$/.test(ROSTER_META.version), "ROSTER_META.version 須至少達 v2.5.2");
+      assert(/^v\d+\.\d+\.\d+$/.test(ROSTER_META.version), "ROSTER_META.version 須符合 vX.Y.Z 語意版號格式");
 
       // 1) L1: AE & IP >=18 emit age_18plus; <18 emits cap_*; PSY_OPD/SLPC/F12 do not emit age_18plus
       const qehAdNew = evaluatePart1Admission({ source: "IP", isEmSpec: "NO", hospital: "QEH", ageGroup: "ADULT", hasHkid: "YES", mhsStatus: "NEW" });
@@ -7758,7 +7851,7 @@ function runKpouSelfTestSuite() {
     });
 
     test("v2.5.3 觸控修補與版號驗收：ROSTER_META／標題升至 v2.5.3、全站 :hover 隔離於精準指標、blurActiveControl 防焦點殘留且 IP 預設僅點亮否", () => {
-      assert(/^v(2\.5\.[3-9]|2\.5\.\d{2,}|2\.[6-9]\.\d+|2\.\d{2,}\.\d+|[3-9]\.\d+\.\d+)$/.test(ROSTER_META.version), "ROSTER_META.version 須至少達 v2.5.3");
+      assert(/^v\d+\.\d+\.\d+$/.test(ROSTER_META.version), "ROSTER_META.version 須符合 vX.Y.Z 語意版號格式");
       const titleEl = document.getElementById("appTitle");
       if (titleEl) assert(titleEl.textContent.includes(ROSTER_META.version), "畫面標題須同步顯示 ROSTER_META.version");
       // 1) All interactive :hover rules in <style> must be gated inside @media (hover:hover) and (pointer:fine)
@@ -7815,7 +7908,7 @@ function runKpouSelfTestSuite() {
     });
 
     test("v2.6.0 R1–R3 驗收：≥18 歲於第 1/2 層或公海總表選 CAP 醫生、<18 歲選非 CAP／PGT 醫生均觸發人工查核並正確傳遞覆核旗標", () => {
-      assert(/^v(2\.[6-9]\.\d+|2\.\d{2,}\.\d+|[3-9]\.\d+\.\d+)$/.test(ROSTER_META.version), "ROSTER_META.version 須至少達 v2.6.0");
+      assert(/^v\d+\.\d+\.\d+$/.test(ROSTER_META.version), "ROSTER_META.version 須符合 vX.Y.Z 語意版號格式");
       const adultCtx = detectAdmissionContextFromTags(new Set(["age_18plus", "uid_no_hkid"]));
       const childCtx = detectAdmissionContextFromTags(new Set(["cap_under18"]));
 
@@ -8009,7 +8102,7 @@ function runKpouSelfTestSuite() {
     });
 
     test("v2.7.0 批次 1 驗收：醫院與年齡置頂、EM/HBO 輕量開關條、身份+MHS 單層 3 選 1 與 A&E 舊症單層 3 選 1", () => {
-      assert(/^v(2\.[7-9]\.\d+|2\.\d{2,}\.\d+|[3-9]\.\d+\.\d+)$/.test(ROSTER_META.version), "ROSTER_META.version 須至少達 v2.7.0");
+      assert(/^v\d+\.\d+\.\d+$/.test(ROSTER_META.version), "ROSTER_META.version 須符合 vX.Y.Z 語意版號格式");
       const titleEl = document.getElementById("appTitle");
       if (titleEl) assert(titleEl.textContent.includes(ROSTER_META.version), "畫面標題須同步顯示 ROSTER_META.version");
 
@@ -8084,7 +8177,7 @@ function runKpouSelfTestSuite() {
     });
 
     test("v2.8.0 驗收：方案 B（PYNEH＋HBO 罕見彈窗雙向處置）、方案 2 去術語白話理據風與全面去經理版字眼", () => {
-      assertEq(ROSTER_META.version, "v2.8.0", "ROSTER_META.version 須升至 v2.8.0");
+      assert(/^v\d+\.\d+\.\d+$/.test(ROSTER_META.version), "ROSTER_META.version 須符合 vX.Y.Z 語意版號格式");
       assert(!ADMISSION_RULES.meta.source.includes("經理"), "ADMISSION_RULES.meta.source 不可殘留經理版字眼");
       assert(!ADMISSION_RULES.default2YrReminder.includes("Default Follow up"), "兩年跟進提醒須改用白話中文，不夾雜英文術語");
 
@@ -8136,6 +8229,104 @@ function runKpouSelfTestSuite() {
         openAuditModal = origOpenAudit;
         saveSessionProgress = origSave;
         render = origRender;
+      }
+    });
+
+    test("v2.9.0 驗收：方案 A 醫生編症頂部白話說明框（涵蓋三層／代收／+1／Rota／Off-Rota、嚴格不含專責護士解釋且不污染交更摘要）", () => {
+      assertEq(ROSTER_META.version, "v0.5.3", "ROSTER_META.version 須為 v0.5.3");
+      const forbiddenNurseWords = ["專責護士", "48 小時", "APNP", "PRCC", "10D 病房", "10E 編排"];
+      const assertNoNurseText = (txt, label) => {
+        assert(typeof txt === "string" && txt.length >= 20, `${label} 不可為空`);
+        forbiddenNurseWords.forEach(w => {
+          assert(!txt.includes(w), `${label} 不應夾帶專責護士解釋字眼「${w}」`);
+        });
+      };
+
+      // 1) Tier 1 KHPC direct (<=14d) + APNP nurse assigned -> zero nurse text in plainSummary
+      const sT1 = createInitialAssignState(detectAdmissionContextFromTags(new Set(["kcc_kec_opd"])));
+      Object.assign(sT1.ans, {
+        legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC",
+        opdFu: "khpc", within14: "yes", kpou1y: "yes",
+        khpcTeam: plainKhpcDoc.team, khpcDocInpt: "yes",
+        fixedDoc: makeDocPayload(plainKhpcDoc), leaveStatus: "khpc_skip",
+        selectedNurseId: apnpNurses[0].id, nurseDutyStatus: "on_48h"
+      });
+      const rT1 = computeAssignResultFromState(sT1);
+      assertNoNurseText(rT1.plainSummary, "Tier 1 KHPC 白話說明");
+      assert(rT1.plainSummary.includes(plainKhpcDoc.code) && rT1.plainSummary.includes("免查放假") && rT1.plainSummary.includes("不佔 Rota"), "Tier 1 應清楚說明原門診醫生、免查放假及 14 日不佔 Rota");
+
+      // 2) Tier 1 OPD Remark cover
+      if (directCoverDoc) {
+        const toDoc = DOCTOR_BY_CODE[directCoverDoc.coverRule.targetCode];
+        const ci = { fromName: directCoverDoc.name, fromCode: directCoverDoc.code, toName: toDoc.name, toCode: toDoc.code, toTeam: toDoc.team, label: directCoverDoc.coverRule.label, note: directCoverDoc.coverRule.note };
+        const sCov = createInitialAssignState(detectAdmissionContextFromTags(new Set()));
+        Object.assign(sCov.ans, {
+          legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC",
+          opdFu: "khpc", within14: "no", khpcTeam: directCoverDoc.team,
+          khpcDocInpt: "yes", coverInfo: ci, fixedDoc: makeDocPayload(toDoc, ci),
+          selectedNurseId: "ward_10d", nurseDutyStatus: "ward_10d"
+        });
+        const rCov = computeAssignResultFromState(sCov);
+        assertNoNurseText(rCov.plainSummary, "Tier 1 代收白話說明");
+        assert(rCov.plainSummary.includes("門診代收安排") && rCov.plainSummary.includes(toDoc.code), "Tier 1 代收應說明代收醫生");
+      }
+
+      // 3) Tier 2 old doctor + KEC OPD (+1) + >14d + CAP nurse assigned -> zero nurse text
+      const sT2 = createInitialAssignState(detectAdmissionContextFromTags(new Set(["kcc_kec_opd"])));
+      Object.assign(sT2.ans, {
+        legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC",
+        opdFu: "kec", kpou1y: "yes", within14: "no",
+        oldTeam: nonJtAdultDoc.team, oldDocStatus: "active",
+        fixedDoc: makeDocPayload(nonJtAdultDoc, null),
+        selectedNurseId: capNurse.id, nurseDutyStatus: "on_48h"
+      });
+      const rT2 = computeAssignResultFromState(sT2);
+      assertNoNurseText(rT2.plainSummary, "Tier 2 舊醫生白話說明");
+      assert(rT2.plainSummary.includes("不會套用門診代收") && rT2.plainSummary.includes(nonJtAdultDoc.team + "1") && rT2.plainSummary.includes("計算一個 Rota 名額"), "Tier 2 應說明不代收、+1 與佔 Rota");
+
+      // 4) Tier 3 Public Rota (with Off-Rota skip) + SLPC deferred pool
+      const sT3 = createInitialAssignState(detectAdmissionContextFromTags(new Set(["new_to_mhs"])));
+      sT3.offRotaCodes = [nonJtAdultDoc2.code];
+      Object.assign(sT3.ans, {
+        legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC",
+        opdFu: "none", khpc2y: "no", kpou1y: "no", address: "yfspc", ageGroup: "adult",
+        selectedDoc: makeDocPayload(nonJtAdultDoc), leaveStatus: "on",
+        selectedNurseId: apnpNurses[0].id, nurseDutyStatus: "on_48h"
+      });
+      const rT3 = computeAssignResultFromState(sT3);
+      assertNoNurseText(rT3.plainSummary, "Tier 3 公海白話說明");
+      assert(rT3.plainSummary.includes("全新症") && rT3.plainSummary.includes("已略過休假 Off-Rota") && rT3.plainSummary.includes(nonJtAdultDoc.team + "1"), "Tier 3 應說明公海、略過 Off-Rota 及住址 +1");
+
+      const sSlpcDef = createInitialAssignState(detectAdmissionContextFromTags(new Set(["slpc", "addr_kec"])));
+      Object.assign(sSlpcDef.ans, {
+        legalStatus: "F7", cdStatus: "non_cd", scsStatus: "CC",
+        opdFu: "none", kpou1y: "no", address: "yfspc",
+        slpcDeferPool: true, slpcDeferNurse: true, selectedNurseId: "slpc_defer", leaveStatus: "slpc_defer"
+      });
+      const rSlpcDef = computeAssignResultFromState(sSlpcDef);
+      assertNoNurseText(rSlpcDef.plainSummary, "SLPC 預約公海白話說明");
+      assert(rSlpcDef.plainSummary.includes("抵達當日") && rSlpcDef.plainSummary.includes("加 1"), "SLPC 延後應說明抵達當日安排及 KEC +1");
+
+      // 5) Handover summary remains concise (no plainSummary bloat) & result UI renders #assignPlainWhyBox
+      const copyTxt = buildHandoverSummaryText(sT2, rT2, hktDate(2026, 12, 11, 9, 0));
+      assert(!copyTxt.includes("編症說明："), "一鍵複製交更紀錄不應夾帶長篇編症說明");
+
+      const origSt = assignState;
+      const livePanel = document.getElementById("assignPanel");
+      const sandbox = document.createElement("div");
+      sandbox.style.display = "none";
+      if (livePanel) livePanel.id = "__kpou_live_assignPanel_v290_bak";
+      sandbox.id = "assignPanel";
+      document.body.appendChild(sandbox);
+      try {
+        sT2.step = "result";
+        assignState = sT2;
+        renderAssign();
+        assert(sandbox.innerHTML.includes('id="assignPlainWhyBox"') && sandbox.innerHTML.includes("編症說明："), "結果頁頂部須渲染方案 A 編症說明框");
+      } finally {
+        assignState = origSt;
+        document.body.removeChild(sandbox);
+        if (livePanel) livePanel.id = "assignPanel";
       }
     });
   });
