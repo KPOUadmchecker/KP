@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KPOU_Checker_core v0.8.0</title>
+<title>KPOU_Checker_core v0.8.1</title>
 <style>
 :root{--bg:#0b1120;--card:#111827;--p:#22d3ee;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;--t:#e2e8f0;--d:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -625,9 +625,9 @@ body{background-image:none}
 .ai-trace{position:relative;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:rgba(255,255,255,.11);box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
 .ai-trace[data-thinking="1"]::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--beam-angle),transparent 0deg,transparent 190deg,#38bdf8 245deg,#818cf8 295deg,#c084fc 330deg,#34d399 352deg,transparent 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;animation:borderBeamSpin 1.8s linear infinite;pointer-events:none}
 
-/* A: Magic UI Dot Matrix Spotlight Canvas for Single Rule Trees */
+/* Clean Smooth Glass Canvas for Single Rule Trees (No Dot Matrix) */
 .tree-hdr-pill{display:inline-flex;align-items:center;gap:6px;margin:8px 0 4px;padding:5px 12px;border-radius:99px;background:rgba(15,23,42,.66);border:1px solid rgba(56,189,248,.28);color:#7dd3fc;font-size:.74rem;font-weight:700;letter-spacing:.25px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
-.svgbox,.tree-stage{background-color:rgba(6,10,20,.82);background-image:radial-gradient(circle at 50% 24%,rgba(56,189,248,.13),transparent 58%),radial-gradient(circle at 50% 85%,rgba(52,211,153,.09),transparent 52%),radial-gradient(rgba(148,163,184,.22) 1px,transparent 1px);background-size:100% 100%,100% 100%,16px 16px;border:1px solid rgba(255,255,255,.11);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 10px 28px rgba(2,6,23,.36)}
+.svgbox,.tree-stage{background-color:rgba(6,10,20,.82);background-image:radial-gradient(circle at 50% 24%,rgba(56,189,248,.12),transparent 58%),radial-gradient(circle at 50% 85%,rgba(52,211,153,.08),transparent 52%);border:1px solid rgba(255,255,255,.11);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 10px 28px rgba(2,6,23,.36)}
 
 /* A: SVG Animated Beam Energy Pulse + Specular Active Nodes */
 .n.on{fill:rgba(14,116,144,.26);stroke:#38bdf8;stroke-width:1.4;filter:drop-shadow(0 0 10px rgba(56,189,248,.34))}
@@ -659,7 +659,7 @@ html[data-theme="light"] .rh.KCH::before{background:conic-gradient(from var(--be
 html[data-theme="light"] .rh.Refer::before{background:conic-gradient(from var(--beam-angle),transparent 0deg,transparent 230deg,#dc2626 290deg,#ea580c 330deg,#f87171 352deg,transparent 360deg)}
 html[data-theme="light"] .ai-trace{background:rgba(255,255,255,.74);border-color:rgba(148,163,184,.34);box-shadow:0 4px 14px rgba(15,23,42,.04),inset 0 1px 0 rgba(255,255,255,.96)}
 html[data-theme="light"] .tree-hdr-pill{background:rgba(255,255,255,.82);border-color:rgba(2,132,199,.28);color:#0369a1;box-shadow:0 2px 8px rgba(15,23,42,.05),inset 0 1px 0 rgba(255,255,255,.98)}
-html[data-theme="light"] .svgbox,html[data-theme="light"] .tree-stage{background-color:rgba(248,251,255,.74);background-image:radial-gradient(circle at 50% 20%,rgba(14,165,233,.11),transparent 58%),radial-gradient(circle at 50% 85%,rgba(16,185,129,.09),transparent 52%),radial-gradient(rgba(100,116,139,.24) 1px,transparent 1px);background-size:100% 100%,100% 100%,16px 16px;border-color:rgba(203,213,225,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 10px 26px rgba(15,23,42,.05)}
+html[data-theme="light"] .svgbox,html[data-theme="light"] .tree-stage{background-color:rgba(248,251,255,.78);background-image:radial-gradient(circle at 50% 20%,rgba(14,165,233,.10),transparent 58%),radial-gradient(circle at 50% 85%,rgba(16,185,129,.08),transparent 52%);border-color:rgba(203,213,225,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 10px 26px rgba(15,23,42,.05)}
 html[data-theme="light"] .n.on{fill:rgba(240,249,255,.94);stroke:#0284c7;stroke-width:1.4;filter:drop-shadow(0 4px 10px rgba(2,132,199,.16))}
 html[data-theme="light"] .n.win{fill:rgba(236,253,245,.96);stroke:#059669;stroke-width:1.6;filter:drop-shadow(0 4px 12px rgba(5,150,105,.20))}
 html[data-theme="light"] .n.bad{fill:rgba(254,242,242,.95);stroke:#dc2626;stroke-width:1.5;filter:drop-shadow(0 4px 10px rgba(220,38,38,.16))}
@@ -670,30 +670,24 @@ html[data-theme="light"] .a-beam.win{stroke:#059669;filter:drop-shadow(0 0 5px r
 html[data-theme="light"] .a-beam.bad{stroke:#dc2626;filter:drop-shadow(0 0 4px rgba(239,68,68,.7))}
 @media (prefers-reduced-motion: reduce){.amb-orb,.a-beam,.rh::before,.ai-trace[data-thinking="1"]::before{animation:none !important}.a-beam{display:none}}
 /* =====================================================================
-   v0.8.0 (A1 + B2): AURORA CORE HERO STAGE + ALL-STAGE MICRO-GLOW CARDS
-                     + 1.2s FULL-CARD AI REASONING CURTAIN
+   v0.8.1 (Clean Glass Hero + B1 Persistent 3-Phase Reasoning Trace)
+   Zero Dot-Matrix | Zero Unapproved Badges | Smooth All-Stage Surfaces
    ===================================================================== */
-@keyframes aiCoreOrbSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
 @keyframes livePulse{0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 0 0 rgba(52,211,153,.55)}60%{opacity:.85;transform:scale(1.12);box-shadow:0 0 0 6px rgba(52,211,153,0)}}
 @keyframes livePulseBlue{0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 0 0 rgba(56,189,248,.55)}60%{opacity:.85;transform:scale(1.12);box-shadow:0 0 0 6px rgba(56,189,248,0)}}
 @keyframes titleShimmer{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 @keyframes srcStaggerIn{from{opacity:0;transform:translateY(10px) scale(.985);filter:blur(3px)}to{opacity:1;transform:none;filter:blur(0)}}
 @keyframes ctaSheen{0%,72%{transform:translateX(-140%) skewX(-22deg)}100%{transform:translateX(260%) skewX(-22deg)}}
 @keyframes tapRippleAnim{from{opacity:.42;transform:scale(0)}to{opacity:0;transform:scale(1.35)}}
-@keyframes curtainProgFill{from{width:4%}to{width:100%}}
-@keyframes curtainRevealIn{from{opacity:0;transform:translateY(10px);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
-@keyframes stepDotPulse{0%,100%{opacity:.4;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
 @keyframes pillGlowPop{0%{transform:scale(.975)}55%{transform:scale(1.012)}100%{transform:scale(1)}}
+@keyframes b1TraceProgress{from{width:6%}to{width:100%}}
 
-/* A1: Aurora Core Hero Header (Unmissable First-Impression Stage) */
-.hero-header{position:relative;text-align:left;padding:14px 16px 13px;margin-bottom:10px;border-radius:22px;background:linear-gradient(180deg,rgba(15,23,42,.74),rgba(9,14,28,.86));background-image:radial-gradient(circle at 18% 0%,rgba(56,189,248,.22),transparent 54%),radial-gradient(circle at 86% 10%,rgba(129,140,248,.20),transparent 56%),radial-gradient(rgba(148,163,184,.18) 1px,transparent 1px);background-size:100% 100%,100% 100%,16px 16px;border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%);box-shadow:0 16px 42px rgba(2,6,23,.48),inset 0 1px 0 rgba(255,255,255,.18);overflow:hidden;animation:rise .36s ease}
-.hero-header::before{content:"";position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,rgba(56,189,248,.65),rgba(167,139,250,.55),rgba(52,211,153,.55),transparent);pointer-events:none}
-.hero-top-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+/* Clean Frosted Glass Hero Header (Zero Dot-Matrix) */
+.hero-header{position:relative;text-align:left;padding:14px 16px 13px;margin-bottom:10px;border-radius:22px;background:linear-gradient(180deg,rgba(15,23,42,.74),rgba(9,14,28,.86));background-image:radial-gradient(circle at 18% 0%,rgba(56,189,248,.18),transparent 56%),radial-gradient(circle at 86% 10%,rgba(129,140,248,.16),transparent 58%);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%);box-shadow:0 16px 42px rgba(2,6,23,.48),inset 0 1px 0 rgba(255,255,255,.18);overflow:hidden;animation:rise .32s ease}
+.hero-header::before{content:"";position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,rgba(56,189,248,.62),rgba(167,139,250,.50),rgba(52,211,153,.50),transparent);pointer-events:none}
+.hero-top-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .hero-header .theme-toggle-btn{position:static;flex-shrink:0}
-.ai-core-badge{display:inline-flex;align-items:center;gap:8px;padding:4px 11px 4px 6px;border-radius:99px;background:rgba(15,23,42,.72);border:1px solid rgba(56,189,248,.34);box-shadow:0 0 18px rgba(56,189,248,.16),inset 0 1px 0 rgba(255,255,255,.14)}
-.ai-core-orb{position:relative;width:16px;height:16px;border-radius:50%;background:conic-gradient(from 0deg,#38bdf8,#818cf8,#c084fc,#34d399,#38bdf8);animation:aiCoreOrbSpin 4.5s linear infinite;box-shadow:0 0 10px rgba(56,189,248,.55);flex-shrink:0}
-.ai-core-orb::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#091122}
-.hero-header .logo{font-size:.64rem;letter-spacing:2.4px;color:#bae6fd;opacity:1}
+.hero-header .logo{font-size:.66rem;letter-spacing:2.8px;color:#7dd3fc;opacity:.92}
 .hero-title{font-size:1.34rem;font-weight:800;letter-spacing:.35px;margin:0 0 9px;background:linear-gradient(110deg,#f8fafc 12%,#bae6fd 44%,#c7d2fe 70%,#a7f3d0 96%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:titleShimmer 9s ease-in-out infinite}
 @media (max-width:460px){.hero-title{font-size:1.22rem}}
 .hero-duty-pill{margin:0;padding:8px 11px;border-radius:13px;border-left-width:3px;display:flex;flex-direction:column;gap:2px}
@@ -702,13 +696,13 @@ html[data-theme="light"] .a-beam.bad{stroke:#dc2626;filter:drop-shadow(0 0 4px r
 .live-dot{width:8px;height:8px;border-radius:50%;background:#34d399;flex-shrink:0;animation:livePulse 2.2s ease-in-out infinite}
 .ward-duty-bar.duty-10d .live-dot{background:#38bdf8;animation-name:livePulseBlue}
 
-/* A1: Progress Track Leading Spark */
+/* Progress Track Leading Spark */
 .bar>div{position:relative}
 .bar>div::after{content:"";position:absolute;right:0;top:50%;width:10px;height:10px;border-radius:50%;background:#e0f2fe;transform:translate(40%,-50%);box-shadow:0 0 10px #38bdf8,0 0 16px #34d399}
 
-/* A1: Staggered Source Cards + Gradient Icon Medallions + Desktop Border Beam Hover */
+/* Staggered Source Cards + Gradient Icon Medallions */
 .p1-src-card{position:relative;overflow:hidden;gap:7px;padding:13px 14px;border-radius:16px;background:linear-gradient(180deg,rgba(15,23,42,.82),rgba(10,16,32,.9));transition:transform .16s cubic-bezier(.22,1,.36,1),border-color .18s ease,box-shadow .18s ease,background .18s ease}
-.p1-src-stagger{opacity:0;animation:srcStaggerIn .38s cubic-bezier(.22,1,.36,1) forwards;animation-delay:calc(var(--stagger-i, 0) * 55ms)}
+.p1-src-stagger{opacity:0;animation:srcStaggerIn .36s cubic-bezier(.22,1,.36,1) forwards;animation-delay:calc(var(--stagger-i, 0) * 50ms)}
 .p1-src-head{display:flex;align-items:center;gap:10px;width:100%}
 .p1-src-ico{width:34px;height:34px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-size:1.08rem;flex-shrink:0;border:1px solid rgba(255,255,255,.16);box-shadow:0 4px 12px rgba(2,6,23,.28),inset 0 1px 0 rgba(255,255,255,.26)}
 .p1-src-ico.src-ae{background:linear-gradient(135deg,rgba(244,63,94,.28),rgba(56,189,248,.26))}
@@ -723,7 +717,7 @@ html[data-theme="light"] .a-beam.bad{stroke:#dc2626;filter:drop-shadow(0 0 4px r
   .p1-src-card:hover .p1-src-chev{transform:translateX(3px);color:#7dd3fc}
 }
 
-/* A1: All-Stage Micro-Glow Tap Ripple & Selection Halo + Shimmering AI CTA Buttons */
+/* Micro-Glow Tap Ripple & Selection Halo + Shimmering CTA */
 .cs-pill,.btn,.cs-submit,.direct-assign-btn,.go,.tree-launch-btn,.doc-pick-btn,.opd-pick-btn{position:relative;overflow:hidden}
 .ai-tap-ripple{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(125,211,252,.55),rgba(129,140,248,.22) 55%,transparent 72%);animation:tapRippleAnim .48s cubic-bezier(.22,1,.36,1) forwards}
 .cs-pill.sel,.cs-pill.sel-ok,.cs-pill.sel-warn,.cs-pill.sel-bad,.p1-ex-chip.on{animation:pillGlowPop .24s ease}
@@ -733,35 +727,16 @@ html[data-theme="light"] .a-beam.bad{stroke:#dc2626;filter:drop-shadow(0 0 4px r
 .direct-assign-btn{border-radius:14px;box-shadow:0 8px 24px rgba(16,185,129,.16),inset 0 1px 0 rgba(255,255,255,.16)}
 .cs-submit:not(:disabled){border-radius:13px;box-shadow:0 8px 24px rgba(14,165,233,.26),inset 0 1px 0 rgba(255,255,255,.22)}
 
-/* B2: 1.2s Full-Card AI Reasoning Curtain */
-.curtain-hidden{display:none !important}
-.curtain-reveal-in{animation:curtainRevealIn .36s cubic-bezier(.22,1,.36,1) forwards}
-.ai-curtain{position:relative;margin:2px 0 6px;padding:18px 16px 14px;border-radius:20px;background:linear-gradient(155deg,rgba(15,23,42,.88),rgba(9,14,28,.94));border:1px solid rgba(125,211,252,.28);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);box-shadow:0 18px 46px rgba(2,6,23,.52),inset 0 1px 0 rgba(255,255,255,.16);cursor:pointer;overflow:hidden;animation:rise .24s ease;transition:opacity .2s ease,transform .2s ease}
-.ai-curtain::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.8px;background:conic-gradient(from var(--beam-angle),transparent 0deg,transparent 150deg,#38bdf8 220deg,#818cf8 275deg,#c084fc 315deg,#34d399 352deg,transparent 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;animation:borderBeamSpin 1.9s linear infinite;pointer-events:none}
-.ai-curtain.curtain-exit{opacity:0;transform:translateY(-8px) scale(.985)}
-.curtain-top{display:flex;align-items:center;gap:12px;margin-bottom:13px}
-.curtain-orb{position:relative;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;background:radial-gradient(circle,rgba(56,189,248,.22),rgba(129,140,248,.08) 70%)}
-.curtain-orb-ring{position:absolute;inset:0;border-radius:50%;padding:2.5px;background:conic-gradient(from 0deg,#38bdf8,#818cf8,#c084fc,#34d399,#38bdf8);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;animation:aiCoreOrbSpin 1.35s linear infinite}
-.curtain-orb-spark{font-size:1.05rem;color:#e0f2fe;text-shadow:0 0 12px rgba(56,189,248,.85);animation:aiSparkPulse .85s ease-in-out infinite}
-.curtain-hd{flex:1;min-width:0}
-.curtain-title{font-size:.94rem;font-weight:800;color:#f1f5f9;letter-spacing:.25px;line-height:1.3}
-.curtain-sub{font-size:.72rem;color:#94a3b8;margin-top:2px;line-height:1.35}
-.curtain-timer{font-size:.74rem;font-weight:700;color:#7dd3fc;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:3px 8px;border-radius:99px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.34);flex-shrink:0}
-.curtain-steps{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:7px}
-.curtain-step{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:11px;background:rgba(15,23,42,.56);border:1px solid rgba(148,163,184,.16);color:#94a3b8;font-size:.78rem;line-height:1.42;opacity:.52;transform:translateX(-4px);transition:opacity .22s ease,transform .22s ease,border-color .22s ease,background-color .22s ease,color .22s ease}
-.curtain-step.active{opacity:1;transform:none;border-color:rgba(56,189,248,.48);background:rgba(14,116,144,.22);color:#e0f2fe}
-.curtain-step.checked{opacity:1;transform:none;border-color:rgba(52,211,153,.45);background:rgba(16,185,129,.14);color:#ecfdf5}
-.curtain-step .cs-dot{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.76rem;font-weight:800;flex-shrink:0;margin-top:1px;background:rgba(148,163,184,.16);color:#94a3b8}
-.curtain-step.active .cs-dot{background:rgba(56,189,248,.22);color:#7dd3fc;animation:stepDotPulse .7s ease-in-out infinite}
-.curtain-step.checked .cs-dot{background:rgba(52,211,153,.24);color:#34d399;animation:none}
-.curtain-prog{height:3px;border-radius:99px;background:rgba(148,163,184,.2);overflow:hidden;margin-bottom:9px}
-.curtain-prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#818cf8,#34d399);animation:curtainProgFill 1.15s cubic-bezier(.22,1,.36,1) forwards}
-.curtain-skip{text-align:center;font-size:.71rem;color:#94a3b8;letter-spacing:.2px}
+/* B1: Persistent In-Place 3-Phase Reasoning Trace Bar (1.4s Progression + Live Step Counter) */
+.ai-trace-meta{display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
+.ai-trace-step{font-size:.66rem;font-weight:700;padding:1px 7px;border-radius:99px;background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.34);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.ai-trace[data-thinking="0"] .ai-trace-step{display:none}
+.ai-trace-bar{height:2px;width:100%;background:rgba(148,163,184,.14);overflow:hidden;display:none}
+.ai-trace[data-thinking="1"] .ai-trace-bar{display:block}
+.ai-trace-bar-fill{height:100%;background:linear-gradient(90deg,#38bdf8,#818cf8,#34d399);animation:b1TraceProgress 1.38s cubic-bezier(.22,1,.36,1) forwards}
 
-/* A1 + B2: Pearlescent VisionOS Light Mode Overrides */
-html[data-theme="light"] .hero-header{background:linear-gradient(180deg,rgba(255,255,255,.84),rgba(244,249,255,.76));background-image:radial-gradient(circle at 18% 0%,rgba(14,165,233,.16),transparent 54%),radial-gradient(circle at 86% 10%,rgba(99,102,241,.14),transparent 56%),radial-gradient(rgba(100,116,139,.20) 1px,transparent 1px);background-size:100% 100%,100% 100%,16px 16px;border-color:rgba(255,255,255,.94);box-shadow:0 16px 40px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.98)}
-html[data-theme="light"] .ai-core-badge{background:rgba(255,255,255,.86);border-color:rgba(2,132,199,.28);box-shadow:0 4px 12px rgba(2,132,199,.10),inset 0 1px 0 rgba(255,255,255,.98)}
-html[data-theme="light"] .ai-core-orb::after{background:#f8fafc}
+/* Light Mode Overrides (Zero Dot-Matrix) */
+html[data-theme="light"] .hero-header{background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(244,249,255,.78));background-image:radial-gradient(circle at 18% 0%,rgba(14,165,233,.13),transparent 56%),radial-gradient(circle at 86% 10%,rgba(99,102,241,.11),transparent 58%);border-color:rgba(255,255,255,.94);box-shadow:0 16px 40px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.98)}
 html[data-theme="light"] .hero-header .logo{color:#0369a1}
 html[data-theme="light"] .hero-title{background:linear-gradient(110deg,#0f172a 10%,#0369a1 45%,#4f46e5 74%,#059669 98%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 html[data-theme="light"] .p1-src-card{background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(248,251,255,.80));border-color:rgba(148,163,184,.30)}
@@ -777,20 +752,10 @@ html[data-theme="light"] .p1-src-chev{color:#94a3b8}
   html[data-theme="light"] .p1-src-card:hover .p1-src-chev{color:#0284c7}
 }
 html[data-theme="light"] .ai-tap-ripple{background:radial-gradient(circle,rgba(2,132,199,.32),rgba(99,102,241,.16) 55%,transparent 72%)}
-html[data-theme="light"] .ai-curtain{background:linear-gradient(155deg,rgba(255,255,255,.92),rgba(241,247,255,.88));border-color:rgba(14,165,233,.28);box-shadow:0 18px 42px rgba(15,23,42,.10),inset 0 1px 0 rgba(255,255,255,.98)}
-html[data-theme="light"] .curtain-orb{background:radial-gradient(circle,rgba(14,165,233,.16),rgba(99,102,241,.06) 70%)}
-html[data-theme="light"] .curtain-orb-spark{color:#0284c7;text-shadow:0 0 10px rgba(14,165,233,.45)}
-html[data-theme="light"] .curtain-title{color:#0f172a}
-html[data-theme="light"] .curtain-sub,html[data-theme="light"] .curtain-skip{color:#64748b}
-html[data-theme="light"] .curtain-timer{background:#e0f2fe;border-color:#7dd3fc;color:#0369a1}
-html[data-theme="light"] .curtain-step{background:rgba(248,250,252,.86);border-color:#e2e8f0;color:#64748b}
-html[data-theme="light"] .curtain-step.active{background:#f0f9ff;border-color:#38bdf8;color:#0c4a6e}
-html[data-theme="light"] .curtain-step.checked{background:#ecfdf5;border-color:#6ee7b7;color:#065f46}
-html[data-theme="light"] .curtain-step.active .cs-dot{background:#e0f2fe;color:#0284c7}
-html[data-theme="light"] .curtain-step.checked .cs-dot{background:#d1fae5;color:#059669}
-html[data-theme="light"] .curtain-prog{background:#e2e8f0}
+html[data-theme="light"] .ai-trace-step{background:#e0f2fe;color:#0369a1;border-color:#7dd3fc}
+html[data-theme="light"] .ai-trace-bar{background:#e2e8f0}
 
-@media (prefers-reduced-motion: reduce){.ai-core-orb,.live-dot,.hero-title,.p1-src-stagger,.cs-submit::after,.direct-assign-btn::after,.go::after,.tree-launch-btn::after,.ai-curtain::before,.curtain-orb-ring,.curtain-orb-spark,.curtain-prog-fill,.curtain-reveal-in{animation:none !important;opacity:1 !important;filter:none !important;transform:none !important}}
+@media (prefers-reduced-motion: reduce){.live-dot,.hero-title,.p1-src-stagger,.cs-submit::after,.direct-assign-btn::after,.go::after,.tree-launch-btn::after,.ai-trace-bar-fill{animation:none !important;opacity:1 !important;filter:none !important;transform:none !important}}
 </style>
 <!-- 早期錯誤守衛：攔截執行期異常並顯示於頁頂紅框，確保主程式永不靜默失效 -->
 <script>
@@ -839,13 +804,10 @@ window.onerror = function(msg, src, line) {
 <div class="wrap">
   <header class="hero-header" id="heroHeader">
     <div class="hero-top-row">
-      <div class="ai-core-badge" aria-hidden="true">
-        <span class="ai-core-orb"></span>
-        <span class="logo">KPOU CLINICAL AI ENGINE</span>
-      </div>
+      <div class="logo">KPOU admission checker</div>
       <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleColorTheme()" aria-label="切換日間／夜間主題">☀️ 日間</button>
     </div>
-    <h1 id="appTitle" class="hero-title">Admission 簡易覆檢工具 v0.8.0</h1>
+    <h1 id="appTitle" class="hero-title">Admission 簡易覆檢工具 v0.8.1</h1>
     <div id="wardDutyBanner" class="ward-duty-bar hero-duty-pill"></div>
   </header>
   <div class="warn"><span>ℹ️ 僅供輔助覆檢，臨床決定請參照相關 Guidelines 及 CL notes</span></div>
@@ -1029,160 +991,6 @@ function clearAiTraceTimers() {
   while (aiTraceTimers.length) {
     clearTimeout(aiTraceTimers.pop());
   }
-  if (typeof clearAiCurtainRegistry === "function") clearAiCurtainRegistry();
-}
-
-/* --- v0.8.0 (B2): 1.2s Full-Card AI Reasoning Curtain + Instant Click-to-Skip --- */
-const aiCurtainRegistry = {};
-
-function pickCurtainAuditLines(trace, fallbackLines) {
-  const srcItems = (trace && Array.isArray(trace.items)) ? trace.items : [];
-  const chosen = [];
-  if (srcItems.length >= 3) {
-    chosen.push(srcItems[0]);
-    chosen.push(srcItems[Math.floor(srcItems.length / 2)]);
-    chosen.push(srcItems[srcItems.length - 1]);
-  } else if (srcItems.length > 0) {
-    srcItems.forEach(it => chosen.push(it));
-  }
-  const defaults = fallbackLines || [
-    { status: "ok", text: "正在識別入院來源與病人分流條件" },
-    { status: "ok", text: "正在比對聯網歸屬與臨床例外準則" },
-    { status: "ok", text: "已驗證零衝突，準備生成視覺化規則樹" }
-  ];
-  while (chosen.length < 3) {
-    chosen.push(defaults[chosen.length] || defaults[defaults.length - 1]);
-  }
-  return chosen.slice(0, 3);
-}
-
-function renderAiCurtainHtml(opts) {
-  const cfg = opts || {};
-  const id = cfg.id || "aiCurtain";
-  const title = cfg.title || "AI 臨床規則引擎深度核對中…";
-  const sub = cfg.sub || "確定性規則覆檢｜零幻覺驗證";
-  const steps = pickCurtainAuditLines(cfg.trace, cfg.fallbackLines);
-  const rowsHtml = steps.map((st, idx) =>
-    `<li class="curtain-step" data-cstep="${idx}">
-      <span class="cs-dot" aria-hidden="true">◌</span>
-      <span class="cs-txt">${escapeHtml(st.text || "")}</span>
-    </li>`
-  ).join("");
-  return `<div class="ai-curtain" id="${escapeHtml(id)}" role="status" aria-live="polite" onclick="skipAiCurtain('${escapeHtml(id)}')">
-    <div class="curtain-top">
-      <div class="curtain-orb" aria-hidden="true"><span class="curtain-orb-ring"></span><span class="curtain-orb-spark">✦</span></div>
-      <div class="curtain-hd">
-        <div class="curtain-title">${escapeHtml(title)}</div>
-        <div class="curtain-sub">${escapeHtml(sub)}</div>
-      </div>
-      <span class="curtain-timer" data-ctimer>0.0s</span>
-    </div>
-    <ul class="curtain-steps">${rowsHtml}</ul>
-    <div class="curtain-prog"><div class="curtain-prog-fill"></div></div>
-    <div class="curtain-skip">輕點幕布任意處立即顯示結果 ›</div>
-  </div>`;
-}
-
-function clearAiCurtainRegistry() {
-  Object.keys(aiCurtainRegistry).forEach(k => {
-    const rec = aiCurtainRegistry[k];
-    if (rec && rec.interval) clearInterval(rec.interval);
-    if (rec && Array.isArray(rec.timers)) rec.timers.forEach(t => clearTimeout(t));
-    delete aiCurtainRegistry[k];
-  });
-}
-
-function skipAiCurtain(id) {
-  const rec = aiCurtainRegistry[id];
-  if (!rec || rec.done) return;
-  rec.done = true;
-  if (rec.interval) { clearInterval(rec.interval); rec.interval = null; }
-  if (Array.isArray(rec.timers)) { rec.timers.forEach(t => clearTimeout(t)); rec.timers = []; }
-  delete aiCurtainRegistry[id];
-  const el = document.getElementById(id);
-  if (el) {
-    el.classList.add("curtain-done");
-    el.style.display = "none";
-  }
-  if (typeof rec.onReveal === "function") rec.onReveal({ skipped: true });
-}
-
-function runAiCurtainSequence(id, opts) {
-  const cfg = opts || {};
-  const durationMs = typeof cfg.durationMs === "number" ? cfg.durationMs : 1200;
-  const el = document.getElementById(id);
-  const reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  if (!el || cfg.instant || reducedMotion) {
-    if (el) el.style.display = "none";
-    if (typeof cfg.onReveal === "function") cfg.onReveal({ skipped: true });
-    return;
-  }
-
-  // Cancel any existing curtain with same id
-  if (aiCurtainRegistry[id]) {
-    const old = aiCurtainRegistry[id];
-    if (old.interval) clearInterval(old.interval);
-    if (Array.isArray(old.timers)) old.timers.forEach(t => clearTimeout(t));
-    delete aiCurtainRegistry[id];
-  }
-
-  const rec = { done: false, timers: [], interval: null, onReveal: cfg.onReveal };
-  aiCurtainRegistry[id] = rec;
-
-  const timerEl = el.querySelector("[data-ctimer]");
-  const stepEls = Array.from(el.querySelectorAll(".curtain-step"));
-  const t0 = Date.now();
-
-  if (stepEls[0]) stepEls[0].classList.add("active");
-
-  rec.interval = setInterval(() => {
-    if (rec.done || !document.contains(el)) {
-      clearInterval(rec.interval);
-      rec.interval = null;
-      return;
-    }
-    const sec = Math.min(durationMs / 1000, (Date.now() - t0) / 1000);
-    if (timerEl) timerEl.textContent = sec.toFixed(1) + "s";
-  }, 80);
-
-  const marks = [Math.round(durationMs * 0.24), Math.round(durationMs * 0.56), Math.round(durationMs * 0.84)];
-  marks.forEach((ms, idx) => {
-    const tm = setTimeout(() => {
-      if (rec.done || !document.contains(el)) return;
-      const cur = stepEls[idx];
-      if (cur) {
-        cur.classList.remove("active");
-        cur.classList.add("checked");
-        const dot = cur.querySelector(".cs-dot");
-        if (dot) dot.textContent = "✓";
-      }
-      if (stepEls[idx + 1]) stepEls[idx + 1].classList.add("active");
-    }, ms);
-    rec.timers.push(tm);
-    aiTraceTimers.push(tm);
-  });
-
-  const tExit = setTimeout(() => {
-    if (rec.done || !document.contains(el)) return;
-    if (timerEl) timerEl.textContent = (durationMs / 1000).toFixed(1) + "s";
-    el.classList.add("curtain-exit");
-  }, Math.max(0, durationMs - 140));
-  rec.timers.push(tExit);
-  aiTraceTimers.push(tExit);
-
-  const tFin = setTimeout(() => {
-    if (rec.done) return;
-    rec.done = true;
-    if (rec.interval) { clearInterval(rec.interval); rec.interval = null; }
-    delete aiCurtainRegistry[id];
-    if (document.contains(el)) {
-      el.classList.add("curtain-done");
-      el.style.display = "none";
-    }
-    if (typeof rec.onReveal === "function") rec.onReveal({ skipped: false });
-  }, durationMs + 60);
-  rec.timers.push(tFin);
-  aiTraceTimers.push(tFin);
 }
 
 /* --- v0.8.0 (A1): Lightweight GPU Micro-Glow Tap Ripple on Interactive Cards & Buttons --- */
@@ -1258,7 +1066,7 @@ function buildStreamableHtml(text, opts) {
 
 function buildPart1ReasoningTrace(res) {
   const items = [];
-  if (!res) return { phase1: "正在核對收症指引…", phase2: "正在確認聯網歸屬…", summaryText: "已完成收症覆檢（1.2s）", items };
+  if (!res) return { phase1: "正在比對入院來源與聯網分區…", phase2: "正在核對例外條款與舊症紀錄…", phase3: "已完成交叉驗證，整理分流規則樹…", summaryText: "已完成收症覆檢（1.4s）", items };
   const chain = Array.isArray(res.chainSteps) ? res.chainSteps : [];
   let exclCnt = 0;
   chain.forEach(st => {
@@ -1280,9 +1088,10 @@ function buildPart1ReasoningTrace(res) {
   items.push({ status: res.type === "Refer" ? "warn" : "ok", text: destLbl });
   const checkedCnt = Math.max(1, items.length);
   return {
-    phase1: "正在比對聯網分區與例外條款…",
-    phase2: "正在驗證接收醫院及病歷歸屬…",
-    summaryText: `已核對 ${checkedCnt} 項臨床準則${exclCnt ? `・排除 ${exclCnt} 項例外` : ""}（1.2s）`,
+    phase1: "正在比對入院來源與聯網分區…",
+    phase2: "正在核對例外條款、28 日規則與門診紀錄…",
+    phase3: "已完成交叉驗證，正在呈現收症規則樹…",
+    summaryText: `已核對 ${checkedCnt} 項臨床準則${exclCnt ? `・排除 ${exclCnt} 項例外` : ""}（1.4s）`,
     items
   };
 }
@@ -1337,9 +1146,10 @@ function buildAssignReasoningTrace(state, r) {
   }
 
   return {
-    phase1: "正在核對三層編症次序與代收規則…",
-    phase2: "正在驗證 Team +1、Rota 名額與專責護士…",
-    summaryText: `已核對 ${items.length} 項編症規則${exclCnt ? `・排除／豁免 ${exclCnt} 項` : ""}（1.2s）`,
+    phase1: "正在核對個案門檻與三層編症次序…",
+    phase2: "正在比對 OPD 代收、Team +1 與 Rota 名額…",
+    phase3: "正在核對醫生休假規則與專責護士優先序…",
+    summaryText: `已核對 ${items.length} 項編症規則${exclCnt ? `・排除／豁免 ${exclCnt} 項` : ""}（1.4s）`,
     items
   };
 }
@@ -1352,11 +1162,12 @@ function renderReasoningTraceHtml(trace, id, opts) {
     `<li class="ai-trace-item ${escapeHtml(it.status || "ok")}"><span class="at-ico">${icoMap[it.status] || "✓"}</span><span>${escapeHtml(it.text)}</span></li>`
   ).join("");
   const initLabel = instant ? trace.summaryText : trace.phase1;
-  return `<div class="ai-trace" id="${escapeHtml(id)}" data-thinking="${instant ? "0" : "1"}" data-phase2="${escapeHtml(trace.phase2 || "")}" data-summary="${escapeHtml(trace.summaryText || "")}">
+  return `<div class="ai-trace" id="${escapeHtml(id)}" data-thinking="${instant ? "0" : "1"}" data-phase2="${escapeHtml(trace.phase2 || "")}" data-phase3="${escapeHtml(trace.phase3 || "")}" data-summary="${escapeHtml(trace.summaryText || "")}">
     <button type="button" class="ai-trace-hd" aria-expanded="false" onclick="toggleAiTrace(this)">
       <span class="ai-trace-left"><span class="ai-spark">${instant ? "✓" : "✦"}</span><span class="ai-trace-lbl">${escapeHtml(initLabel)}</span></span>
-      <span class="ai-trace-chev">▾</span>
+      <span class="ai-trace-meta"><span class="ai-trace-step">1/3</span><span class="ai-trace-chev">▾</span></span>
     </button>
+    <div class="ai-trace-bar"><div class="ai-trace-bar-fill"></div></div>
     <div class="ai-trace-body"><ul class="ai-trace-list">${listHtml}</ul></div>
   </div>`;
 }
@@ -1390,7 +1201,8 @@ function skipAiStream(boxEl) {
 
 function startAiThinkingAndStream(scopeEl, opts) {
   if (!scopeEl) return;
-  const instant = !!(opts && opts.instant);
+  const reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const instant = !!(opts && opts.instant) || reducedMotion;
   const traces = scopeEl.querySelectorAll('.ai-trace[data-thinking="1"]');
   const streams = scopeEl.querySelectorAll('.ai-stream-box:not(.ai-stream-done)');
   if (instant) {
@@ -1399,22 +1211,30 @@ function startAiThinkingAndStream(scopeEl, opts) {
     return;
   }
   traces.forEach(tr => {
+    const stepBadge = tr.querySelector(".ai-trace-step");
     const t1 = setTimeout(() => {
       if (!document.contains(tr) || tr.getAttribute("data-thinking") !== "1") return;
       const lb = tr.querySelector(".ai-trace-lbl");
       if (lb && tr.dataset.phase2) lb.textContent = tr.dataset.phase2;
-    }, 210);
+      if (stepBadge) stepBadge.textContent = "2/3";
+    }, 460);
     const t2 = setTimeout(() => {
+      if (!document.contains(tr) || tr.getAttribute("data-thinking") !== "1") return;
+      const lb = tr.querySelector(".ai-trace-lbl");
+      if (lb && tr.dataset.phase3) lb.textContent = tr.dataset.phase3;
+      if (stepBadge) stepBadge.textContent = "3/3";
+    }, 940);
+    const t3 = setTimeout(() => {
       if (!document.contains(tr)) return;
       finishAiTraceElement(tr);
-    }, 450);
-    aiTraceTimers.push(t1, t2);
+    }, 1400);
+    aiTraceTimers.push(t1, t2, t3);
   });
   streams.forEach(box => {
-    const t3 = setTimeout(() => {
+    const t4 = setTimeout(() => {
       if (document.contains(box)) box.classList.add("ai-stream-done");
-    }, 1080);
-    aiTraceTimers.push(t3);
+    }, 1500);
+    aiTraceTimers.push(t4);
   });
 }
 
@@ -2891,9 +2711,9 @@ function finishPart1Result(res, opts) {
 
   const whyCls = type === "KPOU" ? "win" : (type === "Refer" ? "bad" : "");
   const p1Trace = buildPart1ReasoningTrace(res);
-  const traceHtml = renderReasoningTraceHtml(p1Trace, "p1AiTrace", { instant: true });
+  const traceHtml = renderReasoningTraceHtml(p1Trace, "p1AiTrace", { instant });
   const whyBoxHtml = why
-    ? `<div class="p1-why-box ${whyCls} ai-stream-box${instant ? " ai-stream-done" : ""}" id="p1WhyBox" data-trace-id="p1AiTrace" onclick="skipAiStream(this)"><b>分流說明：</b>${buildStreamableHtml(why, { instant, startSec: 0.12, totalSec: 0.68 })}<span class="ai-stream-hint">（輕點即顯全文）</span></div>`
+    ? `<div class="p1-why-box ${whyCls} ai-stream-box${instant ? " ai-stream-done" : ""}" id="p1WhyBox" data-trace-id="p1AiTrace" onclick="skipAiStream(this)"><b>分流說明：</b>${buildStreamableHtml(why, { instant, startSec: 0.25, totalSec: 0.85 })}<span class="ai-stream-hint">（輕點即顯全文）</span></div>`
     : "";
   const retentionHtml = (type === "KPOU" && res && res.default2YrReminder && typeof ADMISSION_RULES !== "undefined" && ADMISSION_RULES.default2YrReminder)
     ? `<div class="p1-retention-note">★ 提示：${escapeHtml(ADMISSION_RULES.default2YrReminder)}</div>`
@@ -2901,71 +2721,43 @@ function finishPart1Result(res, opts) {
 
   const builtSvg = buildPart1SourceTreeSvg(res, { instant });
   const tbTitle = `✦ ${builtSvg.sourceTitle || "收症規則樹"}`;
-  const curtainHtml = instant ? "" : renderAiCurtainHtml({
-    id: "p1AiCurtain",
-    title: "AI 臨床收症規則深度核對中…",
-    sub: "逐項覆檢聯網分區、舊症紀錄與特別例外（零幻覺規則引擎）",
-    trace: p1Trace
-  });
 
   document.getElementById("app").innerHTML = `
-  ${curtainHtml}
-  <div class="ai-result-stage${instant ? "" : " curtain-hidden"}" id="p1ResultStage">
-    <div class="rh ${type}"><div class="tag">RESULT</div><div style="font-size:1.8rem;margin-top:6px">${icon}</div><div class="rt">${escapeHtml(title)}</div><div class="ts">${escapeHtml(ts)} HKT</div></div>
-    ${traceHtml}${whyBoxHtml}${retentionHtml}
-    <div><span class="tree-hdr-pill" id="p1TreeTitle">${escapeHtml(tbTitle)}</span></div>
-    <div class="svgbox"><div class="svgcam" id="svgcam">${instant ? builtSvg.svg : ""}</div></div>
-    ${type === "KPOU" ? '<div class="kpou-hint" id="kpouHint">▲ 點擊 <b>KPOU</b> 進入編症檢查模式（支援滾輪／雙指縮放）</div>' : ""}
-    <div id="assignPanel" class="assign-wrap" style="display:none"></div>
-    <div class="path"><b>決策路徑</b>${pathHtml}</div>
-    <div class="navrow" style="margin-bottom:8px">${part1Form && part1Form.source ? '<button type="button" class="back" onclick="goBack()" style="flex:1">← 返回修改剛才條件</button>' : ""}</div>
-    <div class="actions"><button type="button" class="go" onclick="reset()">重新檢查另一個案</button></div>
-  </div>`;
+  <div class="rh ${type}"><div class="tag">RESULT</div><div style="font-size:1.8rem;margin-top:6px">${icon}</div><div class="rt">${escapeHtml(title)}</div><div class="ts">${escapeHtml(ts)} HKT</div></div>
+  ${traceHtml}${whyBoxHtml}${retentionHtml}
+  <div><span class="tree-hdr-pill" id="p1TreeTitle">${escapeHtml(tbTitle)}</span></div>
+  <div class="svgbox"><div class="svgcam" id="svgcam">${builtSvg.svg}</div></div>
+  ${type === "KPOU" ? '<div class="kpou-hint" id="kpouHint">▲ 點擊 <b>KPOU</b> 進入編症檢查模式（支援滾輪／雙指縮放）</div>' : ""}
+  <div id="assignPanel" class="assign-wrap" style="display:none"></div>
+  <div class="path"><b>決策路徑</b>${pathHtml}</div>
+  <div class="navrow" style="margin-bottom:8px">${part1Form && part1Form.source ? '<button type="button" class="back" onclick="goBack()" style="flex:1">← 返回修改剛才條件</button>' : ""}</div>
+  <div class="actions"><button type="button" class="go" onclick="reset()">重新檢查另一個案</button></div>`;
 
   const app = document.getElementById("app");
-  const stage = document.getElementById("p1ResultStage");
   const svgbox = app.querySelector(".svgbox"), svgcam = document.getElementById("svgcam");
   mapPanZoom.setEnabled(false);
   mapPanZoom.reset();
-
-  const revealP1Stage = (revOpts) => {
-    if (!document.contains(app)) return;
-    const isSkipped = !!(revOpts && revOpts.skipped);
-    if (stage) {
-      stage.classList.remove("curtain-hidden");
-      if (!instant) stage.classList.add("curtain-reveal-in");
-    }
-    const freshSvg = instant ? builtSvg : buildPart1SourceTreeSvg(res, { instant: isSkipped });
-    if (svgcam && !instant) svgcam.innerHTML = freshSvg.svg;
-    if (svgbox) {
-      const svg = svgbox.querySelector("svg");
-      if (svg) { svg.style.width = "100%"; svg.style.height = "auto"; svg.style.maxWidth = "100%"; svg.style.pointerEvents = "none"; }
-      fitAllSvgTexts(svgbox);
-      mapPanZoom.bind(svgbox, svgcam);
-    }
-    startAiThinkingAndStream(stage || app, { instant: instant || isSkipped });
-    if (instant || isSkipped) {
-      mapPanZoom.setEnabled(true);
-      if (type === "KPOU" && typeof activateKpouTrigger === "function") activateKpouTrigger();
-      return;
-    }
-    const arriveAt = freshSvg.arriveAt || 0;
-    mapZoomUnlockTimer = setTimeout(() => { mapZoomUnlockTimer = null; mapPanZoom.setEnabled(true); }, Math.max(0, (arriveAt + 0.35) * 1000));
-    if (type === "KPOU" && typeof activateKpouTrigger === "function") {
-      kpouUnlockTimer = setTimeout(() => { kpouUnlockTimer = null; activateKpouTrigger(); }, Math.max(0, (arriveAt + 0.30) * 1000));
-    }
-  };
-
+  if (svgbox) {
+    const svg = svgbox.querySelector("svg");
+    if (svg) { svg.style.width = "100%"; svg.style.height = "auto"; svg.style.maxWidth = "100%"; svg.style.pointerEvents = "none"; }
+    fitAllSvgTexts(svgbox);
+    mapPanZoom.bind(svgbox, svgcam);
+  }
+  startAiThinkingAndStream(app, { instant });
   if (instant) {
-    revealP1Stage({ skipped: true });
+    mapPanZoom.setEnabled(true);
+    if (type === "KPOU" && typeof activateKpouTrigger === "function") activateKpouTrigger();
     saveSessionProgress();
     return;
   }
-
   if (app && typeof app.scrollIntoView === "function") {
     app.scrollIntoView({ block: "start", behavior: "smooth" });
   }
-  runAiCurtainSequence("p1AiCurtain", { durationMs: 1200, instant: false, onReveal: revealP1Stage });
+  const arriveAt = builtSvg.arriveAt || 0;
+  mapZoomUnlockTimer = setTimeout(() => { mapZoomUnlockTimer = null; mapPanZoom.setEnabled(true); }, Math.max(0, (arriveAt + 0.35) * 1000));
+  if (type === "KPOU" && typeof activateKpouTrigger === "function") {
+    kpouUnlockTimer = setTimeout(() => { kpouUnlockTimer = null; activateKpouTrigger(); }, Math.max(0, (arriveAt + 0.30) * 1000));
+  }
   saveSessionProgress();
 }
 
@@ -3002,7 +2794,7 @@ function reset() {
 const ROSTER_META = {
   moTableDate: "2026-07",
   rotaListDate: "10/8/2026",
-  version: "v0.8.0",
+  version: "v0.8.1",
   staleMonths: 6
 };
 
@@ -5636,9 +5428,6 @@ function closeLeaveModal() { closeModalById("leaveModalBg"); }
 function closeNurseLeaveModal() { closeModalById("nurseLeaveModalBg"); }
 function closeTreeModal() {
   clearAiTraceTimers();
-  const st = document.getElementById("treeStage"), cards = document.getElementById("treeCardsWrap");
-  if (st) st.classList.remove("curtain-hidden");
-  if (cards) cards.classList.remove("curtain-hidden");
   closeModalById("treeModalBg");
 }
 function closeSelfTestModal() { closeModalById("selftestModalBg"); }
@@ -7274,57 +7063,25 @@ function buildAssignTierTreeSvg(r, opts) {
 }
 
 function renderTreeModalContent(opts) {
-  const st = document.getElementById("treeStage"), cam = document.getElementById("treeCam"), cards = document.getElementById("treeCardsWrap"), exp = document.getElementById("treeExplainWrap");
+  const cam = document.getElementById("treeCam"), cards = document.getElementById("treeCardsWrap"), exp = document.getElementById("treeExplainWrap");
   if (!cam || !cards || !assignState) return;
   clearAiTraceTimers();
   const instant = !!(opts && opts.instant);
   const r = computeAssignResult();
-  const aTrace = buildAssignReasoningTrace(assignState, r);
-
-  const revealTreeStage = (revOpts) => {
-    if (!assignState) return;
-    const isSkipped = !!(revOpts && revOpts.skipped);
-    const useInstant = instant || isSkipped;
-    const built = buildAssignTierTreeSvg(r, { instant: useInstant });
-    if (exp) {
-      const traceHtml = renderReasoningTraceHtml(aTrace, "treeAiTrace", { instant: true });
-      const explainHtml = r.plainSummary
-        ? `<div class="tree-explain-box ai-stream-box${useInstant ? " ai-stream-done" : ""}" id="treeModalExplainBox" data-trace-id="treeAiTrace" onclick="skipAiStream(this)"><b>編症說明：</b>${buildStreamableHtml(r.plainSummary, { instant: useInstant, startSec: 0.12, totalSec: 0.68 })}<span class="ai-stream-hint">（輕點即顯全文）</span></div>`
-        : "";
-      exp.innerHTML = traceHtml + explainHtml;
-      startAiThinkingAndStream(exp, { instant: useInstant });
-    }
-    if (st) {
-      st.classList.remove("curtain-hidden");
-      if (!instant) st.classList.add("curtain-reveal-in");
-    }
-    cards.classList.remove("curtain-hidden");
-    cam.innerHTML = built.svg;
-    fitAllSvgTexts(cam);
-    requestAnimationFrame(() => fitAllSvgTexts(cam));
-    cards.innerHTML = buildTreeResultCards(r, useInstant ? 0 : built.endArrive);
-  };
-
-  if (instant) {
-    revealTreeStage({ skipped: true });
-    return;
-  }
-
-  if (st) { st.classList.remove("curtain-reveal-in"); st.classList.add("curtain-hidden"); }
-  cards.classList.add("curtain-hidden");
-  cam.innerHTML = "";
-  cards.innerHTML = "";
+  const built = buildAssignTierTreeSvg(r, { instant });
   if (exp) {
-    exp.innerHTML = renderAiCurtainHtml({
-      id: "treeAiCurtain",
-      title: "AI 三層編症規則深度核對中…",
-      sub: "核對三層優先次序、OPD 代收、Team +1 與專責護士資格",
-      trace: aTrace
-    });
-    runAiCurtainSequence("treeAiCurtain", { durationMs: 1200, instant: false, onReveal: revealTreeStage });
-  } else {
-    revealTreeStage({ skipped: true });
+    const aTrace = buildAssignReasoningTrace(assignState, r);
+    const traceHtml = renderReasoningTraceHtml(aTrace, "treeAiTrace", { instant });
+    const explainHtml = r.plainSummary
+      ? `<div class="tree-explain-box ai-stream-box${instant ? " ai-stream-done" : ""}" id="treeModalExplainBox" data-trace-id="treeAiTrace" onclick="skipAiStream(this)"><b>編症說明：</b>${buildStreamableHtml(r.plainSummary, { instant, startSec: 0.25, totalSec: 0.85 })}<span class="ai-stream-hint">（輕點即顯全文）</span></div>`
+      : "";
+    exp.innerHTML = traceHtml + explainHtml;
+    startAiThinkingAndStream(exp, { instant });
   }
+  cam.innerHTML = built.svg;
+  fitAllSvgTexts(cam);
+  requestAnimationFrame(() => fitAllSvgTexts(cam));
+  cards.innerHTML = buildTreeResultCards(r, instant ? 0 : built.endArrive);
 }
 
 function openTreeModal() {
@@ -10315,48 +10072,42 @@ function runKpouSelfTestSuite() {
       }
     });
 
-    test("v0.8.0 驗收：A1 極光核心首屏＋全程微光卡片、B2 1.2 秒全卡 AI 推理幕布過場與一鍵秒跳過", () => {
-      assertEq(ROSTER_META.version, "v0.8.0", "ROSTER_META.version 須升至 v0.8.0");
+    test("v0.8.1 驗收：還原乾淨標題、徹底移除所有點陣底紋、改為 B1 樹狀圖頂部 1.4 秒三段常駐思考條", () => {
+      assertEq(ROSTER_META.version, "v0.8.1", "ROSTER_META.version 須升至 v0.8.1");
 
-      // 1) A1 Hero Header & Aurora Core Badge + Integrated Live Duty Pill
+      // 1) Clean header restored (no unapproved badge/title) & zero dot-matrix backgrounds in CSS
       const hero = document.getElementById("heroHeader");
-      assert(!!hero && !!hero.querySelector(".ai-core-orb") && !!hero.querySelector("#appTitle.hero-title"), "首屏須具 A1 極光核心標章與漸層標題");
-      const dutyEl = document.getElementById("wardDutyBanner");
-      assert(!!dutyEl && hero.contains(dutyEl) && dutyEl.classList.contains("hero-duty-pill"), "今日收症日提示須整合進首屏玻璃膠囊");
+      assert(!!hero && !hero.textContent.includes("CLINICAL AI ENGINE") && !hero.querySelector(".ai-core-orb"), "頁頂不可含未經批准之英文標語或裝飾球");
+      assert(hero.textContent.includes("KPOU admission checker"), "頁頂須還原 KPOU admission checker 標示");
+      const stylesText = Array.from(document.querySelectorAll("style")).map(s => s.textContent).join("\n");
+      assert(!stylesText.includes("16px 16px") && !stylesText.includes("1px,transparent 1px"), "全頁 CSS 不可殘留任何點陣圖底紋");
 
-      // 2) A1 Staggered source cards with gradient icon medallions (verify markup via pure render check if on home or check PART1_SOURCES)
-      const srcHost = document.createElement("div");
-      srcHost.style.display = "none";
+      // 2) B2 curtain completely removed; B1 3-phase reasoning trace persists in place above explanation & rule tree
+      assertEq(typeof renderAiCurtainHtml, "undefined", "B2 幕布函式須已移除");
       const rP1 = evaluatePart1Admission({ source: "AE", hospital: "QEH", ageGroup: "ADULT", hasHkid: "YES", mhsStatus: "KNOWN", within1Yr: "YES", clinic: "KHPC" });
       const tP1 = buildPart1ReasoningTrace(rP1);
-      assert(tP1.summaryText.includes("1.2s"), "Part 1 思考摘要須對齊 1.2s 推理幕布");
+      assert(!!tP1.phase1 && !!tP1.phase2 && !!tP1.phase3 && tP1.summaryText.includes("1.4s"), "B1 思考軌跡須具備 3 段進度與 1.4s 摘要");
 
-      // 3) B2 Full-Card AI Reasoning Curtain: 3 real audit lines + click-to-skip immediate reveal
-      const lines3 = pickCurtainAuditLines(tP1);
-      assertEq(lines3.length, 3, "AI 推理幕布須萃取 3 項真實臨床核對步驟");
-      srcHost.innerHTML = renderAiCurtainHtml({ id: "__test_b2_curtain", title: "測試核對中…", trace: tP1 });
-      document.body.appendChild(srcHost);
+      const host = document.createElement("div");
+      host.style.display = "none";
+      host.innerHTML = renderReasoningTraceHtml(tP1, "__test_b1_trace", { instant: false })
+        + `<div class="p1-why-box ai-stream-box" id="__test_b1_stream" data-trace-id="__test_b1_trace">說明</div>`;
+      document.body.appendChild(host);
       try {
-        const cEl = document.getElementById("__test_b2_curtain");
-        assert(!!cEl && cEl.querySelectorAll(".curtain-step").length === 3 && !!cEl.querySelector(".curtain-orb-ring"), "推理幕布須渲染旋轉極光球與 3 行核對進度");
-        let revealed = false, skippedFlag = false;
-        runAiCurtainSequence("__test_b2_curtain", {
-          durationMs: 1200,
-          instant: false,
-          onReveal: info => { revealed = true; skippedFlag = !!(info && info.skipped); }
-        });
-        // Even if OS prefers-reduced-motion auto-skips, calling skipAiCurtain must be safe and yield revealed=true
-        skipAiCurtain("__test_b2_curtain");
-        assert(revealed === true && skippedFlag === true, "點擊幕布須即時跳過等待並觸發結果顯示");
-        assertEq(cEl.style.display, "none", "跳過後幕布須立即隱藏");
+        const tr = document.getElementById("__test_b1_trace");
+        const st = document.getElementById("__test_b1_stream");
+        assert(!!tr && !!tr.querySelector(".ai-trace-step") && !!tr.querySelector(".ai-trace-bar-fill"), "B1 思考條須含階段計數器與進度光條");
+        assertEq(tr.getAttribute("data-thinking"), "1", "非 instant 初始應呈現思考態");
+        skipAiStream(st);
+        assertEq(tr.getAttribute("data-thinking"), "0", "輕點說明框須同步定格 B1 思考條");
       } finally {
         clearAiTraceTimers();
-        document.body.removeChild(srcHost);
+        document.body.removeChild(host);
       }
 
-      // 4) Part 3 instant renderTreeModalContent still bypasses curtain cleanly
+      // 3) Part 3 Tree Modal renders B1 trace directly alongside rule tree without curtain
       const origSt = assignState;
-      const camEl = document.getElementById("treeCam"), cardsEl = document.getElementById("treeCardsWrap"), expEl = document.getElementById("treeExplainWrap"), stEl = document.getElementById("treeStage");
+      const camEl = document.getElementById("treeCam"), cardsEl = document.getElementById("treeCardsWrap"), expEl = document.getElementById("treeExplainWrap");
       const snapCam = camEl ? camEl.innerHTML : "", snapCards = cardsEl ? cardsEl.innerHTML : "", snapExp = expEl ? expEl.innerHTML : "";
       try {
         const st = createInitialAssignState(detectAdmissionContextFromTags(new Set(["kcc_kec_opd"])));
@@ -10369,8 +10120,7 @@ function runKpouSelfTestSuite() {
         });
         assignState = st;
         renderTreeModalContent({ instant: true });
-        assert(stEl && !stEl.classList.contains("curtain-hidden"), "instant 模式樹狀圖須直接可見");
-        assert(expEl && expEl.innerHTML.includes('id="treeModalExplainBox"') && !expEl.innerHTML.includes('id="treeAiCurtain"'), "instant 模式須跳過幕布直接輸出編症說明");
+        assert(expEl && expEl.innerHTML.includes('id="treeAiTrace"') && expEl.innerHTML.includes('id="treeModalExplainBox"'), "Part 3 彈窗須直接保留 B1 思考條與編症說明");
       } finally {
         assignState = origSt;
         if (camEl) camEl.innerHTML = snapCam;
