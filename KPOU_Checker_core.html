@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KPOU_Checker_core v0.5.5</title>
+<title>KPOU_Checker_core v0.5.6</title>
 <style>
 :root{--bg:#0b1120;--card:#111827;--p:#22d3ee;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;--t:#e2e8f0;--d:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -32,8 +32,8 @@ h1{font-size:1.28rem;letter-spacing:.4px}
 .btn:active{transform:scale(.985)}
 .btn.mist{animation:mist .45s ease forwards;filter:blur(0)}
 @keyframes mist{40%{filter:blur(5px);opacity:.55;transform:scale(1.025)}100%{filter:blur(14px);opacity:0;transform:scale(1.06)}}
-.btn:focus-visible,.go:focus-visible,.back:focus-visible,.doc-pick-btn:focus-visible,.mbtn-primary:focus-visible,.mbtn-ok:focus-visible,.mbtn-sec:focus-visible,.mbtn-warn:focus-visible,.mbtn-cancel:focus-visible,.ttool:focus-visible,.assign-mini:focus-visible,.shift-pill:focus-visible,.qs-input:focus-visible,.qs-tab:focus-visible,.resume-btn:focus-visible,.copy-summary-btn:focus-visible,.tree-launch-btn:focus-visible,.cs-pill:focus-visible,.cs-submit:focus-visible,.direct-assign-btn:focus-visible,.icb-btn:focus-visible,.p1-src-card:focus-visible,.cs-select:focus-visible,.p1-ex-chip:focus-visible,.p1-svg-tab:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
-.btn,.go,.back,.p1-src-card,.p1-ex-chip,.p1-svg-tab,.cs-pill,.cs-submit,.doc-pick-btn,.opd-pick-btn,.shift-pill,.icb-btn,.assign-mini,.ttool,.qs-tab,.resume-btn,.direct-assign-btn{-webkit-tap-highlight-color:transparent}
+.btn:focus-visible,.go:focus-visible,.back:focus-visible,.doc-pick-btn:focus-visible,.mbtn-primary:focus-visible,.mbtn-ok:focus-visible,.mbtn-sec:focus-visible,.mbtn-warn:focus-visible,.mbtn-cancel:focus-visible,.ttool:focus-visible,.assign-mini:focus-visible,.shift-pill:focus-visible,.qs-input:focus-visible,.qs-tab:focus-visible,.resume-btn:focus-visible,.copy-summary-btn:focus-visible,.tree-launch-btn:focus-visible,.cs-pill:focus-visible,.cs-submit:focus-visible,.direct-assign-btn:focus-visible,.icb-btn:focus-visible,.p1-src-card:focus-visible,.cs-select:focus-visible,.p1-ex-chip:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+.btn,.go,.back,.p1-src-card,.p1-ex-chip,.cs-pill,.cs-submit,.doc-pick-btn,.opd-pick-btn,.shift-pill,.icb-btn,.assign-mini,.ttool,.qs-tab,.resume-btn,.direct-assign-btn{-webkit-tap-highlight-color:transparent}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 /* Part 1 v2.5.0 SVG swimlane divider */
 .lane-sep{stroke:rgba(148,163,184,.18);stroke-width:1;stroke-dasharray:4 4}
@@ -312,21 +312,21 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 .p1-ex-chip.on{border-color:#fbbf24;background:rgba(251,191,36,.2);color:#fef08a;box-shadow:0 0 0 1px rgba(251,191,36,.45)}
 .p1-ex-note{width:100%;font-size:.71rem;color:#fde68a;line-height:1.4;margin-top:2px}
 @media (max-width:460px){.cs-pills.stack-sm{grid-template-columns:1fr}.cs-pills.stack-sm .cs-pill{text-align:left;padding:11px 12px}}
-/* === v0.5.4 Scheme C Dual-Mode Flowchart Toolbar & Priority Doctor Banner === */
+/* === v0.5.4–v0.5.6 Single-Rule-Tree Header, Priority Doctor Banner & Tree-Synced Streaming Explanation === */
 .p1-svg-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:8px 0 4px;padding:7px 10px;border-radius:12px;background:rgba(15,23,42,.72);border:1px solid rgba(34,211,238,.26)}
 .p1-svg-tb-title{font-size:.76rem;font-weight:700;color:#67e8f9;letter-spacing:.2px}
-.p1-svg-tb-tabs{display:flex;gap:5px;flex-wrap:wrap}
-.p1-svg-tab{padding:5px 10px;min-height:32px;border-radius:99px;border:1px solid rgba(148,163,184,.34);background:rgba(11,19,36,.92);color:#94a3b8;font-size:.74rem;font-weight:700;cursor:pointer;font-family:inherit;transition:border-color .12s ease,background .12s ease,color .12s ease}
-@media (hover:hover) and (pointer:fine){.p1-svg-tab:hover{border-color:#22d3ee;color:#e0f2fe}}
-.p1-svg-tab.active{border-color:#34d399;background:rgba(16,185,129,.22);color:#d1fae5;box-shadow:0 0 0 1px rgba(52,211,153,.35)}
 .qs-priority-note{margin:6px 0 7px;padding:7px 9px;border-radius:8px;background:rgba(16,185,129,.12);border:1px solid rgba(52,211,153,.4);color:#a7f3d0;font-size:.73rem;line-height:1.45}
 .qs-tab.pri-tab{border-color:rgba(52,211,153,.45);color:#a7f3d0}
 .qs-tab.pri-tab.active{border-color:#34d399;background:rgba(16,185,129,.24);color:#ecfdf5}
-/* === v0.5.5 Part 3 Dual-Mode Tree Toolbar & Synced Plain Explanation === */
-.tree-mode-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding:6px 10px;border-radius:11px;background:rgba(15,23,42,.74);border:1px solid rgba(34,211,238,.26);flex-shrink:0}
 .tree-explain-wrap{margin:0 0 8px;flex-shrink:0}
-.tree-explain-box{padding:9px 12px;border-radius:10px;background:rgba(15,23,42,.92);border:1px solid rgba(52,211,153,.4);border-left:3.5px solid #34d399;font-size:.8rem;color:#e2e8f0;line-height:1.55;animation:rise .34s ease .08s both}
+.tree-explain-box{padding:9px 12px;border-radius:10px;background:rgba(15,23,42,.92);border:1px solid rgba(52,211,153,.4);border-left:3.5px solid #34d399;font-size:.8rem;color:#e2e8f0;line-height:1.55}
 .tree-explain-box b{color:#34d399}
+.tw-shown{color:inherit}
+.tw-pending{color:transparent;-webkit-user-select:none;user-select:none}
+.tw-cursor{display:inline-block;width:2px;height:.95em;vertical-align:-.12em;margin:0 1px;background:#34d399;border-radius:1px;box-shadow:0 0 6px rgba(52,211,153,.85);animation:twBlink .62s steps(2,start) infinite}
+.p1-why-box.bad .tw-cursor{background:#f87171;box-shadow:0 0 6px rgba(248,113,113,.85)}
+.p1-why-box:not(.win):not(.bad) .tw-cursor{background:#22d3ee;box-shadow:0 0 6px rgba(34,211,238,.85)}
+@keyframes twBlink{0%,100%{opacity:1}50%{opacity:0}}
 </style>
 <!-- 早期錯誤守衛：攔截執行期異常並顯示於頁頂紅框，確保主程式永不靜默失效 -->
 <script>
@@ -363,7 +363,7 @@ window.onerror = function(msg, src, line) {
 <div class="wrap">
   <header>
     <div class="logo">KPOU admission checker</div>
-    <h1 id="appTitle">Admission 簡易覆檢工具 v0.5.5</h1>
+    <h1 id="appTitle">Admission 簡易覆檢工具 v0.5.6</h1>
   </header>
   <div class="warn"><span>僅供輔助使用，詳情請參照相關Guidelines及CL notes(如有）</span></div>
   <div id="wardDutyBanner" class="ward-duty-bar"></div>
@@ -452,22 +452,15 @@ window.onerror = function(msg, src, line) {
   </div>
 </div>
 
-<!-- Modal 6: Standalone Assign Decision Tree (v0.5.5 Scheme B Dual-Mode + Synced Explanation) -->
+<!-- Modal 6: Standalone 3-Tier Assign Rule Tree + Tree-Synced Explanation (v0.5.6) -->
 <div id="treeModalBg" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="treeModalTitle">
   <div class="tree-modal-card">
     <div class="tree-modal-top">
-      <div class="tree-modal-title" id="treeModalTitle">🌳 編症決策樹狀圖</div>
+      <div class="tree-modal-title" id="treeModalTitle">🌳 三層編症規則樹</div>
       <div class="tree-modal-tools">
         <button type="button" class="ttool" onclick="replayAssignTree()">🔄 重播動畫</button>
         <button type="button" class="ttool" onclick="resetTreeView()">🔍 重設縮放</button>
         <button type="button" class="ttool" onclick="closeTreeModal()">✕ 關閉</button>
-      </div>
-    </div>
-    <div class="tree-mode-bar" id="assignTreeModeBar">
-      <span class="p1-svg-tb-title" id="assignTreeModeLabel">🎯 本案編症因果鏈</span>
-      <div class="p1-svg-tb-tabs">
-        <button type="button" class="p1-svg-tab active" id="assignTreeModeChainBtn" onclick="setAssignTreeMode('chain')">🎯 本案路徑</button>
-        <button type="button" class="p1-svg-tab" id="assignTreeModeTiersBtn" onclick="setAssignTreeMode('tiers')">🌳 三層規則樹</button>
       </div>
     </div>
     <div class="tree-explain-wrap" id="treeExplainWrap"></div>
@@ -527,6 +520,100 @@ function blurActiveControl() {
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
   if (typeof el.blur === "function") {
     try { el.blur(); } catch (e) {}
+  }
+}
+
+/* --- Shared Tree-Synced Progressive Explanation Reveal (Zero Layout Shift / Zero CLS) --- */
+const syncedTextRevealHandles = {};
+
+function cancelSyncedTextReveal(channel) {
+  if (channel) {
+    const h = syncedTextRevealHandles[channel];
+    if (h) {
+      if (h.raf && typeof cancelAnimationFrame === "function") cancelAnimationFrame(h.raf);
+      if (h.timer) clearTimeout(h.timer);
+      delete syncedTextRevealHandles[channel];
+    }
+    return;
+  }
+  Object.keys(syncedTextRevealHandles).forEach(k => cancelSyncedTextReveal(k));
+}
+
+function startSyncedTextReveal(channel, targetEl, fullText, durationMs, opts) {
+  cancelSyncedTextReveal(channel);
+  if (!targetEl) return;
+  const text = String(fullText || "");
+  const instant = !!(opts && opts.instant);
+  const dur = Math.max(0, Number(durationMs) || 0);
+  targetEl.dataset.fullText = text;
+  targetEl.dataset.syncDurationMs = String(Math.round(dur));
+
+  if (instant || !text || dur <= 0) {
+    targetEl.textContent = text;
+    targetEl.dataset.revealState = "done";
+    return;
+  }
+
+  const chars = Array.from(text);
+  const total = chars.length;
+  targetEl.innerHTML = `<span class="tw-shown"></span><span class="tw-cursor" aria-hidden="true"></span><span class="tw-pending"></span>`;
+  const shownEl = targetEl.querySelector(".tw-shown");
+  const pendingEl = targetEl.querySelector(".tw-pending");
+  if (!shownEl || !pendingEl) {
+    targetEl.textContent = text;
+    targetEl.dataset.revealState = "done";
+    return;
+  }
+
+  targetEl.dataset.revealState = "animating";
+  let lastCount = 0;
+  const applyCount = (cnt) => {
+    const clamped = Math.min(total, Math.max(0, cnt));
+    if (clamped === lastCount && clamped > 0) return;
+    lastCount = clamped;
+    shownEl.textContent = chars.slice(0, clamped).join("");
+    pendingEl.textContent = chars.slice(clamped).join("");
+  };
+  applyCount(1);
+
+  const nowFn = () => ((typeof performance !== "undefined" && typeof performance.now === "function") ? performance.now() : Date.now());
+  const t0 = nowFn();
+  const handle = { raf: null, timer: null };
+  syncedTextRevealHandles[channel] = handle;
+
+  const finish = () => {
+    delete syncedTextRevealHandles[channel];
+    if (document.contains(targetEl)) {
+      targetEl.textContent = text;
+      targetEl.dataset.revealState = "done";
+    }
+  };
+
+  const step = () => {
+    if (syncedTextRevealHandles[channel] !== handle) return;
+    if (!document.contains(targetEl)) {
+      delete syncedTextRevealHandles[channel];
+      return;
+    }
+    const elapsed = Math.max(0, nowFn() - t0);
+    const ratio = Math.min(1, elapsed / dur);
+    if (ratio >= 1) {
+      finish();
+      return;
+    }
+    const nextCount = Math.max(1, Math.floor(ratio * total));
+    applyCount(nextCount);
+    if (typeof requestAnimationFrame === "function") {
+      handle.raf = requestAnimationFrame(step);
+    } else {
+      handle.timer = setTimeout(step, 32);
+    }
+  };
+
+  if (typeof requestAnimationFrame === "function") {
+    handle.raf = requestAnimationFrame(step);
+  } else {
+    handle.timer = setTimeout(step, 32);
   }
 }
 
@@ -1144,7 +1231,6 @@ let ctxTags = new Set(), trail = [], picking = false;
 let part1Phase = "source"; // "source" | "form" | "result"
 let part1Form = null;
 let part1Res = null;
-let part1SvgMode = "chain"; // "chain" (本案白話因果鏈) | "source" (同來源分支樹)
 let finishedResult = null;
 let pickTimer = null, kpouUnlockTimer = null, mapZoomUnlockTimer = null;
 
@@ -1262,6 +1348,7 @@ function clearPart1Timers() {
   if (pickTimer) { clearTimeout(pickTimer); pickTimer = null; }
   if (kpouUnlockTimer) { clearTimeout(kpouUnlockTimer); kpouUnlockTimer = null; }
   if (mapZoomUnlockTimer) { clearTimeout(mapZoomUnlockTimer); mapZoomUnlockTimer = null; }
+  cancelSyncedTextReveal("part1");
 }
 
 function progressWidth() {
@@ -1819,109 +1906,7 @@ function truncateSvgText(str, maxChars) {
   return s.slice(0, Math.max(4, maxChars - 1)) + "…";
 }
 
-/* Pure v0.5.4 Scheme C Builder #1: Dynamic Plain-Chinese Causal Chain (Mobile-First Vertical SVG) */
-function buildPart1CausalChainSvg(res, opts) {
-  const instant = !!(opts && opts.instant);
-  const type = res ? res.type : "Refer";
-  const steps = (res && Array.isArray(res.chainSteps) && res.chainSteps.length)
-    ? res.chainSteps
-    : [{ badge: "① 分流判定", title: res && res.targetHospital ? `結果：${res.targetHospital}` : "收症分流結果", detail: (res && res.why) ? truncateSvgText(res.why, 28) : "" }];
-
-  const W = 460;
-  const CARD_X = 20, CARD_W = 420, GAP = 26;
-  const boxStep = 0.12, lineDraw = 0.34;
-  let curY = 16;
-  let tAcc = 0;
-  let bodySvg = "";
-
-  steps.forEach((st, idx) => {
-    const hasEx = !!st.excluded;
-    const h = hasEx ? 84 : 66;
-    const cardDelay = tAcc;
-    const animCard = instant ? "" : ` style="animation-delay:${cardDelay.toFixed(2)}s;animation-fill-mode:both"`;
-    const isWarnEx = hasEx && String(st.excluded).startsWith("★");
-    bodySvg += `<g class="chain-step">`;
-    bodySvg += `<rect class="n on" data-step-idx="${idx}" x="${CARD_X}" y="${curY}" width="${CARD_W}" height="${h}" rx="10"${animCard}/>`;
-    bodySvg += `<rect x="${CARD_X + 12}" y="${curY + 10}" width="92" height="20" rx="5" fill="rgba(34,211,238,.18)" stroke="rgba(34,211,238,.45)" stroke-width="1"/>`;
-    bodySvg += `<text class="tx on" x="${CARD_X + 58}" y="${curY + 24}" text-anchor="middle" font-size="10.2" font-weight="700">${escapeHtml(truncateSvgText(st.badge || `步驟 ${idx + 1}`, 9))}</text>`;
-    bodySvg += `<text class="tx on" x="${CARD_X + 114}" y="${curY + 25}" text-anchor="start" font-size="13.2" font-weight="700">${escapeHtml(truncateSvgText(st.title || "", 22))}</text>`;
-    if (st.detail) {
-      bodySvg += `<text class="tx" x="${CARD_X + 14}" y="${curY + 49}" text-anchor="start" font-size="11.2" fill="#cbd5e1">${escapeHtml(truncateSvgText(st.detail, 34))}</text>`;
-    }
-    if (hasEx) {
-      const exBg = isWarnEx ? "rgba(251,191,36,.16)" : "rgba(148,163,184,.13)";
-      const exStroke = isWarnEx ? "rgba(251,191,36,.48)" : "rgba(148,163,184,.3)";
-      const exFill = isWarnEx ? "#fde68a" : "#94a3b8";
-      bodySvg += `<rect x="${CARD_X + 14}" y="${curY + 57}" width="${CARD_W - 28}" height="20" rx="5" fill="${exBg}" stroke="${exStroke}" stroke-width="1"/>`;
-      bodySvg += `<text class="tx" x="${CARD_X + 24}" y="${curY + 71}" text-anchor="start" font-size="10.2" font-weight="600" fill="${exFill}">${escapeHtml(truncateSvgText(st.excluded, 34))}</text>`;
-    }
-    bodySvg += `</g>`;
-
-    const arrowStartY = curY + h;
-    const arrowEndY = arrowStartY + GAP - 2;
-    const isLastEdge = (idx === steps.length - 1);
-    const edgeCls = isLastEdge ? (type === "KPOU" ? "win" : (type === "Refer" ? "bad" : "on")) : "on";
-    const edgeMarker = isLastEdge
-      ? (type === "KPOU" ? ' marker-end="url(#chAhWin)"' : (type === "Refer" ? ' marker-end="url(#chAhBad)"' : ' marker-end="url(#chAhOn)"'))
-      : ' marker-end="url(#chAhOn)"';
-    const edgeDelay = cardDelay + boxStep;
-    const edgeStyle = instant
-      ? 'style="animation:none;stroke-dashoffset:0"'
-      : `style="animation-delay:${edgeDelay.toFixed(2)}s;animation-duration:${lineDraw.toFixed(2)}s;animation-fill-mode:both"`;
-    bodySvg += `<path class="a ${edgeCls}" pathLength="100" d="M230 ${arrowStartY} L230 ${arrowEndY}"${edgeMarker} ${edgeStyle}/>`;
-    tAcc = edgeDelay + lineDraw;
-    curY = arrowStartY + GAP;
-  });
-
-  const arriveAt = tAcc;
-  const endAnim = instant
-    ? ' style="opacity:1"'
-    : ` style="opacity:.3;animation:arrive .36s ease ${arriveAt.toFixed(2)}s forwards, glow 1.2s ease-in-out ${(arriveAt + 0.28).toFixed(2)}s infinite"`;
-  const endLblAnim = instant
-    ? ' style="opacity:1"'
-    : ` style="opacity:.3;animation:arrive .36s ease ${arriveAt.toFixed(2)}s forwards"`;
-
-  let endSvg = "";
-  let totalH = curY;
-  if (type === "KPOU") {
-    const cy = curY + 46;
-    endSvg = `<g id="kpouTrigger" role="button" aria-label="點擊 KPOU 進入編症檢查模式">
-      <ellipse class="kpou-ring" cx="230" cy="${cy}" rx="164" ry="48"/>
-      <ellipse class="n end win" data-id="res_kpou" cx="230" cy="${cy}" rx="156" ry="42"${endAnim}/>
-      <text class="tx endlabel win" x="230" y="${cy - 6}" text-anchor="middle" font-size="17" font-weight="700"${endLblAnim}>✅ KPOU（九龍醫院精神科）</text>
-      <text class="tx endlabel win kpou-sub" id="kpouSubTx" x="230" y="${cy + 18}" text-anchor="middle" font-size="12" font-weight="700"${endLblAnim}>▶ 點此進入編症</text>
-    </g>`;
-    totalH = cy + 58;
-  } else if (type === "KCH") {
-    endSvg = `<g id="kpouTrigger" role="presentation">
-      <rect class="n end on" data-id="res_kch" x="34" y="${curY}" width="392" height="72" rx="12"${endAnim}/>
-      <text class="tx endlabel on" x="230" y="${curY + 31}" text-anchor="middle" font-size="15.5" font-weight="700"${endLblAnim}>🔵 由 KCH（葵涌醫院）繼續護理</text>
-      <text class="tx endlabel on" x="230" y="${curY + 54}" text-anchor="middle" font-size="11.5"${endLblAnim}>屬葵涌醫院接收範圍，無須本院收症</text>
-    </g>`;
-    totalH = curY + 88;
-  } else {
-    const targetName = (res && res.targetHospital) ? res.targetHospital : "相關負責醫院／病房";
-    endSvg = `<g id="kpouTrigger" role="presentation">
-      <rect class="n end bad" data-id="res_refer" x="34" y="${curY}" width="392" height="76" rx="12"${endAnim}/>
-      <text class="tx endlabel bad" x="230" y="${curY + 31}" text-anchor="middle" font-size="15.5" font-weight="700"${endLblAnim}>➡️ 轉介相關負責醫院</text>
-      <text class="tx endlabel bad" x="230" y="${curY + 56}" text-anchor="middle" font-size="12" font-weight="600"${endLblAnim}>接收：${escapeHtml(truncateSvgText(targetName, 24))}</text>
-    </g>`;
-    totalH = curY + 92;
-  }
-
-  const svg = `<svg viewBox="0 0 ${W} ${totalH}" xmlns="http://www.w3.org/2000/svg" data-p1-svg-mode="chain">
-    <defs>
-      <marker id="chAhOn" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#22d3ee"/></marker>
-      <marker id="chAhWin" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#34d399"/></marker>
-      <marker id="chAhBad" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#f87171"/></marker>
-    </defs>
-    ${bodySvg}
-    ${endSvg}
-  </svg>`;
-  return { svg, arriveAt };
-}
-
-/* Pure v0.5.4 Scheme C Builder #2: Single-Source Vertical Focused Tree */
+/* Pure v0.5.6 Part 1 Single-Source Vertical Rule Tree (Unique Display) */
 function buildPart1SourceTreeSvg(res, opts) {
   const instant = !!(opts && opts.instant);
   const type = res ? res.type : "Refer";
@@ -2033,42 +2018,39 @@ function buildPart1SourceTreeSvg(res, opts) {
   return { svg, arriveAt, sourceTitle: tree.title };
 }
 
-function buildPart1DisplaySvg(res, mode, opts) {
-  return (mode === "source") ? buildPart1SourceTreeSvg(res, opts) : buildPart1CausalChainSvg(res, opts);
-}
-
-function setPart1SvgMode(mode) {
-  part1SvgMode = (mode === "source") ? "source" : "chain";
+function replayPart1Result() {
   if (part1Phase !== "result" || !part1Res) return;
+  clearPart1Timers();
   const svgcam = document.getElementById("svgcam");
   if (!svgcam) return;
-  const built = buildPart1DisplaySvg(part1Res, part1SvgMode, { instant: true });
-  svgcam.innerHTML = built.svg;
+  const builtSvg = buildPart1SourceTreeSvg(part1Res, { instant: false });
+  const arriveAt = builtSvg.arriveAt || 0;
+  const syncDurMs = Math.round(Math.max(0.8, arriveAt + 0.36) * 1000);
+  svgcam.innerHTML = builtSvg.svg;
   const svg = svgcam.querySelector("svg");
   if (svg) { svg.style.width = "100%"; svg.style.height = "auto"; svg.style.maxWidth = "100%"; svg.style.pointerEvents = "none"; }
-  const bChain = document.getElementById("p1SvgModeChainBtn");
-  const bSource = document.getElementById("p1SvgModeSourceBtn");
-  const titleEl = document.getElementById("p1SvgTitle");
-  if (bChain) bChain.classList.toggle("active", part1SvgMode === "chain");
-  if (bSource) bSource.classList.toggle("active", part1SvgMode === "source");
-  if (titleEl) {
-    titleEl.textContent = part1SvgMode === "source"
-      ? `🌳 ${built.sourceTitle || "同來源規則樹"}`
-      : "🎯 本案分流因果鏈";
-  }
   mapPanZoom.reset();
-  mapPanZoom.setEnabled(true);
+  mapPanZoom.setEnabled(false);
+  const whyTextEl = document.getElementById("p1WhyText");
+  if (whyTextEl && part1Res.why) {
+    startSyncedTextReveal("part1", whyTextEl, part1Res.why, syncDurMs, { instant: false });
+  }
+  mapZoomUnlockTimer = setTimeout(() => { mapZoomUnlockTimer = null; mapPanZoom.setEnabled(true); }, Math.max(0, (arriveAt + 0.35) * 1000));
   if (part1Res.type === "KPOU" && typeof activateKpouTrigger === "function") {
-    activateKpouTrigger();
     const panel = document.getElementById("assignPanel");
-    if (panel && panel.style.display !== "none") {
-      const trig = document.getElementById("kpouTrigger");
-      const subTx = document.getElementById("kpouSubTx");
-      const hint = document.getElementById("kpouHint");
-      if (trig) trig.classList.add("opened");
-      if (subTx) subTx.textContent = "✓ 編症模式已展開";
-      if (hint) hint.style.display = "none";
-    }
+    const alreadyOpen = !!(panel && panel.style.display !== "none");
+    kpouUnlockTimer = setTimeout(() => {
+      kpouUnlockTimer = null;
+      activateKpouTrigger();
+      if (alreadyOpen) {
+        const trig = document.getElementById("kpouTrigger");
+        const subTx = document.getElementById("kpouSubTx");
+        const hint = document.getElementById("kpouHint");
+        if (trig) trig.classList.add("opened");
+        if (subTx) subTx.textContent = "✓ 編症模式已展開";
+        if (hint) hint.style.display = "none";
+      }
+    }, Math.max(0, (arriveAt + 0.30) * 1000));
   }
 }
 
@@ -2096,25 +2078,26 @@ function finishPart1Result(res, opts) {
   });
   pathHtml += `</ul><div class="path-sum">結果：${escapeHtml(title)}</div>`;
 
+  const builtSvg = buildPart1SourceTreeSvg(res, { instant });
+  const arriveAt = builtSvg.arriveAt || 0;
+  const syncDurMs = Math.round(Math.max(0.8, arriveAt + 0.36) * 1000);
+
   const whyCls = type === "KPOU" ? "win" : (type === "Refer" ? "bad" : "");
-  const whyBoxHtml = why ? `<div class="p1-why-box ${whyCls}"><b>分流說明：</b>${escapeHtml(why)}</div>` : "";
+  const whyBoxHtml = why
+    ? `<div class="p1-why-box ${whyCls}" id="p1WhyBox" aria-label="分流說明：${escapeHtml(why)}"><b>分流說明：</b><span id="p1WhyText">${escapeHtml(why)}</span></div>`
+    : "";
+  const retentionAnim = instant ? "" : ` style="animation:rise .36s ease ${(arriveAt + 0.25).toFixed(2)}s both"`;
   const retentionHtml = (type === "KPOU" && res && res.default2YrReminder && typeof ADMISSION_RULES !== "undefined" && ADMISSION_RULES.default2YrReminder)
-    ? `<div class="p1-retention-note">★ 提示：${escapeHtml(ADMISSION_RULES.default2YrReminder)}</div>`
+    ? `<div class="p1-retention-note"${retentionAnim}>★ 提示：${escapeHtml(ADMISSION_RULES.default2YrReminder)}</div>`
     : "";
 
-  const builtSvg = buildPart1DisplaySvg(res, part1SvgMode, { instant });
-  const tbTitle = part1SvgMode === "source"
-    ? `🌳 ${builtSvg.sourceTitle || "同來源規則樹"}`
-    : "🎯 本案分流因果鏈";
+  const tbTitle = `🌳 ${builtSvg.sourceTitle || "同類收症規則樹"}`;
   document.getElementById("app").innerHTML = `
   <div class="rh ${type}"><div class="tag">RESULT</div><div style="font-size:1.8rem;margin-top:6px">${icon}</div><div class="rt">${escapeHtml(title)}</div><div class="ts">${escapeHtml(ts)} HKT</div></div>
   ${whyBoxHtml}${retentionHtml}
   <div class="p1-svg-toolbar" id="p1SvgToolbar">
     <span class="p1-svg-tb-title" id="p1SvgTitle">${escapeHtml(tbTitle)}</span>
-    <div class="p1-svg-tb-tabs">
-      <button type="button" class="p1-svg-tab${part1SvgMode === "chain" ? " active" : ""}" id="p1SvgModeChainBtn" onclick="setPart1SvgMode('chain')">🎯 本案路徑</button>
-      <button type="button" class="p1-svg-tab${part1SvgMode === "source" ? " active" : ""}" id="p1SvgModeSourceBtn" onclick="setPart1SvgMode('source')">🌳 同類規則樹</button>
-    </div>
+    <button type="button" class="ttool" id="p1ReplayBtn" onclick="replayPart1Result()">🔄 重播動畫</button>
   </div>
   <div class="svgbox"><div class="svgcam" id="svgcam">${builtSvg.svg}</div></div>
   ${type === "KPOU" ? '<div class="kpou-hint" id="kpouHint">▲ 點擊 <b>KPOU</b> 進入編症檢查模式（支援滾輪／雙指縮放）</div>' : ""}
@@ -2132,6 +2115,10 @@ function finishPart1Result(res, opts) {
     if (svg) { svg.style.width = "100%"; svg.style.height = "auto"; svg.style.maxWidth = "100%"; svg.style.pointerEvents = "none"; }
     mapPanZoom.bind(svgbox, svgcam);
   }
+  const whyTextEl = document.getElementById("p1WhyText");
+  if (whyTextEl && why) {
+    startSyncedTextReveal("part1", whyTextEl, why, syncDurMs, { instant });
+  }
   if (instant) {
     mapPanZoom.setEnabled(true);
     if (type === "KPOU" && typeof activateKpouTrigger === "function") activateKpouTrigger();
@@ -2139,7 +2126,6 @@ function finishPart1Result(res, opts) {
     return;
   }
   if (svgbox) svgbox.scrollIntoView({ block: "center", behavior: "smooth" });
-  const arriveAt = builtSvg.arriveAt || 0;
   mapZoomUnlockTimer = setTimeout(() => { mapZoomUnlockTimer = null; mapPanZoom.setEnabled(true); }, Math.max(0, (arriveAt + 0.35) * 1000));
   if (type === "KPOU" && typeof activateKpouTrigger === "function") {
     kpouUnlockTimer = setTimeout(() => { kpouUnlockTimer = null; activateKpouTrigger(); }, Math.max(0, (arriveAt + 0.30) * 1000));
@@ -2180,7 +2166,7 @@ function reset() {
 const ROSTER_META = {
   moTableDate: "2026-07",
   rotaListDate: "10/8/2026",
-  version: "v0.5.5",
+  version: "v0.5.6",
   staleMonths: 6
 };
 
@@ -3002,16 +2988,12 @@ function evaluatePart1Admission(rawForm) {
   const hasHkid = (f.hasHkid === "NO") ? "NO" : (f.hasHkid || (f.mhsStatus ? "YES" : "NO"));
   const mhsStatus = (hasHkid === "NO") ? null : f.mhsStatus;
   const steps = [];
-  const chainSteps = [];
   const ctxTags = [];
   const isPynehSelfHbo = isHbo && f.hospital === ADMISSION_RULES.hboHospitalCode;
   const hboNote = isHbo
     ? (isPynehSelfHbo
       ? "病人原本已在東區尤德夫人那打素醫院就診並於院內接受高壓氧治療（非他院轉介），故直接按東區醫院本身計算。"
       : `病人是由「${hospPlain}」轉往東區醫院接受高壓氧治療，依公立醫院指引不計東區醫院，須改按原本的轉介醫院（${hospPlain}）分流。`)
-    : "";
-  const hboChainChip = isHbo
-    ? (isPynehSelfHbo ? "★ 東區院內接受高壓氧（直接按東區計算）" : `★ 東區高壓氧轉介：改按原院（${hospPlain}）計算`)
     : "";
 
   function makeRes(type, targetCode, ruleId, why, svgPath, show2YrReminder) {
@@ -3028,7 +3010,6 @@ function evaluatePart1Admission(rawForm) {
       why: fullWhy,
       ctxTags: finalTags,
       steps,
-      chainSteps,
       svgPath: svgPath || [],
       default2YrReminder: type === "KPOU" && !!show2YrReminder
     };
@@ -3059,10 +3040,8 @@ function evaluatePart1Admission(rawForm) {
     const cPlain = formatPlainClinicName(c);
     steps.push({ q: "入院來源：", a: "精神科門診直接入院（Psy OPD）" });
     steps.push({ q: "所屬精神科門診：", a: c ? c.label : "-" });
-    chainSteps.push({ badge: "① 入院來源", title: "精神科門診直接轉介入院", detail: `轉介門診：${cPlain}` });
     if (c && c.isOurs) {
       addOurClinicTags(c);
-      chainSteps.push({ badge: "② 門診歸屬", title: "屬九龍中／九龍東聯網門診", detail: "本院轄下 4 間門診直收九龍醫院" });
       return makeRes(
         "KPOU", "KPOU", "psy_opd_ours",
         `由九龍醫院精神科（KPOU）接收：病人由「${cPlain}」直接轉介入院，該門診屬九龍中／九龍東聯網服務範圍，故由本院直接接收。`,
@@ -3071,7 +3050,6 @@ function evaluatePart1Admission(rawForm) {
     }
     const tCode = (c && c.target) ? c.target : "OTHER";
     const rec = ADMISSION_RULES.receivingHospitals[tCode] || ADMISSION_RULES.receivingHospitals.OTHER;
-    chainSteps.push({ badge: "② 門診歸屬", title: "屬外聯網精神科門診", detail: `依原門診聯網交由${rec.name}接收`, excluded: "✕ 非本院聯網 4 間門診" });
     return makeRes(
       "Refer", tCode, "psy_opd_other",
       `須轉介${rec.name}接收：病人由「${cPlain}」轉介入院，該門診不屬九龍醫院服務範圍，按門診所屬聯網須交由${rec.name}處理。`,
@@ -3083,17 +3061,14 @@ function evaluatePart1Admission(rawForm) {
   if (effectiveSource === "F12") {
     steps.push({ q: "入院來源：", a: "Form 12（28 天內發出）" });
     steps.push({ q: "F12 / CD Form 指定地點：", a: f.f12Location === "KPOU" ? "KPOU（九龍醫院）" : "非 KPOU（其他醫院）" });
-    chainSteps.push({ badge: "① 法令來源", title: "Form 12 有條件出院召回令", detail: "28 天內發出，直接按法令指定地點分流" });
     if (f.f12Location === "KPOU") {
       ctxTags.push("cd_f12");
-      chainSteps.push({ badge: "② 指定地點", title: "法令指定入住九龍醫院（KPOU）", detail: "依法由本院接收，並自動鎖定 F12 / CD 狀態" });
       return makeRes(
         "KPOU", "KPOU", "f12_kpou",
         "由九龍醫院精神科（KPOU）接收：病人持有 28 天內發出的有條件出院召回令（Form 12），法令上已明確指定入住九龍醫院精神科，故由本院依法接收。",
         ["src_f12", "f12_kpou", "res_kpou"], true
       );
     }
-    chainSteps.push({ badge: "② 指定地點", title: "法令指定地點並非九龍醫院", detail: "須交回法令寫明的指定精神科醫院處理", excluded: "✕ 非指定入住 KPOU" });
     return makeRes(
       "Refer", "OTHER", "f12_other",
       "須轉介法令指定醫院接收：病人持有的有條件出院召回令（Form 12）並未指定入住九龍醫院，須按法令寫明的指定精神科醫院處理。",
@@ -3105,19 +3080,16 @@ function evaluatePart1Admission(rawForm) {
   if (effectiveSource === "SLPC") {
     steps.push({ q: "入院來源：", a: "SLPC（小欖精神病治療中心）" });
     steps.push({ q: "香港身份證及 MHS 狀態：", a: hasHkid === "NO" ? "無 I.D. Card (UID)（按地址分流）" : `有 I.D. Card｜${mhsStatus === "KNOWN" ? "Known to MHS" : "New to MHS"}` });
-    chainSteps.push({ badge: "① 入院來源", title: "小欖精神病治療中心轉介", detail: "先查 24 個月內精神科門診，無則按住址分流" });
     if (hasHkid === "YES" && mhsStatus === "KNOWN") {
       steps.push({ q: "過去 24 個月內有否門診覆診：", a: f.within2Yrs === "YES" ? "有（2 年內曾覆診）" : "無（超過 2 年未覆診 → 按地址分流）" });
       if (f.within2Yrs === "YES") {
         const c = resolveClinicInfo(f.clinic);
         const cPlain = formatPlainClinicName(c);
         steps.push({ q: "所屬精神科門診：", a: c ? c.label : "-" });
-        chainSteps.push({ badge: "② 2 年內門診", title: "過去 24 個月內曾有門診覆診", detail: `原門診：${cPlain}` });
         if (c && c.isOurs) {
           ctxTags.push("slpc");
           if (c.code === "KHPC") ctxTags.push("slpc_opd_khpc_2y");
           else if (c.code === "UCH_OPD" || c.code === "TKOH_OPD" || c.code === "YFSPC") ctxTags.push("slpc_opd_kec_2y");
-          chainSteps.push({ badge: "③ 聯網判定", title: "屬九龍中／九龍東聯網門診", detail: "優先跟回原門診所屬醫院（九龍醫院）" });
           return makeRes(
             "KPOU", "KPOU", "slpc_opd_ours",
             `由九龍醫院精神科（KPOU）接收：小欖精神病治療中心轉介個案若過去兩年內曾於公立精神科門診覆診，會優先跟隨原門診醫院；病人曾於「${cPlain}」覆診，屬本院服務範圍，故由本院接收。`,
@@ -3126,7 +3098,6 @@ function evaluatePart1Admission(rawForm) {
         }
         const tCode = (c && c.target) ? c.target : "OTHER";
         const rec = ADMISSION_RULES.receivingHospitals[tCode] || ADMISSION_RULES.receivingHospitals.OTHER;
-        chainSteps.push({ badge: "③ 聯網判定", title: "屬外聯網精神科門診", detail: `優先交回原門診醫院（${rec.name}）接收`, excluded: "✕ 非本院聯網 4 間門診" });
         return makeRes(
           "Refer", tCode, "slpc_opd_other",
           `須轉介${rec.name}接收：小欖精神病治療中心轉介個案會優先跟隨過去兩年內曾覆診的精神科門診；病人覆診的「${cPlain}」不屬九龍醫院轄下，故須由${rec.name}接收。`,
@@ -3136,10 +3107,6 @@ function evaluatePart1Admission(rawForm) {
     }
     const d = resolveDistrictInfo(f.slpcDistrict);
     steps.push({ q: "病人居住地區（SLPC 新症／>2 年未覆診分流）：", a: d ? d.short : "-" });
-    const slpcStage2Title = hasHkid === "NO"
-      ? "無香港身份證（UID）"
-      : (mhsStatus === "KNOWN" ? "舊症但逾 24 個月無門診覆診" : "精神科全新症（無舊覆診紀錄）");
-    chainSteps.push({ badge: "② 病歷核對", title: slpcStage2Title, detail: "不適用近 2 年門診跟隨，改按居住地區分流", excluded: "✕ 無近 24 個月有效門診" });
     if (d && d.isOurs) {
       ctxTags.push("slpc");
       if (hasHkid === "NO") ctxTags.push("uid_no_hkid");
@@ -3152,7 +3119,6 @@ function evaluatePart1Admission(rawForm) {
       const slpcReasonPrefix = hasHkid === "NO"
         ? "病人未持有香港身份證"
         : (slpcKnownDefault ? "病人超過兩年未有精神科門診覆診" : "病人屬精神科新症");
-      chainSteps.push({ badge: "③ 地區分流", title: `居住於「${d.short}」`, detail: "屬九龍中／九龍東 4 大轄區，歸九龍醫院接收" });
       return makeRes(
         "KPOU", "KPOU", "slpc_district_ours",
         `由九龍醫院精神科（KPOU）接收：小欖精神病治療中心轉介個案因${slpcReasonPrefix}，改按居住地區分流；病人居住於「${d.short}」，屬九龍中／九龍東聯網服務範圍，故由本院接收。`,
@@ -3161,7 +3127,6 @@ function evaluatePart1Admission(rawForm) {
     }
     const tCode = (d && d.target) ? d.target : "OTHER";
     const rec = ADMISSION_RULES.receivingHospitals[tCode] || ADMISSION_RULES.receivingHospitals.OTHER;
-    chainSteps.push({ badge: "③ 地區分流", title: `居住於「${d ? d.short : "非本院轄區"}」`, detail: `屬${rec.name}轄區（黃大仙及窩打老道以北歸葵涌）`, excluded: "✕ 非九龍醫院 4 大服務區" });
     return makeRes(
       "Refer", tCode, "slpc_district_other",
       `須轉介${rec.name}接收：小欖精神病治療中心無近兩年門診覆診之個案一律按居住地區分流；病人居住於「${d ? d.short : "非本院轄區"}」（註：黃大仙區及窩打老道以北屬葵涌醫院範圍），故歸${rec.name}接收。`,
@@ -3179,12 +3144,6 @@ function evaluatePart1Admission(rawForm) {
     steps.push({ q: "入院來源：", a: srcLbl });
     steps.push({ q: isHbo ? "原轉介醫院及年齡組別：" : "急症室醫院及年齡組別：", a: `${hospLabel}｜${ageLabel}` });
     steps.push({ q: "香港身份證及 MHS 狀態：", a: hasHkid === "NO" ? "無 I.D. Card (UID)（一律當全新症）" : `有 I.D. Card｜${mhsStatus === "KNOWN" ? "Known to MHS（舊症）" : "New to MHS（全新症）"}` });
-    chainSteps.push({
-      badge: "① 急症求診",
-      title: `${isEmWard ? "急症病房 (EM)" : "急症室"}：${hospPlain}`,
-      detail: `病人年齡：${ageLabel}${isEmWard ? "（視同急症室分流）" : ""}`,
-      excluded: hboChainChip || ""
-    });
 
     if (hasHkid === "YES" && mhsStatus === "KNOWN") {
       steps.push({ q: "過去 1 年內有否精神科門診覆診：", a: f.within1Yr === "YES" ? "有（12 個月內曾覆診）" : "無（超過 1 年未覆診 → 核對 28 Days Rule）" });
@@ -3195,7 +3154,6 @@ function evaluatePart1Admission(rawForm) {
         if (c && c.isOurs) {
           addOurClinicTags(c);
           addAgeGroupTag(ageGroup, hospObj);
-          chainSteps.push({ badge: "② 1 年內門診", title: "近 1 年曾於本院聯網門診覆診", detail: `覆診門診：${cPlain}（優先跟回原門診）` });
           return makeRes(
             "KPOU", "KPOU", "ae_1y_opd_ours",
             `由九龍醫院精神科（KPOU）接收：急症室舊症只要過去一年內有公立精神科門診覆診紀錄，會優先返回原門診所屬醫院${emExplain}；病人近一年曾於「${cPlain}」覆診，屬本院服務範圍，故由本院接收。`,
@@ -3204,7 +3162,6 @@ function evaluatePart1Admission(rawForm) {
         }
         const tCode = (c && c.target) ? c.target : "OTHER";
         const rec = ADMISSION_RULES.receivingHospitals[tCode] || ADMISSION_RULES.receivingHospitals.OTHER;
-        chainSteps.push({ badge: "② 1 年內門診", title: "近 1 年於外聯網門診覆診", detail: `覆診門診：${cPlain} → 交回${rec.name}`, excluded: "✕ 非本院聯網 4 間門診" });
         return makeRes(
           "Refer", tCode, "ae_1y_opd_other",
           `須轉介${rec.name}接收：急症室舊症若過去一年內有公立精神科門診覆診紀錄，會優先交回原門診所屬醫院${emExplain}；病人正於「${cPlain}」覆診，故由${rec.name}接收。`,
@@ -3215,12 +3172,10 @@ function evaluatePart1Admission(rawForm) {
       // Over 1 year no OPD -> 28 Days Rule
       const dc = resolveDischargeInfo(f.discharge28d);
       steps.push({ q: "28 Days Rule（精神科醫院出院第 1–28 日）：", a: dc ? dc.label : "-" });
-      chainSteps.push({ badge: "② 門診核對", title: "精神科舊症：超過 1 年無門診覆診", detail: "轉查過去 28 天有否精神科病房出院紀錄", excluded: "✕ 非 1 年內門診覆診" });
       if (dc && dc.code !== "NONE") {
         if (dc.isOurs) {
           ctxTags.push("kh_dc_28d");
           addAgeGroupTag(ageGroup, hospObj);
-          chainSteps.push({ badge: "③ 28 日規則", title: "九龍醫院精神科出院第 1–28 日", detail: "仍在 28 天跟進期內，須返回原出院醫院", excluded: "★ 觸發 28 日返回原院原則" });
           return makeRes(
             "KPOU", "KPOU", "ae_28d_kh",
             `由九龍醫院精神科（KPOU）接收：病人雖超過一年沒有精神科門診覆診，但距離上次從九龍醫院精神科病房出院仍在 28 天之內${emExplain}；按公立醫院 28 天出院跟進安排，須返回原出院醫院（九龍醫院）接收。`,
@@ -3229,7 +3184,6 @@ function evaluatePart1Admission(rawForm) {
         }
         const tCode = dc.target || "OTHER";
         const rec = ADMISSION_RULES.receivingHospitals[tCode] || ADMISSION_RULES.receivingHospitals.OTHER;
-        chainSteps.push({ badge: "③ 28 日規則", title: `${dc.label}出院第 1–28 日`, detail: `仍在 28 天跟進期內，須返回${rec.name}`, excluded: "★ 觸發 28 日返回原院原則" });
         return makeRes(
           "Refer", tCode, "ae_28d_other",
           `須轉介${rec.name}接收：病人雖超過一年沒有精神科門診覆診，但剛於 28 天內從「${dc.label}」出院${emExplain}；按公立醫院 28 天出院跟進安排，須返回原本的出院醫院（${rec.name}）接收。`,
@@ -3240,18 +3194,15 @@ function evaluatePart1Admission(rawForm) {
       // Default >1y & no 28d discharge -> treat as New Case by hospital x ageGroup
       const targetCode = hospObj ? (ageGroup === "CHILD" ? hospObj.aeChildTarget : hospObj.aeAdultTarget) : "OTHER";
       const rec = ADMISSION_RULES.receivingHospitals[targetCode] || ADMISSION_RULES.receivingHospitals.OTHER;
-      chainSteps.push({ badge: "③ 28 日規則", title: "近 28 天無精神科病房出院紀錄", detail: "已過出院跟進期，重新視作新症按急症室分區", excluded: "✕ 不觸發 28 日返回原院" });
       if (rec.isOurs) {
         ctxTags.push("default_over_1y");
         addAgeGroupTag(ageGroup, hospObj);
-        chainSteps.push({ badge: "④ 聯網分區", title: `${hospPlain}（${agePlain}）屬本院範圍`, detail: "依急症室分區歸九龍醫院精神科接收" });
         return makeRes(
           "KPOU", "KPOU", "ae_default_over_1y_ours",
           `由九龍醫院精神科（KPOU）接收：病人雖然以往看過精神科，但已超過一年沒有門診覆診，近 28 天內亦沒有精神科病房出院紀錄，依指引會重新當作新症按急症室所在醫院分區${emExplain}；${hospPlain}的${agePlain}新症屬本院服務範圍，故由本院接收。`,
           ["src_ae", "ae_known", "ae_def_ok", "res_kpou"], true
         );
       }
-      chainSteps.push({ badge: "④ 聯網分區", title: `${hospPlain}（${agePlain}）屬外院範圍`, detail: `依急症室分區歸${rec.name}接收`, excluded: "✕ 非九龍醫院服務分區" });
       return makeRes(
         "Refer", targetCode || "OTHER", "ae_default_over_1y_other",
         `須轉介${rec.name}接收：病人已超過一年沒有精神科門診覆診，近 28 天內亦沒有精神科病房出院紀錄，依指引須重新當作新症按急症室所在醫院分區${emExplain}；${hospPlain}的${agePlain}個案屬${rec.name}服務範圍。`,
@@ -3263,33 +3214,17 @@ function evaluatePart1Admission(rawForm) {
     const targetCode = hospObj ? (ageGroup === "CHILD" ? hospObj.aeChildTarget : hospObj.aeAdultTarget) : "OTHER";
     const rec = ADMISSION_RULES.receivingHospitals[targetCode] || ADMISSION_RULES.receivingHospitals.OTHER;
     const statusPlain = hasHkid === "NO" ? "未持有香港身份證（收症時統一先當新症分區）" : "沒有公立精神科跟進病歷（全新症）";
-    chainSteps.push({
-      badge: "② 病歷身份",
-      title: hasHkid === "NO" ? "無香港身份證（UID）" : "精神科全新症（New to MHS）",
-      detail: "直接按急症室所在醫院及年齡分區"
-    });
     if (rec.isOurs) {
       if (hasHkid === "NO") ctxTags.push("uid_no_hkid");
       else if (hasHkid === "YES" && mhsStatus === "NEW") ctxTags.push("new_to_mhs");
       addAgeGroupTag(ageGroup, hospObj);
       const isKwhChild = (f.hospital === "KWH" && ageGroup === "CHILD");
-      chainSteps.push({
-        badge: "③ 聯網分區",
-        title: isKwhChild ? "廣華醫院 未滿 18 歲歸本院" : `${hospPlain}（${agePlain}）屬本院範圍`,
-        detail: isKwhChild ? "廣華兒童及青少年急症由九龍醫院接收" : "按急症室分區歸九龍醫院精神科接收"
-      });
       const whyTxt = isKwhChild
         ? `由九龍醫院精神科（KPOU）接收：病人${statusPlain}，並於廣華醫院急症室求診${emExplain}；廣華醫院雖以葵涌醫院負責成人個案，但未滿 18 歲的兒童及青少年精神科急症由九龍醫院接收。`
         : `由九龍醫院精神科（KPOU）接收：病人${statusPlain}，現於${hospPlain}急症室求診${emExplain}；按急症室聯網分區，${hospPlain}的${agePlain}新症由九龍醫院接收。`;
       return makeRes("KPOU", "KPOU", isKwhChild ? "ae_kwh_child_ours" : "ae_new_ours", whyTxt, ["src_ae", hasHkid === "NO" ? "ae_uid" : "ae_new", "res_kpou"], false);
     }
     const kwhAdultNote = (f.hospital === "KWH" && ageGroup === "ADULT") ? "（註：廣華醫院年滿 18 歲個案歸葵涌醫院，只有未滿 18 歲由九龍醫院接收）" : "";
-    chainSteps.push({
-      badge: "③ 聯網分區",
-      title: `${hospPlain}（${agePlain}）屬外院範圍`,
-      detail: `依急症室分區交由${rec.name}接收`,
-      excluded: (f.hospital === "KWH" && ageGroup !== "CHILD") ? "✕ 廣華年滿 18 歲歸葵涌醫院" : "✕ 非九龍醫院服務分區"
-    });
     return makeRes(
       "Refer", targetCode || "OTHER", "ae_new_other",
       `須轉介${rec.name}接收：病人${statusPlain}，現於${hospPlain}急症室求診${emExplain}；按急症室聯網分區，${hospPlain}的${agePlain}新症屬${rec.name}服務範圍${kwhAdultNote}。`,
@@ -3301,12 +3236,6 @@ function evaluatePart1Admission(rawForm) {
   if (effectiveSource === "IP") {
     steps.push({ q: "入院來源：", a: `正式住院病人（非 EM Ward）${isHbo ? "｜東區 HBO 原轉介" : ""}` });
     steps.push({ q: isHbo ? "原轉介醫院及年齡組別：" : "所在醫院及年齡組別：", a: `${hospLabel}｜${ageLabel}` });
-    chainSteps.push({
-      badge: "① 正式住院",
-      title: `留醫醫院：${hospPlain}`,
-      detail: `病人年齡：${ageLabel}（非急症病房）`,
-      excluded: hboChainChip || ""
-    });
 
     // Special Rule 1: HKCH (Hong Kong Children's Hospital)
     if (f.hospital === "HKCH") {
@@ -3315,7 +3244,6 @@ function evaluatePart1Admission(rawForm) {
         if (hasHkid === "NO") ctxTags.push("uid_no_hkid");
         else if (hasHkid === "YES" && mhsStatus === "NEW") ctxTags.push("new_to_mhs");
         ctxTags.push("cap_hkch");
-        chainSteps.push({ badge: "② 兒童醫院準則", title: hasHkid === "NO" ? "無香港身份證（當新症）" : "香港兒童醫院全新症", detail: "依跨院兒童精神科安排統一由九龍醫院接收" });
         return makeRes(
           "KPOU", "KPOU", "ip_hkch_new_ours",
           `由九龍醫院精神科（KPOU）接收：香港兒童醫院的住院病人若屬全新症（或未持有香港身份證），依跨院兒童精神科安排統一由九龍醫院接收。`,
@@ -3327,7 +3255,6 @@ function evaluatePart1Admission(rawForm) {
       steps.push({ q: "現時所屬精神科門診：", a: c ? c.label : "-" });
       if (c && c.isOurs) {
         ctxTags.push("cap_hkch");
-        chainSteps.push({ badge: "② 兒童醫院舊症", title: "現時覆診本院聯網門診", detail: `原門診：${cPlain} → 由九龍醫院接收` });
         return makeRes(
           "KPOU", "KPOU", "ip_hkch_known_ours",
           `由九龍醫院精神科（KPOU）接收：香港兒童醫院的舊症會跟隨原本覆診的精神科門診分流；病人現於「${cPlain}」覆診，屬本院服務範圍，故由本院接收。`,
@@ -3337,7 +3264,6 @@ function evaluatePart1Admission(rawForm) {
       const tCode = (c && c.target) ? c.target : "OTHER";
       const rec = ADMISSION_RULES.receivingHospitals[tCode] || ADMISSION_RULES.receivingHospitals.OTHER;
       const rType = (tCode === "KCH") ? "KCH" : "Refer";
-      chainSteps.push({ badge: "② 兒童醫院舊症", title: "現時覆診外聯網門診", detail: `原門診：${cPlain} → 返回${rec.name}`, excluded: "★ 兒童醫院舊症須回原門診聯網" });
       return makeRes(
         rType, tCode, "ip_hkch_known_other",
         `須交回${rec.name}接收：香港兒童醫院的舊症一律返回原覆診門診所屬的精神科醫院；病人正於「${cPlain}」覆診，故須交回${rec.name}繼續跟進。`,
@@ -3349,7 +3275,6 @@ function evaluatePart1Admission(rawForm) {
     if (f.hospital === "QEH" && ageGroup !== "CHILD") {
       steps.push({ q: "香港身份證及 MHS 狀態：", a: hasHkid === "NO" ? "無 I.D. Card (UID)" : `有 I.D. Card｜${mhsStatus === "KNOWN" ? "Known to MHS（舊症）" : "New to MHS（全新症）"}` });
       let qehShow2Yr = false;
-      let qehDetail = hasHkid === "NO" ? "無香港身份證（不觸發葵涌例外）" : "精神科全新症（不觸發葵涌例外）";
       if (hasHkid === "NO") {
         ctxTags.push("uid_no_hkid");
       } else if (hasHkid === "YES" && mhsStatus === "NEW") {
@@ -3359,7 +3284,6 @@ function evaluatePart1Admission(rawForm) {
         const cPlain = formatPlainClinicName(c);
         steps.push({ q: "所屬精神科門診（QEH 成人特別指引）：", a: c ? c.label : "-" });
         if (c && c.isKchAdultPg) {
-          chainSteps.push({ badge: "② QEH 特別例外", title: "正覆診葵涌成人／老齡門診", detail: `原門診：${cPlain}`, excluded: "★ 觸發伊利沙伯 ≥18 歲葵涌例外" });
           return makeRes(
             "KCH", "KCH", "ip_qeh_adult_kch_exception",
             `須交回葵涌醫院繼續跟進：伊利沙伯醫院的住院病人一般雖由九龍醫院接收，但指引設有一項明確例外——只要年滿 18 歲並正於葵涌醫院轄下的成人或老齡精神科門診（${cPlain}）覆診，便須交回葵涌醫院負責。（註：未滿 18 歲或覆診葵涌兒童門診者不適用此例外）`,
@@ -3367,10 +3291,8 @@ function evaluatePart1Admission(rawForm) {
           );
         }
         qehShow2Yr = true;
-        qehDetail = `現時門診：${cPlain}（非葵涌成人／老齡）`;
       }
       addAgeGroupTag(ageGroup, hospObj);
-      chainSteps.push({ badge: "② 例外核對", title: "未觸發葵涌成人／老齡例外", detail: qehDetail, excluded: "✕ 按現時留醫醫院（QEH）歸本院" });
       return makeRes(
         "KPOU", "KPOU", "ip_qeh_adult_ours",
         "由九龍醫院精神科（KPOU）接收：病人為伊利沙伯醫院年滿 18 歲的正式住院病人，並未符合「正覆診葵涌成人或老齡門診」的特別例外（即使覆診其他聯網門診或葵涌兒童門診，仍只按現時留醫醫院分流），故由本院接收。",
@@ -3384,24 +3306,12 @@ function evaluatePart1Admission(rawForm) {
     if (rec.isOurs) {
       addAgeGroupTag(ageGroup, hospObj);
       const isKwhChild = (f.hospital === "KWH" && ageGroup === "CHILD");
-      chainSteps.push({
-        badge: "② 住院準則",
-        title: isKwhChild ? "廣華醫院 未滿 18 歲歸本院" : `${hospPlain}屬本院服務範圍`,
-        detail: "正式住院只看現時留醫醫院，不跨區跟隨過往門診",
-        excluded: isKwhChild ? "✕ 即使覆診葵涌兒童門診仍由本院接收" : "✕ 不適用 QEH 成人葵涌例外"
-      });
       const whyTxt = isKwhChild
         ? "由九龍醫院精神科（KPOU）接收：正式住院病人一律只看現時留醫醫院，不會跨區跟隨過往門診（即使覆診葵涌兒童門診亦然）；廣華醫院未滿 18 歲的兒童及青少年個案由九龍醫院負責接收。"
         : `由九龍醫院精神科（KPOU）接收：公立醫院的正式住院病人一般只按現時留醫的醫院分流，不跟過往精神科門診（只有伊利沙伯醫院年滿 18 歲並覆診葵涌成人／老齡門診除外）；${hospPlain}的${agePlain}住院病人屬本院服務範圍，故由本院接收。`;
       return makeRes("KPOU", "KPOU", isKwhChild ? "ip_kwh_child_ours" : "ip_ours", whyTxt, ["src_ip", isKwhChild ? "ip_kwh_child" : "ip_ours", "res_kpou"], true);
     }
     const kwhAdultIpNote = (f.hospital === "KWH" && ageGroup === "ADULT") ? "（註：廣華醫院只有未滿 18 歲個案歸九龍醫院）" : "";
-    chainSteps.push({
-      badge: "② 住院準則",
-      title: `${hospPlain}（${agePlain}）屬外院轄區`,
-      detail: `正式住院只看現時留醫醫院 → 交由${rec.name}接收`,
-      excluded: "✕ 不跨區跟隨過往精神科門診"
-    });
     return makeRes(
       "Refer", targetCode || "OTHER", "ip_other",
       `須轉介${rec.name}接收：公立醫院的正式住院病人一律只按「現時留醫的醫院」分流，不論過往在哪裏看精神科門診都不會跨區跟隨；${hospPlain}的${agePlain}住院病人屬${rec.name}服務範圍${kwhAdultIpNote}。`,
@@ -4169,6 +4079,7 @@ const treePanZoom = createPanZoom({ maxScale: 2.6 });
 function clearAssignTimers() {
   if (assignPickTimer) { clearTimeout(assignPickTimer); assignPickTimer = null; }
   if (treeReplayTimer) { clearTimeout(treeReplayTimer); treeReplayTimer = null; }
+  cancelSyncedTextReveal("part3");
 }
 
 function resetAssignStateOnly() {
@@ -4810,7 +4721,7 @@ function closeAuditModal(viaCancel) {
 }
 function closeLeaveModal() { closeModalById("leaveModalBg"); }
 function closeNurseLeaveModal() { closeModalById("nurseLeaveModalBg"); }
-function closeTreeModal() { closeModalById("treeModalBg"); }
+function closeTreeModal() { cancelSyncedTextReveal("part3"); closeModalById("treeModalBg"); }
 function closeSelfTestModal() { closeModalById("selftestModalBg"); }
 function closeAllAssignModals() {
   auditModalCancelHandler = null;
@@ -6326,177 +6237,7 @@ function buildTreeResultCards(r, startSec) {
   </div>`;
 }
 
-let assignTreeMode = "chain"; // "chain" (本案編症因果鏈) | "tiers" (三層規則樹)
-
-/* Pure v0.5.5 Scheme B Builder #1: Part 3 Dynamic Plain-Chinese Causal Chain (Mobile-First Vertical SVG) */
-function buildAssignCausalChainSvg(r, opts) {
-  const instant = !!(opts && opts.instant);
-  const a = (assignState && assignState.ans) || {};
-  const ctx = (assignState && assignState.ctx) || {};
-  const offCodes = (assignState && assignState.offRotaCodes) || [];
-  const capNames = CAP_PUBLIC_ROTA_TEAMS.join("／") || "CAP";
-  const pgtNames = PGT_PUBLIC_ROTA_TEAMS.join("／") || "PGT";
-  const adultNames = ADULT_PUBLIC_ROTA_TEAMS.join("／") || "GA";
-
-  const steps = [];
-  // Step 1: Case Status Gate
-  const statTitle = `${a.legalStatus || "-"}｜${formatCd(a.cdStatus)}｜SCS ${a.scsStatus || "-"}`;
-  const statDetail = r.needStrict
-    ? "含嚴重暴力（IC）或有條件出院（CD）→ 啟動醫生及護士優先門檻"
-    : "一般收症門檻（沒有 IC／CD 醫生資格限制）";
-  const statEx = r.needStrict ? "★ 須跳過不收 IC／CD 之 JT 醫生；護士優先由 APNP 跟進" : "";
-  steps.push({ badge: "① 個案門檻", title: statTitle, detail: statDetail, excluded: statEx });
-
-  // Step 2: Doctor / Tier Resolution
-  if (r.tier === 1 && a.fixedDoc) {
-    const fd = a.fixedDoc;
-    const t1Title = r.coverInfo ? `第 1 層：KHPC 門診代收` : `第 1 層：KHPC 門診優先`;
-    const t1Detail = r.coverInfo
-      ? `原選 ${r.coverInfo.fromName} → 改由 ${fd.name}（${fd.code}）代收`
-      : `交回原門診醫生：${fd.name}（${fd.code}）`;
-    const t1Ex = r.coverInfo
-      ? `★ 套用 OPD Remark（${r.coverInfo.label}）｜免查醫生放假`
-      : "★ KHPC 兩年內覆診優先｜免查醫生放假（Off-Rota 豁免）";
-    steps.push({ badge: "② 主診歸屬", title: t1Title, detail: t1Detail, excluded: t1Ex });
-  } else if (r.tier === 2 && a.fixedDoc) {
-    const fd = a.fixedDoc;
-    steps.push({
-      badge: "② 主診歸屬",
-      title: "第 2 層：1 年內 KPOU 留院舊醫生",
-      detail: `編回上次留院主診：${fd.name}（${fd.code}）`,
-      excluded: a.khpcKccKeep
-        ? "★ 情況 B 人工覆核改走第 2 層｜不套用 OPD 代收・免查放假"
-        : "✕ 無適用 KHPC 門診｜留院舊症不套用 OPD 代收・免查放假"
-    });
-  } else if (a.slpcDeferPool) {
-    steps.push({
-      badge: "② 主診歸屬",
-      title: "第 3 層：SLPC 預約公海（抵達再排）",
-      detail: "無適用舊醫生，預約階段暫不扣名額及免查醫生放假",
-      excluded: "★ 待病人抵達當日再按公海 Rota 順序安排"
-    });
-  } else {
-    const poolName = a.ageGroup === "cap"
-      ? `兒童組（${capNames}）`
-      : (a.ageGroup === "pgt" ? `長者組（${pgtNames}）` : `成人組（${adultNames}）`);
-    let t3Detail = r.isConfirmed
-      ? `選定主診：${r.doctorDisplay}（已核時間表正常當值）`
-      : `按${poolName}公海順序輪候（確定醫生時須核時間表）`;
-    let t3Ex = "✕ 無適用 KHPC 門診或 1 年內 KPOU 留院舊醫生";
-    if (a.oldDocStatus === "jt_skip" || a.khpcJtSkip) {
-      t3Ex = `★ 原醫生 ${a.jtSkippedDoc || ""} 屬 JT 限制，已順延入公海`;
-    } else if (offCodes.length) {
-      t3Ex = `★ 已略過 ${offCodes.length} 位休假 Off-Rota 醫生並順延`;
-    } else if (ctx.isNewToMHS) {
-      t3Ex = "★ 全新症（無舊精神科病歷），直接進入公海輪候";
-    } else if (a.selectedDoc && a.selectedDoc.nonPoolOverride) {
-      t3Ex = "★ 已於全院名單人工跨組指定主診醫生";
-    }
-    steps.push({ badge: "② 主診歸屬", title: `第 3 層：公海 Rota（${poolName}）`, detail: t3Detail, excluded: t3Ex });
-  }
-
-  // Step 3: Team Code (+1) & Rota Occupancy
-  let plusDetail = "非九龍東門診／住址 → Team Code 不用加 1";
-  if (a.slpcDeferPool) {
-    plusDetail = r.addOne ? "已承接九龍東聯網判定 → 抵達當日 Team 須加 1" : "抵達當日一併核實組別及聯網判定";
-  } else if (r.tier === 1) {
-    plusDetail = "九龍醫院門診（KCC）優先 → Team Code 不用加 1";
-  } else if (a.khpcKccKeep || isKhpcRoute(a)) {
-    plusDetail = "原屬九龍醫院門診個案 → 維持 KCC 不用加 1";
-  } else if (r.addOne) {
-    plusDetail = a.opdFu === "kec" ? "正於九龍東聯網門診覆診 → Team Code 加 1" : "住址屬九龍東聯網範圍 → Team Code 加 1";
-  }
-  const rotaEx = a.within14 === "yes" && (r.tier === 1 || r.tier === 2) && !ctx.isSLPC
-    ? "★ 距離上次本院出院 ≤14 日 → 不佔 Rota 名額"
-    : `★ 是次入院佔 Rota：${r.occupyRota}`;
-  steps.push({
-    badge: "③ Team／Rota",
-    title: `最終 Team：${r.teamDisplay}`,
-    detail: plusDetail,
-    excluded: rotaEx
-  });
-
-  // Step 4: Primary Nurse
-  let nurseTitle = "待人工核對當值專責護士";
-  let nurseDetail = "請按病房更表確認 48 小時內當值之合資格同事";
-  let nurseEx = "";
-  if (r.assignedNurse) {
-    nurseTitle = `${r.assignedNurse.name}（${r.assignedNurse.rank}${r.assignedNurse.prcc ? "・" + r.assignedNurse.prcc : ""}）`;
-    nurseDetail = `已核對 ${NURSE_RULES.unit} 更表：48 小時內當值`;
-    const nFlags = resolveNurseRuleFlags(assignState, r);
-    if (nFlags.isIcCd && nFlags.isCap) nurseEx = "★ IC／CD + CAP 優先序（APNP → CAP PRCC → 滿 5 年）";
-    else if (nFlags.isIcCd) nurseEx = "★ IC／CD 個案：優先由 APNP 負責";
-    else if (nFlags.isCap) nurseEx = "★ 18 歲以下 CAP：CAP PRCC 優先＋須滿 5 年年資";
-    else if (nFlags.isPgt) nurseEx = "★ 65 歲以上 PGT：PGT PRCC 優先";
-  } else if (r.isWard10d) {
-    nurseTitle = "病人由 10D 病房負責";
-    nurseDetail = "按 10E／10D 值日安排，無須由 10E 編排專責護士";
-  } else if (a.slpcDeferNurse) {
-    nurseTitle = "SLPC 預約：待病人抵達當日安排";
-    nurseDetail = "抵達當日再按 10E 更表及 48 小時規則分配";
-  }
-  steps.push({ badge: "④ 專責護士", title: nurseTitle, detail: nurseDetail, excluded: nurseEx });
-
-  const W = 460, CARD_X = 18, CARD_W = 424, GAP = 22;
-  const boxStep = 0.08, lineDraw = 0.28;
-  let curY = 14, tAcc = 0, bodySvg = "";
-
-  steps.forEach((st, idx) => {
-    const hasEx = !!st.excluded;
-    const h = hasEx ? 84 : 66;
-    const cardDelay = tAcc;
-    const animCard = instant ? "" : ` style="animation-delay:${cardDelay.toFixed(2)}s;animation-fill-mode:both"`;
-    const isWarnEx = hasEx && String(st.excluded).startsWith("★");
-    bodySvg += `<g class="chain-step">`;
-    bodySvg += `<rect class="n on" data-assign-step="${idx}" x="${CARD_X}" y="${curY}" width="${CARD_W}" height="${h}" rx="10"${animCard}/>`;
-    bodySvg += `<rect x="${CARD_X + 12}" y="${curY + 10}" width="96" height="20" rx="5" fill="rgba(34,211,238,.18)" stroke="rgba(34,211,238,.45)" stroke-width="1"/>`;
-    bodySvg += `<text class="tx on" x="${CARD_X + 60}" y="${curY + 24}" text-anchor="middle" font-size="10.2" font-weight="700">${escapeHtml(truncateSvgText(st.badge, 9))}</text>`;
-    bodySvg += `<text class="tx on" x="${CARD_X + 118}" y="${curY + 25}" text-anchor="start" font-size="12.8" font-weight="700">${escapeHtml(truncateSvgText(st.title, 22))}</text>`;
-    bodySvg += `<text class="tx" x="${CARD_X + 14}" y="${curY + 49}" text-anchor="start" font-size="11.1" fill="#cbd5e1">${escapeHtml(truncateSvgText(st.detail, 34))}</text>`;
-    if (hasEx) {
-      const exBg = isWarnEx ? "rgba(251,191,36,.16)" : "rgba(148,163,184,.13)";
-      const exStroke = isWarnEx ? "rgba(251,191,36,.48)" : "rgba(148,163,184,.3)";
-      const exFill = isWarnEx ? "#fde68a" : "#94a3b8";
-      bodySvg += `<rect x="${CARD_X + 14}" y="${curY + 57}" width="${CARD_W - 28}" height="20" rx="5" fill="${exBg}" stroke="${exStroke}" stroke-width="1"/>`;
-      bodySvg += `<text class="tx" x="${CARD_X + 24}" y="${curY + 71}" text-anchor="start" font-size="10.1" font-weight="600" fill="${exFill}">${escapeHtml(truncateSvgText(st.excluded, 35))}</text>`;
-    }
-    bodySvg += `</g>`;
-
-    const arrowStartY = curY + h;
-    const isLast = (idx === steps.length - 1);
-    const arrowEndY = arrowStartY + GAP - 2;
-    const edgeDelay = cardDelay + boxStep;
-    const edgeStyle = instant
-      ? 'style="animation:none;stroke-dashoffset:0"'
-      : `style="animation-delay:${edgeDelay.toFixed(2)}s;animation-duration:${lineDraw.toFixed(2)}s;animation-fill-mode:both"`;
-    bodySvg += `<path class="a ${isLast ? "win" : "on"}" pathLength="100" d="M230 ${arrowStartY} L230 ${arrowEndY}" marker-end="url(#${isLast ? "atAhWin" : "atAhOn"})" ${edgeStyle}/>`;
-    tAcc = edgeDelay + lineDraw;
-    curY = arrowStartY + GAP;
-  });
-
-  const endArrive = tAcc;
-  const endAnim = instant
-    ? ' style="opacity:1"'
-    : ` style="opacity:.3;animation:arrive .32s ease ${endArrive.toFixed(2)}s forwards"`;
-  const endMain = `✅ ${r.teamDisplay} ｜ ${r.doctorDisplay}`;
-  const endSub = `佔 Rota：${r.occupyRota} ｜ 護士：${r.assignedNurse ? r.assignedNurse.name : (r.isWard10d ? "10D 病房負責" : (a.slpcDeferNurse ? "抵達當日安排" : "待核對"))}`;
-  const endBox = `<rect class="n end win" data-id="assign_end" x="24" y="${curY}" width="412" height="66" rx="12"${endAnim}/>
-    <text class="tx endlabel win" x="230" y="${curY + 28}" text-anchor="middle" font-size="14" font-weight="700"${endAnim}>${escapeHtml(truncateSvgText(endMain, 28))}</text>
-    <text class="tx endlabel win" x="230" y="${curY + 50}" text-anchor="middle" font-size="11"${endAnim}>${escapeHtml(truncateSvgText(endSub, 34))}</text>`;
-  const totalH = curY + 78;
-
-  const svg = `<svg viewBox="0 0 ${W} ${totalH}" xmlns="http://www.w3.org/2000/svg" data-assign-svg-mode="chain">
-    <defs>
-      <marker id="atAhOn" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#22d3ee"/></marker>
-      <marker id="atAhWin" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#34d399"/></marker>
-    </defs>
-    ${bodySvg}
-    ${endBox}
-  </svg>`;
-  return { svg, endArrive };
-}
-
-/* Pure v0.5.5 Scheme B Builder #2: Vertical Mobile-First 3-Tier Assign Rule Tree (Zero Overlap) */
+/* Pure v0.5.6 Part 3 Vertical Mobile-First 3-Tier Assign Rule Tree (Unique Display, Zero Overlap) */
 function buildAssignTierTreeSvg(r, opts) {
   const instant = !!(opts && opts.instant);
   const a = (assignState && assignState.ans) || {};
@@ -6605,45 +6346,25 @@ function buildAssignTierTreeSvg(r, opts) {
   return { svg, endArrive };
 }
 
-function buildAssignDisplaySvg(r, mode, opts) {
-  return (mode === "tiers") ? buildAssignTierTreeSvg(r, opts) : buildAssignCausalChainSvg(r, opts);
-}
-
-function syncAssignTreeModeUi() {
-  const bChain = document.getElementById("assignTreeModeChainBtn");
-  const bTiers = document.getElementById("assignTreeModeTiersBtn");
-  const lbl = document.getElementById("assignTreeModeLabel");
-  if (bChain) bChain.classList.toggle("active", assignTreeMode === "chain");
-  if (bTiers) bTiers.classList.toggle("active", assignTreeMode === "tiers");
-  if (lbl) lbl.textContent = assignTreeMode === "tiers" ? "🌳 三層編症規則樹" : "🎯 本案編症因果鏈";
-}
-
-function setAssignTreeMode(mode) {
-  assignTreeMode = (mode === "tiers") ? "tiers" : "chain";
-  syncAssignTreeModeUi();
-  if (!assignState) return;
-  const cam = document.getElementById("treeCam");
-  if (!cam) return;
-  const r = computeAssignResult();
-  const built = buildAssignDisplaySvg(r, assignTreeMode, { instant: true });
-  cam.innerHTML = built.svg;
-  treePanZoom.reset();
-}
-
 function renderTreeModalContent(opts) {
   const cam = document.getElementById("treeCam"), cards = document.getElementById("treeCardsWrap"), exp = document.getElementById("treeExplainWrap");
   if (!cam || !cards || !assignState) return;
   const instant = !!(opts && opts.instant);
-  syncAssignTreeModeUi();
+  cancelSyncedTextReveal("part3");
   const r = computeAssignResult();
-  const built = buildAssignDisplaySvg(r, assignTreeMode, { instant });
+  const built = buildAssignTierTreeSvg(r, { instant });
+  const syncDurMs = Math.round(Math.max(0.9, built.endArrive || 1.92) * 1000);
   if (exp) {
     exp.innerHTML = r.plainSummary
-      ? `<div class="tree-explain-box" id="treeModalExplainBox"><b>編症說明：</b>${escapeHtml(r.plainSummary)}</div>`
+      ? `<div class="tree-explain-box" id="treeModalExplainBox" aria-label="編症說明：${escapeHtml(r.plainSummary)}"><b>編症說明：</b><span id="treeModalExplainText">${escapeHtml(r.plainSummary)}</span></div>`
       : "";
   }
   cam.innerHTML = built.svg;
   cards.innerHTML = buildTreeResultCards(r, instant ? 0 : built.endArrive);
+  const expTextEl = document.getElementById("treeModalExplainText");
+  if (expTextEl && r.plainSummary) {
+    startSyncedTextReveal("part3", expTextEl, r.plainSummary, syncDurMs, { instant });
+  }
 }
 
 function openTreeModal() {
@@ -6657,6 +6378,7 @@ function openTreeModal() {
 
 function replayAssignTree() {
   if (treeReplayTimer) { clearTimeout(treeReplayTimer); treeReplayTimer = null; }
+  cancelSyncedTextReveal("part3");
   const cam = document.getElementById("treeCam"), cards = document.getElementById("treeCardsWrap"), exp = document.getElementById("treeExplainWrap");
   if (cam) cam.innerHTML = "";
   if (cards) cards.innerHTML = "";
@@ -9310,12 +9032,9 @@ function runKpouSelfTestSuite() {
         });
       });
 
-      // 2) Both modes (chain & source) produce valid SVG with #kpouTrigger & plain Chinese text
+      // 2) Single-source vertical rule tree produces valid SVG with #kpouTrigger
       const rAeDef = evaluatePart1Admission({ source: "AE", hospital: "QEH", ageGroup: "ADULT", hasHkid: "YES", mhsStatus: "KNOWN", within1Yr: "NO", discharge28d: "NONE" });
-      assert(Array.isArray(rAeDef.chainSteps) && rAeDef.chainSteps.length === 4, "AE 逾 1 年無出院應產生 4 步因果鏈");
-      const chSvg = buildPart1DisplaySvg(rAeDef, "chain", { instant: true });
-      const srSvg = buildPart1DisplaySvg(rAeDef, "source", { instant: true });
-      assert(chSvg.svg.includes('data-p1-svg-mode="chain"') && chSvg.svg.includes('id="kpouTrigger"') && chSvg.svg.includes("伊利沙伯醫院"), "因果鏈 SVG 須含白話醫院與 KPOU 觸發器");
+      const srSvg = buildPart1SourceTreeSvg(rAeDef, { instant: true });
       assert(srSvg.svg.includes('data-p1-svg-mode="source"') && srSvg.svg.includes('data-p1-source="AE"') && srSvg.svg.includes('id="kpouTrigger"'), "單來源規則樹 SVG 須對應 AE 並含 KPOU 觸發器");
 
       // 3) ELDERLY (>=65) in Part 1 follows adult triage rules, locks out under HKCH, and emits age_18plus + age_65plus -> isPgtPreset
@@ -9387,8 +9106,8 @@ function runKpouSelfTestSuite() {
       assert(rKhpcLeft.plainSummary.includes("轉入公海仍維持不加 1"), "KHPC 離職轉入公海時後半句語氣須通順無矛盾");
     });
 
-    test("v0.5.5 驗收：Part 3 方案 B 雙模式樹狀圖、同步白話編症說明、結果卡維持原狀與 EM／HBO 雙向互斥防誤點", () => {
-      assertEq(ROSTER_META.version, "v0.5.5", "ROSTER_META.version 須升至 v0.5.5");
+    test("v0.5.5 驗收：Part 3 三層規則樹、同步白話編症說明、結果卡維持原狀與 EM／HBO 雙向互斥防誤點", () => {
+      assert(/^v\d+\.\d+\.\d+$/.test(ROSTER_META.version), "ROSTER_META.version 須符合 vX.Y.Z 語意版號格式");
 
       // 1) EM Ward <-> HBO Ward strict mutual exclusion in reducer, card meta & UI rendering
       let fIp = createEmptyPart1Form("IP");
@@ -9426,8 +9145,8 @@ function runKpouSelfTestSuite() {
         part1Form = origForm;
       }
 
-      // 2) Part 3 Scheme B dual-mode SVG builders (chain & tiers) + synced explanation inside #treeModalBg + unchanged 6 result cards
-      const origSt = assignState, origMode = assignTreeMode;
+      // 2) Part 3 unique 3-tier SVG + synced explanation inside #treeModalBg + unchanged 6 result cards
+      const origSt = assignState;
       const camEl = document.getElementById("treeCam"), cardsEl = document.getElementById("treeCardsWrap"), expEl = document.getElementById("treeExplainWrap");
       const snapCam = camEl ? camEl.innerHTML : "", snapCards = cardsEl ? cardsEl.innerHTML : "", snapExp = expEl ? expEl.innerHTML : "";
       try {
@@ -9442,26 +9161,78 @@ function runKpouSelfTestSuite() {
         assignState = st;
         const r = computeAssignResultFromState(st);
 
-        const ch = buildAssignDisplaySvg(r, "chain", { instant: true });
-        const tr = buildAssignDisplaySvg(r, "tiers", { instant: true });
-        assert(ch.svg.includes('data-assign-svg-mode="chain"') && ch.svg.includes(plainKhpcDoc.code) && ch.svg.includes(apnpNurses[0].name), "Part 3 因果鏈 SVG 須代入真實醫生與專責護士");
+        const tr = buildAssignTierTreeSvg(r, { instant: true });
         assert(tr.svg.includes('data-assign-svg-mode="tiers"') && tr.svg.includes('data-id="t1_hd"') && tr.svg.includes('data-id="t3_hd"'), "Part 3 三層規則樹 SVG 須完整繪製三層結構");
 
-        // Verify renderTreeModalContent populates #treeExplainWrap simultaneously with tree SVG & preserves all 6 original result cards
-        assignTreeMode = "chain";
         renderTreeModalContent({ instant: true });
         assert(expEl && expEl.innerHTML.includes('id="treeModalExplainBox"') && expEl.innerHTML.includes("編症說明：") && expEl.innerHTML.includes(plainKhpcDoc.code), "樹狀圖彈窗須與動畫同步顯示編症白話說明");
-        assert(camEl && camEl.innerHTML.includes('data-assign-svg-mode="chain"'), "樹狀圖預設須顯示本案因果鏈");
+        assert(camEl && camEl.innerHTML.includes('data-assign-svg-mode="tiers"'), "樹狀圖須直接顯示三層規則樹");
         assert(cardsEl && (cardsEl.innerHTML.match(/class="tc-card /g) || []).length === 6, "結果卡須維持原本 6 張單欄結構");
-
-        // Verify mode switch preserves explanation & switches SVG cleanly
-        setAssignTreeMode("tiers");
-        assert(camEl && camEl.innerHTML.includes('data-assign-svg-mode="tiers"'), "切換三層規則樹須即時更新 SVG");
-        assert(expEl && expEl.innerHTML.includes("編症說明："), "切換視角時同步編症說明須保持顯示");
       } finally {
+        cancelSyncedTextReveal("part3");
         assignState = origSt;
-        assignTreeMode = origMode;
-        syncAssignTreeModeUi();
+        if (camEl) camEl.innerHTML = snapCam;
+        if (cardsEl) cardsEl.innerHTML = snapCards;
+        if (expEl) expEl.innerHTML = snapExp;
+      }
+    });
+
+    test("v0.5.6 驗收：移除因果鏈僅留單一規則樹（Part 1 同類規則樹／Part 3 三層規則樹）與隨樹狀圖同步逐字生成說明", () => {
+      assertEq(ROSTER_META.version, "v0.5.6", "ROSTER_META.version 須升至 v0.5.6");
+
+      // 1) Causal-chain builders & dual-mode toggles cleanly removed
+      assertEq(typeof buildPart1CausalChainSvg, "undefined", "buildPart1CausalChainSvg 須已移除");
+      assertEq(typeof setPart1SvgMode, "undefined", "setPart1SvgMode 須已移除");
+      assertEq(typeof buildAssignCausalChainSvg, "undefined", "buildAssignCausalChainSvg 須已移除");
+      assertEq(typeof setAssignTreeMode, "undefined", "setAssignTreeMode 須已移除");
+      assertEq(document.getElementById("assignTreeModeBar"), null, "Part 3 彈窗不應再有雙模式切換列");
+
+      // 2) Tree-synced progressive text reveal engine: animated mode splits into shown + cursor + pending (zero layout shift), instant mode shows full immediately
+      const testSpan = document.createElement("span");
+      document.body.appendChild(testSpan);
+      const sampleTxt = "由九龍醫院精神科（KPOU）接收：測試同步逐字生成文字與零版面跳動。";
+      try {
+        startSyncedTextReveal("__st_test", testSpan, sampleTxt, 1500, { instant: false });
+        assertEq(testSpan.dataset.revealState, "animating", "非 instant 模式須進入逐字生成狀態");
+        assertEq(testSpan.dataset.syncDurationMs, "1500", "須記錄對應樹狀圖動畫時長");
+        const sh = testSpan.querySelector(".tw-shown");
+        const cur = testSpan.querySelector(".tw-cursor");
+        const pd = testSpan.querySelector(".tw-pending");
+        assert(!!sh && !!cur && !!pd, "逐字生成時須渲染 .tw-shown、.tw-cursor 與 .tw-pending");
+        assert(sh.textContent.length === 1 && pd.textContent.length === Array.from(sampleTxt).length - 1, "起初只顯示首字，其餘置於透明佔位層（零跳動）");
+        assertEq(sh.textContent + pd.textContent, sampleTxt, "顯示層＋佔位層須完整保留原句");
+
+        cancelSyncedTextReveal("__st_test");
+        startSyncedTextReveal("__st_test", testSpan, sampleTxt, 1500, { instant: true });
+        assertEq(testSpan.dataset.revealState, "done", "instant 模式須直接完成顯示");
+        assertEq(testSpan.textContent, sampleTxt);
+        assertEq(testSpan.querySelector(".tw-cursor"), null, "instant 模式不應殘留游標");
+      } finally {
+        cancelSyncedTextReveal("__st_test");
+        document.body.removeChild(testSpan);
+      }
+
+      // 3) Part 3 renderTreeModalContent (non-instant) syncs #treeModalExplainText duration with 3-tier tree animation
+      const origSt = assignState;
+      const camEl = document.getElementById("treeCam"), cardsEl = document.getElementById("treeCardsWrap"), expEl = document.getElementById("treeExplainWrap");
+      const snapCam = camEl ? camEl.innerHTML : "", snapCards = cardsEl ? cardsEl.innerHTML : "", snapExp = expEl ? expEl.innerHTML : "";
+      try {
+        const st = createInitialAssignState(detectAdmissionContextFromTags(new Set(["kcc_kec_opd"])));
+        Object.assign(st.ans, {
+          legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC",
+          opdFu: "khpc", within14: "no", kpou1y: "no",
+          khpcTeam: plainKhpcDoc.team, khpcDocInpt: "yes",
+          fixedDoc: makeDocPayload(plainKhpcDoc), leaveStatus: "khpc_skip",
+          selectedNurseId: apnpNurses[0].id, nurseDutyStatus: "on_48h"
+        });
+        assignState = st;
+        renderTreeModalContent({ instant: false });
+        const expText = document.getElementById("treeModalExplainText");
+        assert(camEl && camEl.innerHTML.includes('data-assign-svg-mode="tiers"'), "Part 3 唯一顯示三層規則樹");
+        assert(expText && expText.dataset.revealState === "animating" && Number(expText.dataset.syncDurationMs) >= 1800, "Part 3 編症說明須隨三層規則樹動畫速度同步逐字生成");
+      } finally {
+        cancelSyncedTextReveal("part3");
+        assignState = origSt;
         if (camEl) camEl.innerHTML = snapCam;
         if (cardsEl) cardsEl.innerHTML = snapCards;
         if (expEl) expEl.innerHTML = snapExp;
