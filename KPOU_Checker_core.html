@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KPOU_Checker_core v2.7.0</title>
+<title>KPOU_Checker_core v2.8.0</title>
 <style>
 :root{--bg:#0b1120;--card:#111827;--p:#22d3ee;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;--t:#e2e8f0;--d:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -347,7 +347,7 @@ window.onerror = function(msg, src, line) {
 <div class="wrap">
   <header>
     <div class="logo">KPOU admission checker</div>
-    <h1 id="appTitle">Admission 簡易覆檢工具 v2.7.0</h1>
+    <h1 id="appTitle">Admission 簡易覆檢工具 v2.8.0</h1>
   </header>
   <div class="warn"><span>僅供輔助使用，詳情請參照相關Guidelines及CL notes(如有）</span></div>
   <div id="wardDutyBanner" class="ward-duty-bar"></div>
@@ -1158,8 +1158,58 @@ function selectPart1Source(srcCode) {
   render({ scrollToTop: true });
 }
 
+function openHboPynehAuditModal(triggerContext) {
+  if (typeof openAuditModal !== "function") return;
+  const triggerHint = triggerContext === "toggle_on"
+    ? "您已選擇 <b>東區尤德夫人那打素醫院（PYNEH）</b>，剛同時點亮了 <b>東區 HBO 轉介模式</b>。"
+    : "您已開啟 <b>東區 HBO 轉介模式</b>，但於下方醫院選取了 <b>東區尤德夫人那打素醫院（PYNEH）</b>。";
+  openAuditModal(
+    "⚠️ 罕見情況確認：東區高壓氧（HBO）屬「他院轉入」還是「東區自身個案」？",
+    `${triggerHint}<br><br>東區高壓氧（HBO）例外指引是為了將<b>由其他醫院轉入東區接受治療</b>的病人改按原轉介醫院分流。請核對實際情況並選擇處理方式：`,
+    [
+      {
+        text: "✅ 病人原本已在東區醫院就診（院內做 HBO，非他院轉介）",
+        cls: "mbtn-ok",
+        onClick: () => {
+          let next = applyPart1FieldChange(part1Form, "isHbo", "NO");
+          if (next.hospital !== ADMISSION_RULES.hboHospitalCode) {
+            next = applyPart1FieldChange(next, "hospital", ADMISSION_RULES.hboHospitalCode);
+          }
+          part1Form = next;
+          saveSessionProgress();
+          render();
+        }
+      },
+      {
+        text: "↪️ 實由他院轉入東區做 HBO → 清除 PYNEH，改選原本轉介醫院",
+        cls: "mbtn-warn",
+        onClick: () => {
+          let next = applyPart1FieldChange(part1Form, "isHbo", "YES");
+          if (next.hospital === ADMISSION_RULES.hboHospitalCode) {
+            next = applyPart1FieldChange(next, "hospital", ADMISSION_RULES.hboHospitalCode);
+          }
+          part1Form = next;
+          saveSessionProgress();
+          render();
+        }
+      },
+      {
+        text: "返回取消",
+        cls: "mbtn-cancel",
+        onClick: () => { render(); }
+      }
+    ],
+    false,
+    () => { render(); }
+  );
+}
+
 function setPart1Field(field, val) {
   if (picking || part1Phase !== "form") return;
+  if (typeof isHboPynehConflict === "function" && isHboPynehConflict(part1Form, field, val)) {
+    openHboPynehAuditModal((field === "toggleHbo" || field === "isHbo") ? "toggle_on" : "pick_pyneh");
+    return;
+  }
   part1Form = applyPart1FieldChange(part1Form, field, val);
   saveSessionProgress();
   render();
@@ -1168,6 +1218,10 @@ function setPart1Field(field, val) {
 function setPart1SelectField(field, val) {
   if (picking || part1Phase !== "form" || !val) return;
   if (part1Form && part1Form[field] === val) return;
+  if (typeof isHboPynehConflict === "function" && isHboPynehConflict(part1Form, field, val)) {
+    openHboPynehAuditModal("pick_pyneh");
+    return;
+  }
   part1Form = applyPart1FieldChange(part1Form, field, val);
   saveSessionProgress();
   render();
@@ -1221,8 +1275,8 @@ function renderPart1FormCard() {
     const exNotes = [];
     if (emOn) exNotes.push("⚡ EM Ward 模式已啟動：改按急症室 A&E 準則分流，並已自動封鎖無急症室醫院。");
     if (hboOn) exNotes.push(m.effectiveSource === "AE"
-      ? "⚡ 東區 HBO 模式已啟動：不計 PYNEH，請改選原轉介醫院（若原院無急症室如 BH/OLMH/KH 請改用住院入口）。"
-      : "⚡ 東區 HBO 模式已啟動：不計 PYNEH，請於下方改選原轉介醫院。");
+      ? "⚡ 東區高壓氧（HBO）模式已啟動：由他院轉往東區做高壓氧治療者，請改選原本的轉介醫院（如原院無急症室如佛教／聖母／九龍醫院，請切換至住院入口；如原本已在東區就診，點選 PYNEH 會彈出確認）。"
+      : "⚡ 東區高壓氧（HBO）模式已啟動：由他院轉往東區做高壓氧治療者，請於下方改選原本的轉介醫院（如原本已在東區就診，點選 PYNEH 會彈出確認）。");
     h += `<div class="p1-ex-bar${(emOn || hboOn) ? " active" : ""}" id="p1ExceptionBar"><span class="p1-ex-lbl">特殊情況（如適用請點亮）：</span>`;
     if (m.showEmSpec) {
       h += `<button type="button" class="p1-ex-chip${emOn ? " on" : ""}" id="p1EmToggleBtn" aria-pressed="${emOn ? "true" : "false"}" onclick="setPart1Field('toggleEmSpec','TOGGLE')">${emOn ? "✓" : "○"} 屬 EM Ward（改按 A&amp;E）</button>`;
@@ -1240,7 +1294,7 @@ function renderPart1FormCard() {
     const hospLbl = f.isHbo === "YES" ? "請選擇「原本轉介去東區醫院」的醫院" : (m.effectiveSource === "AE" ? "急症室所在醫院" : "住院所在醫院");
     const hospHint = m.source === "IP" && f.isEmSpec === "YES"
       ? "EM Ward 模式已自動封鎖無急症室醫院"
-      : (f.isHbo === "YES" ? "HBO 模式已封鎖 PYNEH" : "高頻醫院格子直選，外聯網可選「其他聯網醫院」");
+      : (f.isHbo === "YES" ? "請選原本轉介醫院（如選東區醫院將彈出院內 HBO 確認）" : "高頻醫院格子直選，外聯網可選「其他聯網醫院」");
     const quickHosps = ADMISSION_RULES.hospitals.filter(x => x.quickGrid && (m.source === "IP" || x.hasAe));
     const otherHosps = ADMISSION_RULES.hospitals.filter(x => !x.quickGrid && (m.effectiveSource !== "AE" || x.hasAe) && !m.disabledHospitals.has(x.code));
     const isOtherSelected = f.hospital === "OTHER" || (!!f.hospital && !quickHosps.some(x => x.code === f.hospital));
@@ -1626,7 +1680,7 @@ function finishPart1Result(res, opts) {
   pathHtml += `</ul><div class="path-sum">結果：${escapeHtml(title)}</div>`;
 
   const whyCls = type === "KPOU" ? "win" : (type === "Refer" ? "bad" : "");
-  const whyBoxHtml = why ? `<div class="p1-why-box ${whyCls}"><b>原因解釋：</b>${escapeHtml(why)}</div>` : "";
+  const whyBoxHtml = why ? `<div class="p1-why-box ${whyCls}"><b>分流說明：</b>${escapeHtml(why)}</div>` : "";
   const retentionHtml = (type === "KPOU" && res && res.default2YrReminder && typeof ADMISSION_RULES !== "undefined" && ADMISSION_RULES.default2YrReminder)
     ? `<div class="p1-retention-note">★ 提示：${escapeHtml(ADMISSION_RULES.default2YrReminder)}</div>`
     : "";
@@ -1699,7 +1753,7 @@ function reset() {
 const ROSTER_META = {
   moTableDate: "2026-07",
   rotaListDate: "10/8/2026",
-  version: "v2.7.0",
+  version: "v2.8.0",
   staleMonths: 6
 };
 
@@ -1968,17 +2022,17 @@ const KNOWN_CTX_TAGS = [
 ];
 
 /* =========================================================
-   PART 1 DECLARATIVE ADMISSION RULES & PURE TRIAGE ENGINE (v2.5.0 Core)
-   Centralized config aligned with Ward Manager GAS System + KPOU Guidelines.
+   PART 1 DECLARATIVE ADMISSION RULES & PURE TRIAGE ENGINE (v2.8.0 Core)
+   Centralized declarative config for KPOU / 10E psychiatric admission triage.
    Future hospital / clinic / district changes only require editing ADMISSION_RULES.
    ========================================================= */
 const ADMISSION_RULES = {
   meta: {
     updatedDate: "2026-12",
-    source: "病房經理精神科收症分流查詢系統 ＋ KPOU 臨床指引"
+    source: "KPOU / 10E 精神科臨床收症及分流指引"
   },
   hboHospitalCode: "PYNEH",
-  default2YrReminder: "本院門診舊症 Default Follow up，主診醫生保養期為兩年，兩年內仍歸同一主診醫生跟進。",
+  default2YrReminder: "舊症跟進提醒：若病人曾於本院精神科門診覆診但中途失約，只要距離上次覆診未滿兩年，稍後編症時仍會優先安排回原本的主診醫生跟進。",
   receivingHospitals: {
     KPOU:  { code: "KPOU",  name: "九龍醫院精神科", isOurs: true,  defaultResultType: "KPOU" },
     KCH:   { code: "KCH",   name: "葵涌醫院",       isOurs: false, defaultResultType: "Refer" },
@@ -2230,9 +2284,6 @@ function applyPart1FieldChange(prevForm, field, val) {
   if (field === "isHbo") {
     if (f.source !== "AE" && f.source !== "IP") return f;
     f.isHbo = val === "YES" ? "YES" : "NO";
-    if (f.isHbo === "YES" && f.hospital === ADMISSION_RULES.hboHospitalCode) {
-      f.hospital = null;
-    }
     return f;
   }
   if (field === "hospital") {
@@ -2240,7 +2291,6 @@ function applyPart1FieldChange(prevForm, field, val) {
       const hObj = ADMISSION_HOSPITAL_BY_CODE[val];
       if (hObj && !hObj.hasAe) return f;
     }
-    if (f.isHbo === "YES" && val === ADMISSION_RULES.hboHospitalCode) return f;
     const prevH = f.hospital;
     f.hospital = (f.hospital === val) ? null : val;
     if (f.hospital === "HKCH") {
@@ -2364,9 +2414,6 @@ function getPart1CardMeta(rawForm) {
   if (effectiveSource === "AE") {
     ADMISSION_RULES.hospitals.forEach(h => { if (!h.hasAe) disabledHospitals.add(h.code); });
   }
-  if (f.isHbo === "YES") {
-    disabledHospitals.add(ADMISSION_RULES.hboHospitalCode);
-  }
 
   const hospObj = ADMISSION_HOSPITAL_BY_CODE[f.hospital] || null;
   const isHkchIp = (effectiveSource === "IP" && f.hospital === "HKCH");
@@ -2424,13 +2471,13 @@ function getPart1CardMeta(rawForm) {
         : "OTHER";
       const rec = ADMISSION_RULES.receivingHospitals[targetCode] || ADMISSION_RULES.receivingHospitals.OTHER;
       if (f.hospital === "QEH" && effectiveAge === "CHILD") {
-        ipNoOpdNotice = "QEH 18 歲以下住院病人不適用葵涌成人門診例外，依一般住院準則不跟舊症門診，直接由九龍醫院精神科接收。";
+        ipNoOpdNotice = "伊利沙伯醫院未滿 18 歲的住院病人只按現時留醫醫院分流，不跟過往精神科門診，直接由九龍醫院精神科接收。";
       } else if (f.hospital === "KWH" && effectiveAge === "CHILD") {
-        ipNoOpdNotice = "KWH 廣華醫院 18 歲以下住院病人依住院分區準則（不跟舊症門診，即使覆診 KCH C&A 亦然），直接由九龍醫院精神科接收。";
+        ipNoOpdNotice = "廣華醫院未滿 18 歲的住院病人只按現時留醫醫院分流（即使以往覆診葵涌兒童門診亦不會轉回），直接由九龍醫院精神科接收。";
       } else if (rec.isOurs) {
-        ipNoOpdNotice = "一般住院病人不跟舊症門診（僅 QEH ≥18 歲覆診葵涌成人／老齡門診例外），按聯網住院準則直接由九龍醫院精神科接收。";
+        ipNoOpdNotice = "正式住院病人一般只看現時留醫醫院、不跟過往精神科門診（只有伊利沙伯醫院年滿 18 歲並覆診葵涌成人／老齡門診除外），可直接由九龍醫院精神科接收。";
       } else {
-        ipNoOpdNotice = `一般住院病人不跟舊症門診，按聯網住院準則由「${rec.name}」接收（無須核對門診）。`;
+        ipNoOpdNotice = `正式住院病人一律只看現時留醫醫院、不跟過往精神科門診，本個案直接歸「${rec.name}」接收（無須核對門診紀錄）。`;
       }
     }
   } else if (effectiveSource === "PSY_OPD") {
@@ -2483,31 +2530,62 @@ function getPart1CardMeta(rawForm) {
   };
 }
 
-/* Pure Admission Decision Engine (100% Driven by ADMISSION_RULES) */
+/* Pure Detector: HBO mode combined with PYNEH (Eastern Hospital) requires rare-case confirmation */
+function isHboPynehConflict(form, field, val) {
+  if (!form) return false;
+  const hboCode = ADMISSION_RULES.hboHospitalCode;
+  if (field === "hospital" && val === hboCode && form.isHbo === "YES") return true;
+  if (field === "isHbo" && val === "YES" && form.hospital === hboCode) return true;
+  if (field === "toggleHbo" && form.isHbo !== "YES" && form.hospital === hboCode) return true;
+  return false;
+}
+
+function formatPlainHospitalName(hospObj) {
+  if (!hospObj || !hospObj.label) return "其他聯網醫院";
+  const parts = String(hospObj.label).split(" - ");
+  const zh = (parts.length > 1 ? parts.slice(1).join(" - ") : parts[0]).replace(/（本院）$/, "");
+  return zh.trim() || "其他聯網醫院";
+}
+
+function formatPlainClinicName(clinicInfo) {
+  if (!clinicInfo || !clinicInfo.label) return "外聯網精神科門診";
+  const parts = String(clinicInfo.label).split(" - ");
+  return (parts.length > 1 ? parts.slice(1).join(" - ") : parts[0]).trim();
+}
+
+/* Pure Admission Decision Engine (100% Driven by ADMISSION_RULES — v2.8.0 Jargon-Free Plain Chinese Explanations) */
 function evaluatePart1Admission(rawForm) {
   const f = Object.assign(createEmptyPart1Form(), rawForm || {});
   const effectiveSource = (f.source === "IP" && f.isEmSpec === "YES") ? "AE" : f.source;
   const isHbo = (f.isHbo === "YES") && (f.source === "AE" || f.source === "IP");
   const hospObj = ADMISSION_HOSPITAL_BY_CODE[f.hospital] || null;
   const hospLabel = hospObj ? hospObj.label : "其他聯網醫院";
+  const hospPlain = formatPlainHospitalName(hospObj);
   const ageGroup = (effectiveSource === "IP" && f.hospital === "HKCH") ? "CHILD" : (f.ageGroup || "ADULT");
   const ageLabel = ageGroup === "CHILD" ? "18 歲以下（兒童／青少年）" : "18 歲或以上（成人）";
+  const agePlain = ageGroup === "CHILD" ? "未滿 18 歲" : "年滿 18 歲";
   const hasHkid = (f.hasHkid === "NO") ? "NO" : (f.hasHkid || (f.mhsStatus ? "YES" : "NO"));
   const mhsStatus = (hasHkid === "NO") ? null : f.mhsStatus;
   const steps = [];
   const ctxTags = [];
-  const hboPrefix = isHbo ? `病人由「${hospLabel}」轉往東區醫院接受高壓氧治療（HBO），按指引不計東區醫院，改以原轉介醫院計算。` : "";
+  const isPynehSelfHbo = isHbo && f.hospital === ADMISSION_RULES.hboHospitalCode;
+  const hboNote = isHbo
+    ? (isPynehSelfHbo
+      ? "病人原本已在東區尤德夫人那打素醫院就診並於院內接受高壓氧治療（非他院轉介），故直接按東區醫院本身計算。"
+      : `病人是由「${hospPlain}」轉往東區醫院接受高壓氧治療，依公立醫院指引不計東區醫院，須改按原本的轉介醫院（${hospPlain}）分流。`)
+    : "";
 
   function makeRes(type, targetCode, ruleId, why, svgPath, show2YrReminder) {
     const rec = ADMISSION_RULES.receivingHospitals[targetCode] || ADMISSION_RULES.receivingHospitals.OTHER;
     const finalTags = Array.from(new Set(ctxTags));
+    const fullWhy = hboNote ? (why + " " + hboNote) : why;
     return {
       type,
       isOurs: type === "KPOU",
       targetCode: rec.code,
       targetHospital: rec.name,
       ruleId,
-      why: hboPrefix + why,
+      why: fullWhy,
       ctxTags: finalTags,
       steps,
       svgPath: svgPath || [],
@@ -2534,15 +2612,24 @@ function evaluatePart1Admission(rawForm) {
   /* --- 1. PSY OPD Direct Admission --- */
   if (effectiveSource === "PSY_OPD") {
     const c = resolveClinicInfo(f.clinic);
+    const cPlain = formatPlainClinicName(c);
     steps.push({ q: "入院來源：", a: "精神科門診直接入院（Psy OPD）" });
     steps.push({ q: "所屬精神科門診：", a: c ? c.label : "-" });
     if (c && c.isOurs) {
       addOurClinicTags(c);
-      return makeRes("KPOU", "KPOU", "psy_opd_ours", `來自本院聯網門診（${c.label}），直接由九龍醫院精神科接收。`, ["src_opd", "opd_ours", "res_kpou"], false);
+      return makeRes(
+        "KPOU", "KPOU", "psy_opd_ours",
+        `由九龍醫院精神科（KPOU）接收：病人由「${cPlain}」直接轉介入院，該門診屬九龍中／九龍東聯網服務範圍，故由本院直接接收。`,
+        ["src_opd", "opd_ours", "res_kpou"], false
+      );
     }
     const tCode = (c && c.target) ? c.target : "OTHER";
     const rec = ADMISSION_RULES.receivingHospitals[tCode] || ADMISSION_RULES.receivingHospitals.OTHER;
-    return makeRes("Refer", tCode, "psy_opd_other", `來自非本院聯網門診（${c ? c.label : "外院門診"}），須轉介「${rec.name}」處理。`, ["src_opd", "opd_other", "res_refer"], false);
+    return makeRes(
+      "Refer", tCode, "psy_opd_other",
+      `須轉介${rec.name}接收：病人由「${cPlain}」轉介入院，該門診不屬九龍醫院服務範圍，按門診所屬聯網須交由${rec.name}處理。`,
+      ["src_opd", "opd_other", "res_refer"], false
+    );
   }
 
   /* --- 2. Form 12 (Issued within 28 days) --- */
@@ -2551,9 +2638,17 @@ function evaluatePart1Admission(rawForm) {
     steps.push({ q: "F12 / CD Form 指定地點：", a: f.f12Location === "KPOU" ? "KPOU（九龍醫院）" : "非 KPOU（其他醫院）" });
     if (f.f12Location === "KPOU") {
       ctxTags.push("cd_f12");
-      return makeRes("KPOU", "KPOU", "f12_kpou", "Form 12 / CD Form 指定地點為 KPOU，由九龍醫院精神科接收。", ["src_f12", "f12_kpou", "res_kpou"], true);
+      return makeRes(
+        "KPOU", "KPOU", "f12_kpou",
+        "由九龍醫院精神科（KPOU）接收：病人持有 28 天內發出的有條件出院召回令（Form 12），法令上已明確指定入住九龍醫院精神科，故由本院依法接收。",
+        ["src_f12", "f12_kpou", "res_kpou"], true
+      );
     }
-    return makeRes("Refer", "OTHER", "f12_other", "Form 12 / CD Form 指定地點並非 KPOU，須轉介相關負責醫院／病房。", ["src_f12", "f12_other", "res_refer"], false);
+    return makeRes(
+      "Refer", "OTHER", "f12_other",
+      "須轉介法令指定醫院接收：病人持有的有條件出院召回令（Form 12）並未指定入住九龍醫院，須按法令寫明的指定精神科醫院處理。",
+      ["src_f12", "f12_other", "res_refer"], false
+    );
   }
 
   /* --- 3. SLPC (Siu Lam Psychiatric Centre) --- */
@@ -2564,16 +2659,25 @@ function evaluatePart1Admission(rawForm) {
       steps.push({ q: "過去 24 個月內有否門診覆診：", a: f.within2Yrs === "YES" ? "有（2 年內曾覆診）" : "無（超過 2 年未覆診 → 按地址分流）" });
       if (f.within2Yrs === "YES") {
         const c = resolveClinicInfo(f.clinic);
+        const cPlain = formatPlainClinicName(c);
         steps.push({ q: "所屬精神科門診：", a: c ? c.label : "-" });
         if (c && c.isOurs) {
           ctxTags.push("slpc");
           if (c.code === "KHPC") ctxTags.push("slpc_opd_khpc_2y");
           else if (c.code === "UCH_OPD" || c.code === "TKOH_OPD" || c.code === "YFSPC") ctxTags.push("slpc_opd_kec_2y");
-          return makeRes("KPOU", "KPOU", "slpc_opd_ours", `SLPC 個案，過去兩年曾於本院聯網門診（${c.label}）覆診，由九龍醫院精神科接收。`, ["src_slpc", "slpc_opd", "res_kpou"], true);
+          return makeRes(
+            "KPOU", "KPOU", "slpc_opd_ours",
+            `由九龍醫院精神科（KPOU）接收：小欖精神病治療中心轉介個案若過去兩年內曾於公立精神科門診覆診，會優先跟隨原門診醫院；病人曾於「${cPlain}」覆診，屬本院服務範圍，故由本院接收。`,
+            ["src_slpc", "slpc_opd", "res_kpou"], true
+          );
         }
         const tCode = (c && c.target) ? c.target : "OTHER";
         const rec = ADMISSION_RULES.receivingHospitals[tCode] || ADMISSION_RULES.receivingHospitals.OTHER;
-        return makeRes("Refer", tCode, "slpc_opd_other", `SLPC 個案，過去兩年覆診非本院門診（${c ? c.label : "外院門診"}），須轉介「${rec.name}」接收。`, ["src_slpc", "slpc_opd_no", "res_refer"], false);
+        return makeRes(
+          "Refer", tCode, "slpc_opd_other",
+          `須轉介${rec.name}接收：小欖精神病治療中心轉介個案會優先跟隨過去兩年內曾覆診的精神科門診；病人覆診的「${cPlain}」不屬九龍醫院轄下，故須由${rec.name}接收。`,
+          ["src_slpc", "slpc_opd_no", "res_refer"], false
+        );
       }
     }
     const d = resolveDistrictInfo(f.slpcDistrict);
@@ -2587,16 +2691,29 @@ function evaluatePart1Admission(rawForm) {
       if (d.code === "KT_TKO") ctxTags.push("addr_kec");
       else if (d.code === "KLC" || d.code === "YTM_SOUTH") ctxTags.push("addr_non_kec");
       // 方案 3B：SK（西貢區，將軍澳除外）不自動寫入 addr_kec / addr_non_kec，保留於 Part 3 人工確認
-      return makeRes("KPOU", "KPOU", "slpc_district_ours", `SLPC 新症／超過兩年無覆診按地址分流：病人居住於「${d.short}」，屬 KCC／KEC 精神科轄區，由九龍醫院精神科接收。`, ["src_slpc", "slpc_addr_ok", "res_kpou"], slpcKnownDefault);
+      const slpcReasonPrefix = hasHkid === "NO"
+        ? "病人未持有香港身份證"
+        : (slpcKnownDefault ? "病人超過兩年未有精神科門診覆診" : "病人屬精神科新症");
+      return makeRes(
+        "KPOU", "KPOU", "slpc_district_ours",
+        `由九龍醫院精神科（KPOU）接收：小欖精神病治療中心轉介個案因${slpcReasonPrefix}，改按居住地區分流；病人居住於「${d.short}」，屬九龍中／九龍東聯網服務範圍，故由本院接收。`,
+        ["src_slpc", "slpc_addr_ok", "res_kpou"], slpcKnownDefault
+      );
     }
     const tCode = (d && d.target) ? d.target : "OTHER";
     const rec = ADMISSION_RULES.receivingHospitals[tCode] || ADMISSION_RULES.receivingHospitals.OTHER;
-    return makeRes("Refer", tCode, "slpc_district_other", `SLPC 按地址分流：病人居住於「${d ? d.short : "非本院轄區"}」（註：黃大仙及油尖旺以北屬葵涌醫院），歸「${rec.name}」接收。`, ["src_slpc", "slpc_addr_no", "res_refer"], false);
+    return makeRes(
+      "Refer", tCode, "slpc_district_other",
+      `須轉介${rec.name}接收：小欖精神病治療中心無近兩年門診覆診之個案一律按居住地區分流；病人居住於「${d ? d.short : "非本院轄區"}」（註：黃大仙區及窩打老道以北屬葵涌醫院範圍），故歸${rec.name}接收。`,
+      ["src_slpc", "slpc_addr_no", "res_refer"], false
+    );
   }
 
   /* --- 4. A&E (including IP with EM Ward Spec) --- */
   if (effectiveSource === "AE") {
-    const srcLbl = f.source === "IP"
+    const isEmWard = (f.source === "IP");
+    const emExplain = isEmWard ? "（註：急症病房 EM Ward 在分流上視同急症室處理）" : "";
+    const srcLbl = isEmWard
       ? `住院病人（專科為 EM／EM Ward → 按急症室 A&E 規則）${isHbo ? "｜東區 HBO 原轉介" : ""}`
       : `急症室 A&E${isHbo ? "（東區 HBO 原轉介）" : ""}`;
     steps.push({ q: "入院來源：", a: srcLbl });
@@ -2607,15 +2724,24 @@ function evaluatePart1Admission(rawForm) {
       steps.push({ q: "過去 1 年內有否精神科門診覆診：", a: f.within1Yr === "YES" ? "有（12 個月內曾覆診）" : "無（超過 1 年未覆診 → 核對 28 Days Rule）" });
       if (f.within1Yr === "YES") {
         const c = resolveClinicInfo(f.clinic);
+        const cPlain = formatPlainClinicName(c);
         steps.push({ q: "所屬精神科門診：", a: c ? c.label : "-" });
         if (c && c.isOurs) {
           addOurClinicTags(c);
           addAgeGroupTag(ageGroup, hospObj);
-          return makeRes("KPOU", "KPOU", "ae_1y_opd_ours", `急症室舊症，過去 1 年內曾於本院聯網門診（${c.label}）覆診，由九龍醫院精神科接收。`, ["src_ae", "ae_known", "ae_opd_ok", "res_kpou"], false);
+          return makeRes(
+            "KPOU", "KPOU", "ae_1y_opd_ours",
+            `由九龍醫院精神科（KPOU）接收：急症室舊症只要過去一年內有公立精神科門診覆診紀錄，會優先返回原門診所屬醫院${emExplain}；病人近一年曾於「${cPlain}」覆診，屬本院服務範圍，故由本院接收。`,
+            ["src_ae", "ae_known", "ae_opd_ok", "res_kpou"], false
+          );
         }
         const tCode = (c && c.target) ? c.target : "OTHER";
         const rec = ADMISSION_RULES.receivingHospitals[tCode] || ADMISSION_RULES.receivingHospitals.OTHER;
-        return makeRes("Refer", tCode, "ae_1y_opd_other", `急症室舊症，過去 1 年內覆診非本院門診（${c ? c.label : "外院門診"}），歸「${rec.name}」接收。`, ["src_ae", "ae_known", "ae_opd_no", "res_refer"], false);
+        return makeRes(
+          "Refer", tCode, "ae_1y_opd_other",
+          `須轉介${rec.name}接收：急症室舊症若過去一年內有公立精神科門診覆診紀錄，會優先交回原門診所屬醫院${emExplain}；病人正於「${cPlain}」覆診，故由${rec.name}接收。`,
+          ["src_ae", "ae_known", "ae_opd_no", "res_refer"], false
+        );
       }
 
       // Over 1 year no OPD -> 28 Days Rule
@@ -2625,11 +2751,19 @@ function evaluatePart1Admission(rawForm) {
         if (dc.isOurs) {
           ctxTags.push("kh_dc_28d");
           addAgeGroupTag(ageGroup, hospObj);
-          return makeRes("KPOU", "KPOU", "ae_28d_kh", "超過 1 年未有門診覆診，但距上次於九龍醫院精神科出院仍在 28 日保養期內（第 1–28 日），按 28 Days Rule 返回九龍醫院精神科接收。", ["src_ae", "ae_known", "ae_28d_kh", "res_kpou"], true);
+          return makeRes(
+            "KPOU", "KPOU", "ae_28d_kh",
+            `由九龍醫院精神科（KPOU）接收：病人雖超過一年沒有精神科門診覆診，但距離上次從九龍醫院精神科病房出院仍在 28 天之內${emExplain}；按公立醫院 28 天出院跟進安排，須返回原出院醫院（九龍醫院）接收。`,
+            ["src_ae", "ae_known", "ae_28d_kh", "res_kpou"], true
+          );
         }
         const tCode = dc.target || "OTHER";
         const rec = ADMISSION_RULES.receivingHospitals[tCode] || ADMISSION_RULES.receivingHospitals.OTHER;
-        return makeRes("Refer", tCode, "ae_28d_other", `超過 1 年未有門診覆診，但剛從「${dc.label}」出院 28 日內（第 1–28 日），按 28 Days Rule 須返回「${rec.name}」接收。`, ["src_ae", "ae_known", "ae_28d_no", "res_refer"], false);
+        return makeRes(
+          "Refer", tCode, "ae_28d_other",
+          `須轉介${rec.name}接收：病人雖超過一年沒有精神科門診覆診，但剛於 28 天內從「${dc.label}」出院${emExplain}；按公立醫院 28 天出院跟進安排，須返回原本的出院醫院（${rec.name}）接收。`,
+          ["src_ae", "ae_known", "ae_28d_no", "res_refer"], false
+        );
       }
 
       // Default >1y & no 28d discharge -> treat as New Case by hospital x ageGroup
@@ -2638,25 +2772,39 @@ function evaluatePart1Admission(rawForm) {
       if (rec.isOurs) {
         ctxTags.push("default_over_1y");
         addAgeGroupTag(ageGroup, hospObj);
-        return makeRes("KPOU", "KPOU", "ae_default_over_1y_ours", `超過 1 年無門診覆診且已過出院 28 日保養期，視作新症處理；${ageLabel}來自「${hospLabel}」，按急症室分區歸九龍醫院精神科接收。`, ["src_ae", "ae_known", "ae_def_ok", "res_kpou"], true);
+        return makeRes(
+          "KPOU", "KPOU", "ae_default_over_1y_ours",
+          `由九龍醫院精神科（KPOU）接收：病人雖然以往看過精神科，但已超過一年沒有門診覆診，近 28 天內亦沒有精神科病房出院紀錄，依指引會重新當作新症按急症室所在醫院分區${emExplain}；${hospPlain}的${agePlain}新症屬本院服務範圍，故由本院接收。`,
+          ["src_ae", "ae_known", "ae_def_ok", "res_kpou"], true
+        );
       }
-      return makeRes("Refer", targetCode || "OTHER", "ae_default_over_1y_other", `超過 1 年無門診覆診且已過出院 28 日保養期，視作新症處理；${ageLabel}來自「${hospLabel}」，按急症室分區歸「${rec.name}」接收。`, ["src_ae", "ae_known", "ae_def_no", "res_refer"], false);
+      return makeRes(
+        "Refer", targetCode || "OTHER", "ae_default_over_1y_other",
+        `須轉介${rec.name}接收：病人已超過一年沒有精神科門診覆診，近 28 天內亦沒有精神科病房出院紀錄，依指引須重新當作新症按急症室所在醫院分區${emExplain}；${hospPlain}的${agePlain}個案屬${rec.name}服務範圍。`,
+        ["src_ae", "ae_known", "ae_def_no", "res_refer"], false
+      );
     }
 
     // UID (No HKID) or New to MHS -> by hospital x ageGroup
     const targetCode = hospObj ? (ageGroup === "CHILD" ? hospObj.aeChildTarget : hospObj.aeAdultTarget) : "OTHER";
     const rec = ADMISSION_RULES.receivingHospitals[targetCode] || ADMISSION_RULES.receivingHospitals.OTHER;
+    const statusPlain = hasHkid === "NO" ? "未持有香港身份證（收症時統一先當新症分區）" : "沒有公立精神科跟進病歷（全新症）";
     if (rec.isOurs) {
       if (hasHkid === "NO") ctxTags.push("uid_no_hkid");
       else if (hasHkid === "YES" && mhsStatus === "NEW") ctxTags.push("new_to_mhs");
       addAgeGroupTag(ageGroup, hospObj);
       const isKwhChild = (f.hospital === "KWH" && ageGroup === "CHILD");
       const whyTxt = isKwhChild
-        ? `18 歲以下急症室新症／無身份證個案，來自「${hospLabel}」，按分區／兒童收症準則歸九龍醫院精神科接收。`
-        : `${ageLabel}急症室${hasHkid === "NO" ? "無身份證（一律當新症）" : "全新症"}，來自「${hospLabel}」，按急症室分區歸九龍醫院精神科接收。`;
+        ? `由九龍醫院精神科（KPOU）接收：病人${statusPlain}，並於廣華醫院急症室求診${emExplain}；廣華醫院雖以葵涌醫院負責成人個案，但未滿 18 歲的兒童及青少年精神科急症由九龍醫院接收。`
+        : `由九龍醫院精神科（KPOU）接收：病人${statusPlain}，現於${hospPlain}急症室求診${emExplain}；按急症室聯網分區，${hospPlain}的${agePlain}新症由九龍醫院接收。`;
       return makeRes("KPOU", "KPOU", isKwhChild ? "ae_kwh_child_ours" : "ae_new_ours", whyTxt, ["src_ae", hasHkid === "NO" ? "ae_uid" : "ae_new", "res_kpou"], false);
     }
-    return makeRes("Refer", targetCode || "OTHER", "ae_new_other", `${ageLabel}急症室${hasHkid === "NO" ? "無身份證（一律當新症）" : "全新症"}，來自「${hospLabel}」，按聯網／急症室分區歸「${rec.name}」接收。`, ["src_ae", "ae_other_ref", "res_refer"], false);
+    const kwhAdultNote = (f.hospital === "KWH" && ageGroup === "ADULT") ? "（註：廣華醫院年滿 18 歲個案歸葵涌醫院，只有未滿 18 歲由九龍醫院接收）" : "";
+    return makeRes(
+      "Refer", targetCode || "OTHER", "ae_new_other",
+      `須轉介${rec.name}接收：病人${statusPlain}，現於${hospPlain}急症室求診${emExplain}；按急症室聯網分區，${hospPlain}的${agePlain}新症屬${rec.name}服務範圍${kwhAdultNote}。`,
+      ["src_ae", "ae_other_ref", "res_refer"], false
+    );
   }
 
   /* --- 5. Formal In-patient (IP, non-EM) --- */
@@ -2671,18 +2819,31 @@ function evaluatePart1Admission(rawForm) {
         if (hasHkid === "NO") ctxTags.push("uid_no_hkid");
         else if (hasHkid === "YES" && mhsStatus === "NEW") ctxTags.push("new_to_mhs");
         ctxTags.push("cap_hkch");
-        return makeRes("KPOU", "KPOU", "ip_hkch_new_ours", "來自「HKCH - 香港兒童醫院」之全新症（或無身份證個案），由九龍醫院精神科接收。", ["src_ip", "ip_hkch", "res_kpou"], false);
+        return makeRes(
+          "KPOU", "KPOU", "ip_hkch_new_ours",
+          `由九龍醫院精神科（KPOU）接收：香港兒童醫院的住院病人若屬全新症（或未持有香港身份證），依跨院兒童精神科安排統一由九龍醫院接收。`,
+          ["src_ip", "ip_hkch", "res_kpou"], false
+        );
       }
       const c = resolveClinicInfo(f.clinic);
+      const cPlain = formatPlainClinicName(c);
       steps.push({ q: "現時所屬精神科門診：", a: c ? c.label : "-" });
       if (c && c.isOurs) {
         ctxTags.push("cap_hkch");
-        return makeRes("KPOU", "KPOU", "ip_hkch_known_ours", `來自香港兒童醫院之舊症，現時覆診本院聯網門診（${c.label}），由九龍醫院精神科接收。`, ["src_ip", "ip_hkch", "res_kpou"], true);
+        return makeRes(
+          "KPOU", "KPOU", "ip_hkch_known_ours",
+          `由九龍醫院精神科（KPOU）接收：香港兒童醫院的舊症會跟隨原本覆診的精神科門診分流；病人現於「${cPlain}」覆診，屬本院服務範圍，故由本院接收。`,
+          ["src_ip", "ip_hkch", "res_kpou"], true
+        );
       }
       const tCode = (c && c.target) ? c.target : "OTHER";
       const rec = ADMISSION_RULES.receivingHospitals[tCode] || ADMISSION_RULES.receivingHospitals.OTHER;
       const rType = (tCode === "KCH") ? "KCH" : "Refer";
-      return makeRes(rType, tCode, "ip_hkch_known_other", `來自香港兒童醫院之舊症，病人現時覆診「${c ? c.label : "外聯網門診"}」，須返回其所屬聯網精神科醫院（${rec.name}）接收。`, ["src_ip", "ip_hkch", rType === "KCH" ? "res_kch" : "res_refer"], false);
+      return makeRes(
+        rType, tCode, "ip_hkch_known_other",
+        `須交回${rec.name}接收：香港兒童醫院的舊症一律返回原覆診門診所屬的精神科醫院；病人正於「${cPlain}」覆診，故須交回${rec.name}繼續跟進。`,
+        ["src_ip", "ip_hkch", rType === "KCH" ? "res_kch" : "res_refer"], false
+      );
     }
 
     // Special Rule 2: QEH Adult (>=18) checking KCH Adult/PG OPD exception
@@ -2695,14 +2856,23 @@ function evaluatePart1Admission(rawForm) {
         ctxTags.push("new_to_mhs");
       } else if (hasHkid === "YES" && mhsStatus === "KNOWN") {
         const c = resolveClinicInfo(f.clinic);
+        const cPlain = formatPlainClinicName(c);
         steps.push({ q: "所屬精神科門診（QEH 成人特別指引）：", a: c ? c.label : "-" });
         if (c && c.isKchAdultPg) {
-          return makeRes("KCH", "KCH", "ip_qeh_adult_kch_exception", `觸發伊利沙伯醫院特別指引：18 歲或以上住院病人正覆診葵涌醫院轄下成人／老齡門診（${c.label}），須返回「葵涌醫院」繼續護理。（註：此例外不適用於 18 歲以下或仍覆診葵涌兒童門診者）`, ["src_ip", "ip_qeh_kch", "res_kch"], false);
+          return makeRes(
+            "KCH", "KCH", "ip_qeh_adult_kch_exception",
+            `須交回葵涌醫院繼續跟進：伊利沙伯醫院的住院病人一般雖由九龍醫院接收，但指引設有一項明確例外——只要年滿 18 歲並正於葵涌醫院轄下的成人或老齡精神科門診（${cPlain}）覆診，便須交回葵涌醫院負責。（註：未滿 18 歲或覆診葵涌兒童門診者不適用此例外）`,
+            ["src_ip", "ip_qeh_kch", "res_kch"], false
+          );
         }
         qehShow2Yr = true;
       }
       ctxTags.push("age_18plus");
-      return makeRes("KPOU", "KPOU", "ip_qeh_adult_ours", "18 歲或以上住院病人，來自「QEH - 伊利沙伯醫院」，未觸發葵涌成人／老齡門診特別例外（縱使覆診其他聯網門診或葵涌兒童門診仍跟原住院聯網），由九龍醫院精神科接收。", ["src_ip", "ip_ours", "res_kpou"], qehShow2Yr);
+      return makeRes(
+        "KPOU", "KPOU", "ip_qeh_adult_ours",
+        "由九龍醫院精神科（KPOU）接收：病人為伊利沙伯醫院年滿 18 歲的正式住院病人，並未符合「正覆診葵涌成人或老齡門診」的特別例外（即使覆診其他聯網門診或葵涌兒童門診，仍只按現時留醫醫院分流），故由本院接收。",
+        ["src_ip", "ip_ours", "res_kpou"], qehShow2Yr
+      );
     }
 
     // General In-patient Rule: strictly by hospital x ageGroup (does NOT follow old OPD)
@@ -2712,11 +2882,16 @@ function evaluatePart1Admission(rawForm) {
       addAgeGroupTag(ageGroup, hospObj);
       const isKwhChild = (f.hospital === "KWH" && ageGroup === "CHILD");
       const whyTxt = isKwhChild
-        ? "18 歲以下住院病人，來自「KWH - 廣華醫院」，按住院分區準則由九龍醫院精神科接收（一般住院病人不跟舊症門診，即使覆診 KCH C&A 亦由本院接收）。"
-        : `${ageLabel}住院病人，來自「${hospLabel}」，按聯網住院準則由九龍醫院精神科接收（一般住院病人不跟舊症門診，僅 QEH ≥18 歲覆診葵涌成人／老齡門診除外）。`;
+        ? "由九龍醫院精神科（KPOU）接收：正式住院病人一律只看現時留醫醫院，不會跨區跟隨過往門診（即使覆診葵涌兒童門診亦然）；廣華醫院未滿 18 歲的兒童及青少年個案由九龍醫院負責接收。"
+        : `由九龍醫院精神科（KPOU）接收：公立醫院的正式住院病人一般只按現時留醫的醫院分流，不跟過往精神科門診（只有伊利沙伯醫院年滿 18 歲並覆診葵涌成人／老齡門診除外）；${hospPlain}的${agePlain}住院病人屬本院服務範圍，故由本院接收。`;
       return makeRes("KPOU", "KPOU", isKwhChild ? "ip_kwh_child_ours" : "ip_ours", whyTxt, ["src_ip", isKwhChild ? "ip_kwh_child" : "ip_ours", "res_kpou"], true);
     }
-    return makeRes("Refer", targetCode || "OTHER", "ip_other", `${ageLabel}住院病人，來自「${hospLabel}」，按聯網住院準則由「${rec.name}」接收（縱使覆診本院或其他門診亦跟原住院聯網）。`, ["src_ip", "ip_other", "res_refer"], false);
+    const kwhAdultIpNote = (f.hospital === "KWH" && ageGroup === "ADULT") ? "（註：廣華醫院只有未滿 18 歲個案歸九龍醫院）" : "";
+    return makeRes(
+      "Refer", targetCode || "OTHER", "ip_other",
+      `須轉介${rec.name}接收：公立醫院的正式住院病人一律只按「現時留醫的醫院」分流，不論過往在哪裏看精神科門診都不會跨區跟隨；${hospPlain}的${agePlain}住院病人屬${rec.name}服務範圍${kwhAdultIpNote}。`,
+      ["src_ip", "ip_other", "res_refer"], false
+    );
   }
 
   return makeRes("Refer", "OTHER", "unknown_source", "未能辨識入院來源，請人工核對收症指引。", []);
@@ -7001,7 +7176,7 @@ function runKpouSelfTestSuite() {
   /* =========================================================
      GROUP 9: v2.5.0 BATCH 1 — DECLARATIVE ADMISSION_RULES & PURE TRIAGE ENGINE
      ========================================================= */
-  group("9. v2.5.0 終極驗收（病房經理 18 組實測矩陣、單頁格子卡、新動態 SVG 與斷點恢復）", () => {
+  group("9. v2.5–v2.8 核心驗收（18 組分流矩陣、單頁格子卡、罕見查核與白話說明）", () => {
     test("ADMISSION_RULES 清單完整度：21 間醫院、19 間門診、6 間出院醫院、17 個 SLPC 地區", () => {
       assertEq(ADMISSION_RULES.hospitals.length, 21, "應收錄 20 間醫院＋KH 本院共 21 間");
       assertEq(ADMISSION_RULES.clinics.length, 19, "應收錄全部 19 間精神科門診");
@@ -7144,11 +7319,11 @@ function runKpouSelfTestSuite() {
       let mEm = getPart1CardMeta(fEm);
       assert(mEm.disabledHospitals.has("BH") && mEm.disabledHospitals.has("OLMH") && mEm.disabledHospitals.has("HKCH") && mEm.disabledHospitals.has("KH"), "EM/AE 模式須封鎖無急症室醫院");
 
-      // 4) HBO=YES locks PYNEH as referring hospital & clears it if previously selected
+      // 4) HBO=YES allows PYNEH selection (handled via rare-case modal in UI) and flags isHboPynehConflict cleanly
       let fHbo = applyPart1FieldChange(createEmptyPart1Form("IP"), "hospital", "PYNEH");
+      assertEq(isHboPynehConflict(fHbo, "toggleHbo", "TOGGLE"), true, "已選 PYNEH 時點亮 HBO 開關須觸發罕見衝突偵測");
       fHbo = applyPart1FieldChange(fHbo, "isHbo", "YES");
-      assertEq(fHbo.hospital, null, "開啟東區 HBO 時須清除原選之 PYNEH 避免自指矛盾");
-      assert(getPart1CardMeta(fHbo).disabledHospitals.has("PYNEH"), "HBO 模式須封鎖 PYNEH");
+      assertEq(getPart1CardMeta(fHbo).disabledHospitals.has("PYNEH"), false, "方案 B：HBO 模式不再硬封鎖 PYNEH");
 
       // 5) AE bidirectional ID <-> MHS lock
       let fAe = applyPart1FieldChange(applyPart1FieldChange(createEmptyPart1Form("AE"), "hospital", "QEH"), "ageGroup", "CHILD");
@@ -7834,9 +8009,9 @@ function runKpouSelfTestSuite() {
     });
 
     test("v2.7.0 批次 1 驗收：醫院與年齡置頂、EM/HBO 輕量開關條、身份+MHS 單層 3 選 1 與 A&E 舊症單層 3 選 1", () => {
-      assertEq(ROSTER_META.version, "v2.7.0", "ROSTER_META.version 須升至 v2.7.0");
+      assert(/^v(2\.[7-9]\.\d+|2\.\d{2,}\.\d+|[3-9]\.\d+\.\d+)$/.test(ROSTER_META.version), "ROSTER_META.version 須至少達 v2.7.0");
       const titleEl = document.getElementById("appTitle");
-      if (titleEl) assert(titleEl.textContent.includes("v2.7.0"), "畫面標題須同步顯示 v2.7.0");
+      if (titleEl) assert(titleEl.textContent.includes(ROSTER_META.version), "畫面標題須同步顯示 ROSTER_META.version");
 
       // 1) Compact EM/HBO toggle reducer (toggleEmSpec / toggleHbo)
       let fIp = applyPart1FieldChange(createEmptyPart1Form("IP"), "hospital", "BH");
@@ -7846,10 +8021,11 @@ function runKpouSelfTestSuite() {
       fIp = applyPart1FieldChange(fIp, "toggleEmSpec", "TOGGLE");
       assertEq(fIp.isEmSpec, "NO", "再點 toggleEmSpec 須關閉 EM Ward 模式");
 
-      let fHbo = applyPart1FieldChange(createEmptyPart1Form("AE"), "hospital", "PYNEH");
+      let fHbo = applyPart1FieldChange(createEmptyPart1Form("AE"), "hospital", "QEH");
       fHbo = applyPart1FieldChange(fHbo, "toggleHbo", "TOGGLE");
       assertEq(fHbo.isHbo, "YES", "toggleHbo 須開啟東區 HBO 模式");
-      assertEq(fHbo.hospital, null, "開啟 HBO 須清除 PYNEH");
+      assertEq(fHbo.hospital, "QEH", "開啟 HBO 時原非東區醫院 QEH 應保留");
+      assertEq(isHboPynehConflict(fHbo, "hospital", "PYNEH"), true, "開啟 HBO 後若改選 PYNEH 須觸發罕見衝突偵測");
 
       // 2) Merged ID + MHS 3-choice direct reducer (seamless 1-tap switching NEW <-> UID <-> KNOWN & toggle off)
       let fAe = applyPart1FieldChange(applyPart1FieldChange(createEmptyPart1Form("AE"), "hospital", "QEH"), "ageGroup", "ADULT");
@@ -7904,6 +8080,62 @@ function runKpouSelfTestSuite() {
         assert(idxEx > -1 && idxHosp > idxEx && idxAge > idxHosp && idxIdMhs > idxAge && idxTrack > idxIdMhs, "AE 表單順序須為：輕量例外開關條 → 醫院 → 年齡 → 身份+MHS → 近期跟進紀錄");
       } finally {
         part1Form = origForm;
+      }
+    });
+
+    test("v2.8.0 驗收：方案 B（PYNEH＋HBO 罕見彈窗雙向處置）、方案 2 去術語白話理據風與全面去經理版字眼", () => {
+      assertEq(ROSTER_META.version, "v2.8.0", "ROSTER_META.version 須升至 v2.8.0");
+      assert(!ADMISSION_RULES.meta.source.includes("經理"), "ADMISSION_RULES.meta.source 不可殘留經理版字眼");
+      assert(!ADMISSION_RULES.default2YrReminder.includes("Default Follow up"), "兩年跟進提醒須改用白話中文，不夾雜英文術語");
+
+      // 1) Plain Chinese Option 2 explanations: conclusion-first & jargon-free
+      const rAeDef = evaluatePart1Admission({ source: "AE", hospital: "QEH", ageGroup: "ADULT", hasHkid: "YES", mhsStatus: "KNOWN", within1Yr: "NO", discharge28d: "NONE" });
+      assert(rAeDef.why.startsWith("由九龍醫院精神科（KPOU）接收：") && rAeDef.why.includes("伊利沙伯醫院"), "A&E 逾 1 年無出院應輸出結論先行之白話說明");
+
+      const rQehExc = evaluatePart1Admission({ source: "IP", isEmSpec: "NO", hospital: "QEH", ageGroup: "ADULT", hasHkid: "YES", mhsStatus: "KNOWN", clinic: "WKPC" });
+      assert(rQehExc.why.startsWith("須交回葵涌醫院繼續跟進：") && rQehExc.why.includes("西九龍精神科中心"), "QEH 成人覆診 WKPC 應以中文全名白話解釋例外");
+
+      const rPmhIp = evaluatePart1Admission({ source: "IP", isEmSpec: "NO", hospital: "PMH", ageGroup: "ADULT" });
+      assert(rPmhIp.why.startsWith("須轉介葵涌醫院接收：") && rPmhIp.why.includes("現時留醫的醫院"), "外聯網住院應白話說明不跟舊門診原則");
+
+      // 2) Programmatic safeguard: isHbo=YES + hospital=PYNEH never prints '由東區轉往東區'
+      const rPynehSelf = evaluatePart1Admission({ source: "IP", isEmSpec: "NO", isHbo: "YES", hospital: "PYNEH", ageGroup: "ADULT" });
+      assertEq(rPynehSelf.type, "Refer"); assertEq(rPynehSelf.targetCode, "PYNEH");
+      assert(rPynehSelf.why.includes("院內接受高壓氧治療") && !rPynehSelf.why.includes("轉往東區醫院"), "PYNEH 自身 HBO 不可出現自指轉介怪句");
+
+      // 3) Interactive HBO + PYNEH rare-case modal (strict sandbox isolation)
+      const origPhase = part1Phase, origForm = part1Form, origOpenAudit = openAuditModal, origSave = saveSessionProgress, origRender = render;
+      let captured = null;
+      try {
+        part1Phase = "form";
+        saveSessionProgress = () => {};
+        render = () => {};
+        openAuditModal = (title, body, btns, isDanger) => {
+          captured = { title, body, btns, isDanger };
+        };
+
+        // Case A: HBO already ON -> user picks PYNEH via select dropdown -> modal pops up -> Branch 1: in-house PYNEH (turns off HBO, keeps PYNEH)
+        part1Form = applyPart1FieldChange(createEmptyPart1Form("AE"), "isHbo", "YES");
+        setPart1SelectField("hospital", "PYNEH");
+        assert(!!captured && captured.title.includes("罕見情況") && captured.title.includes("HBO"), "HBO 模式下選 PYNEH 須彈出罕見情況確認視窗");
+        assertEq(captured.btns.length, 3, "PYNEH HBO 確認視窗須提供東區自身／改選原院／取消 3 個選項");
+        captured.btns[0].onClick();
+        assertEq(part1Form.isHbo, "NO", "選東區自身個案須自動關閉 HBO 轉介模式");
+        assertEq(part1Form.hospital, "PYNEH", "選東區自身個案須保留 PYNEH");
+
+        // Case B: PYNEH already selected -> user toggles HBO ON -> modal pops up -> Branch 2: transferred from another hospital (keeps HBO, clears PYNEH)
+        captured = null;
+        setPart1Field("toggleHbo", "TOGGLE");
+        assert(!!captured && captured.title.includes("東區"), "已選 PYNEH 再點亮 HBO 須彈出罕見情況確認視窗");
+        captured.btns[1].onClick();
+        assertEq(part1Form.isHbo, "YES", "選他院轉入須維持開啟 HBO 模式");
+        assertEq(part1Form.hospital, null, "選他院轉入須清空 PYNEH 讓同事改選原轉介醫院");
+      } finally {
+        part1Phase = origPhase;
+        part1Form = origForm;
+        openAuditModal = origOpenAudit;
+        saveSessionProgress = origSave;
+        render = origRender;
       }
     });
   });
