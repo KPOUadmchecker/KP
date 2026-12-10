@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KPOU_Checker_core v0.6.0</title>
+<title>KPOU_Checker_core v0.7.0</title>
 <style>
 :root{--bg:#0b1120;--card:#111827;--p:#22d3ee;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;--t:#e2e8f0;--d:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -31,8 +31,8 @@ h1{font-size:1.26rem;letter-spacing:.3px;margin-top:2px}
 .btn:active{transform:scale(.985)}
 .btn.mist{animation:mist .3s ease forwards}
 @keyframes mist{45%{opacity:.65;filter:blur(1.5px);transform:scale(.992)}100%{opacity:0;filter:blur(4px);transform:scale(.985)}}
-.btn:focus-visible,.go:focus-visible,.back:focus-visible,.doc-pick-btn:focus-visible,.mbtn-primary:focus-visible,.mbtn-ok:focus-visible,.mbtn-sec:focus-visible,.mbtn-warn:focus-visible,.mbtn-cancel:focus-visible,.ttool:focus-visible,.assign-mini:focus-visible,.shift-pill:focus-visible,.qs-input:focus-visible,.qs-tab:focus-visible,.resume-btn:focus-visible,.copy-summary-btn:focus-visible,.tree-launch-btn:focus-visible,.cs-pill:focus-visible,.cs-submit:focus-visible,.direct-assign-btn:focus-visible,.icb-btn:focus-visible,.p1-src-card:focus-visible,.cs-select:focus-visible,.p1-ex-chip:focus-visible,.p1-svg-tab:focus-visible,.theme-toggle-btn:focus-visible,.ai-trace-hd:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
-.btn,.go,.back,.p1-src-card,.p1-ex-chip,.p1-svg-tab,.cs-pill,.cs-submit,.doc-pick-btn,.opd-pick-btn,.shift-pill,.icb-btn,.assign-mini,.ttool,.qs-tab,.resume-btn,.direct-assign-btn,.ai-trace-hd{-webkit-tap-highlight-color:transparent}
+.btn:focus-visible,.go:focus-visible,.back:focus-visible,.doc-pick-btn:focus-visible,.mbtn-primary:focus-visible,.mbtn-ok:focus-visible,.mbtn-sec:focus-visible,.mbtn-warn:focus-visible,.mbtn-cancel:focus-visible,.ttool:focus-visible,.assign-mini:focus-visible,.shift-pill:focus-visible,.qs-input:focus-visible,.qs-tab:focus-visible,.resume-btn:focus-visible,.copy-summary-btn:focus-visible,.tree-launch-btn:focus-visible,.cs-pill:focus-visible,.cs-submit:focus-visible,.direct-assign-btn:focus-visible,.icb-btn:focus-visible,.p1-src-card:focus-visible,.cs-select:focus-visible,.p1-ex-chip:focus-visible,.theme-toggle-btn:focus-visible,.ai-trace-hd:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+.btn,.go,.back,.p1-src-card,.p1-ex-chip,.cs-pill,.cs-submit,.doc-pick-btn,.opd-pick-btn,.shift-pill,.icb-btn,.assign-mini,.ttool,.qs-tab,.resume-btn,.direct-assign-btn,.ai-trace-hd{-webkit-tap-highlight-color:transparent}
 @keyframes rise{from{opacity:0;transform:translateY(5px);filter:blur(2px)}to{opacity:1;transform:none;filter:blur(0)}}
 /* Part 1 v2.5.0 SVG swimlane divider */
 .lane-sep{stroke:rgba(148,163,184,.18);stroke-width:1;stroke-dasharray:4 4}
@@ -310,28 +310,15 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 .p1-ex-chip.on{border-color:#fbbf24;background:rgba(251,191,36,.2);color:#fef08a;box-shadow:0 0 0 1px rgba(251,191,36,.45)}
 .p1-ex-note{width:100%;font-size:.71rem;color:#fde68a;line-height:1.4;margin-top:2px}
 @media (max-width:460px){.cs-pills.stack-sm{grid-template-columns:1fr}.cs-pills.stack-sm .cs-pill{text-align:left;padding:11px 12px}}
-/* === v0.5.4 Scheme C Dual-Mode Flowchart Toolbar & Priority Doctor Banner === */
-.p1-svg-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:8px 0 4px;padding:7px 10px;border-radius:12px;background:rgba(15,23,42,.72);border:1px solid rgba(34,211,238,.26)}
-.p1-svg-tb-title{font-size:.76rem;font-weight:700;color:#67e8f9;letter-spacing:.2px}
-.p1-svg-tb-tabs{display:flex;gap:5px;flex-wrap:wrap}
-.p1-svg-tab{padding:5px 10px;min-height:32px;border-radius:99px;border:1px solid rgba(148,163,184,.34);background:rgba(11,19,36,.92);color:#94a3b8;font-size:.74rem;font-weight:700;cursor:pointer;font-family:inherit;transition:border-color .12s ease,background .12s ease,color .12s ease}
-@media (hover:hover) and (pointer:fine){.p1-svg-tab:hover{border-color:#22d3ee;color:#e0f2fe}}
-.p1-svg-tab.active{border-color:#34d399;background:rgba(16,185,129,.22);color:#d1fae5;box-shadow:0 0 0 1px rgba(52,211,153,.35)}
+/* === v0.5.4 Priority Doctor Banner === */
 .qs-priority-note{margin:6px 0 7px;padding:7px 9px;border-radius:8px;background:rgba(16,185,129,.12);border:1px solid rgba(52,211,153,.4);color:#a7f3d0;font-size:.73rem;line-height:1.45}
 .qs-tab.pri-tab{border-color:rgba(52,211,153,.45);color:#a7f3d0}
 .qs-tab.pri-tab.active{border-color:#34d399;background:rgba(16,185,129,.24);color:#ecfdf5}
-/* === v0.5.5 Part 3 Dual-Mode Tree Toolbar & Synced Plain Explanation === */
-.tree-mode-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding:6px 10px;border-radius:11px;background:rgba(15,23,42,.74);border:1px solid rgba(34,211,238,.26);flex-shrink:0}
+/* === v0.5.5 Synced Plain Explanation === */
 .tree-explain-wrap{margin:0 0 8px;flex-shrink:0}
-.tree-explain-box{padding:9px 12px;border-radius:10px;background:rgba(15,23,42,.92);border:1px solid rgba(52,211,153,.4);border-left:3.5px solid #34d399;font-size:.8rem;color:#e2e8f0;line-height:1.55;animation:rise .34s ease .08s both}
+.tree-explain-box{padding:10px 12px;border-radius:12px;background:rgba(15,23,42,.78);border:1px solid rgba(52,211,153,.36);border-left:3.5px solid #34d399;font-size:.8rem;color:#e2e8f0;line-height:1.55;animation:rise .34s ease .08s both}
 .tree-explain-box b{color:#34d399}
-/* === v0.6.0 (1B + 2C): SVG Semantic Classes, Reasoning Trace, Soft Chunk Streaming & Daytime Light Theme === */
-.svg-badge-bg{fill:rgba(34,211,238,.18);stroke:rgba(34,211,238,.45);stroke-width:1}
-.svg-detail-tx{fill:#cbd5e1}
-.svg-ex-bg{fill:rgba(148,163,184,.13);stroke:rgba(148,163,184,.3);stroke-width:1}
-.svg-ex-bg.warn{fill:rgba(251,191,36,.16);stroke:rgba(251,191,36,.48)}
-.svg-ex-tx{fill:#94a3b8}
-.svg-ex-tx.warn{fill:#fde68a}
+/* === v0.6.0–v0.7.0 Helpers === */
 .ar-val-10d{color:#7dd3fc}.ar-val-wait{color:#fbbf24}
 .back-warn{border-color:rgba(251,191,36,.45);color:#fde68a}
 .back-accent{border-color:rgba(34,211,238,.45);color:#67e8f9}
@@ -447,11 +434,7 @@ html[data-theme="light"] .p1-why-box b{color:#0369a1}
 html[data-theme="light"] .p1-why-box.win b,html[data-theme="light"] .tree-explain-box b{color:#047857}
 html[data-theme="light"] .p1-why-box.bad b{color:#b91c1c}
 html[data-theme="light"] .p1-retention-note{background:#ecfdf5;border-color:#34d399;color:#065f46}
-html[data-theme="light"] .p1-svg-toolbar,html[data-theme="light"] .tree-mode-bar{background:#f8fafc;border-color:#e2e8f0}
-html[data-theme="light"] .p1-svg-tb-title{color:#0369a1}
-html[data-theme="light"] .p1-svg-tab{background:#ffffff;border-color:#cbd5e1;color:#475569}
-@media (hover:hover) and (pointer:fine){html[data-theme="light"] .p1-svg-tab:hover{border-color:#0284c7;color:#0f172a}}
-html[data-theme="light"] .p1-svg-tab.active{background:#d1fae5;border-color:#059669;color:#065f46;box-shadow:0 0 0 1px rgba(5,150,105,.28)}
+
 html[data-theme="light"] .svgbox,html[data-theme="light"] .tree-stage{background:#f8fafc;border-color:#e2e8f0;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
 html[data-theme="light"] .kpou-hint{color:#0369a1}
 html[data-theme="light"] .path{background:#f8fafc;border-color:#e2e8f0;color:#475569}
@@ -593,16 +576,99 @@ html[data-theme="light"] .a{stroke:#cbd5e1}
 html[data-theme="light"] .a.on{stroke:#0284c7}
 html[data-theme="light"] .a.win{stroke:#059669}
 html[data-theme="light"] .a.bad{stroke:#dc2626}
-html[data-theme="light"] .svg-badge-bg{fill:#e0f2fe;stroke:#7dd3fc}
-html[data-theme="light"] .svg-detail-tx{fill:#334155}
-html[data-theme="light"] .svg-ex-bg{fill:#f1f5f9;stroke:#cbd5e1}
-html[data-theme="light"] .svg-ex-bg.warn{fill:#fef3c7;stroke:#fcd34d}
-html[data-theme="light"] .svg-ex-tx{fill:#475569}
-html[data-theme="light"] .svg-ex-tx.warn{fill:#92400e}
+
 html[data-theme="light"] #kpouTrigger.ready .kpou-sub{fill:#047857}
 html[data-theme="light"] #kpouTrigger.opened .end.win{fill:#e0f2fe;stroke:#0284c7}
 html[data-theme="light"] #kpouTrigger.opened .kpou-sub{fill:#0369a1}
 @media (prefers-reduced-motion: reduce){.ai-chunk,.ai-spark,.rh,.svgbox,.tc-card,.tree-explain-box{animation:none !important;opacity:1 !important;filter:none !important;transform:none !important}}
+/* =====================================================================
+   v0.7.0 FUSION SCHEME 1 (A+B+C GOLDEN FLAGSHIP)
+   B: Linear Specular Hairline | C: VisionOS Ambient Frosted Glass
+   A: Magic UI Border Beam + Dot Matrix Spotlight + SVG Animated Beam
+   ===================================================================== */
+@property --beam-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes borderBeamSpin{to{--beam-angle:360deg}}
+@keyframes ambDrift1{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(42px,28px,0) scale(1.09)}}
+@keyframes ambDrift2{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-38px,24px,0) scale(1.08)}}
+@keyframes ambDrift3{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(24px,-30px,0) scale(1.06)}}
+@keyframes beamFlow{0%{stroke-dashoffset:16;opacity:0}12%{opacity:1}84%{opacity:1}100%{stroke-dashoffset:-100;opacity:0}}
+
+/* C: Living VisionOS Ambient Mesh Orbs */
+.ambient-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.amb-orb{position:absolute;border-radius:50%;filter:blur(68px);opacity:.44;will-change:transform}
+.amb-orb.orb-1{width:460px;height:460px;top:-160px;left:-120px;background:radial-gradient(circle,rgba(56,189,248,.46),transparent 70%);animation:ambDrift1 24s ease-in-out infinite alternate}
+.amb-orb.orb-2{width:480px;height:480px;top:-110px;right:-150px;background:radial-gradient(circle,rgba(129,140,248,.42),transparent 70%);animation:ambDrift2 28s ease-in-out infinite alternate}
+.amb-orb.orb-3{width:420px;height:420px;bottom:-170px;left:22%;background:radial-gradient(circle,rgba(52,211,153,.30),transparent 72%);animation:ambDrift3 32s ease-in-out infinite alternate}
+.wrap{position:relative;z-index:1}
+
+/* Dark Base: Deep Obsidian + Specular Frosted Glass */
+html,body{background-color:#04070f}
+body{background-image:none}
+.card{background:linear-gradient(180deg,rgba(15,23,42,.68),rgba(8,13,25,.82));border:1px solid rgba(255,255,255,.11);border-radius:24px;backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);box-shadow:0 24px 64px rgba(2,6,23,.62),0 1px 0 rgba(255,255,255,.04),inset 0 1px 0 rgba(255,255,255,.16);overflow:hidden}
+.card::before{content:"";position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,rgba(125,211,252,.55),rgba(165,180,252,.45),transparent);pointer-events:none}
+.assign-wrap{background:linear-gradient(180deg,rgba(11,22,40,.78),rgba(7,14,27,.88));border:1px solid rgba(52,211,153,.28);border-radius:20px;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:0 16px 40px rgba(2,6,23,.42),inset 0 1px 0 rgba(255,255,255,.13)}
+.modal-card,.tree-modal-card,.st-modal-card{background:linear-gradient(180deg,rgba(15,23,42,.88),rgba(7,12,24,.94));border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%);box-shadow:0 28px 80px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.18)}
+
+/* B: Linear Specular Hairlines on Interactive Surfaces */
+.p1-src-card,.cs-pill,.btn,.doc-pick-btn,.opd-pick-btn{border-color:rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 8px rgba(2,6,23,.22)}
+.cs-group{background:rgba(15,23,42,.52);border-color:rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.ward-duty-bar{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
+
+/* A: Magic UI Border Beam on Result Card (.rh) & Thinking AI Trace */
+.rh{position:relative;border:1px solid rgba(255,255,255,.12);border-radius:20px;background:linear-gradient(180deg,rgba(15,23,42,.74),rgba(9,14,28,.86));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 12px 32px rgba(2,6,23,.38),inset 0 1px 0 rgba(255,255,255,.14)}
+.rh::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--beam-angle),transparent 0deg,transparent 240deg,#38bdf8 295deg,#818cf8 325deg,#34d399 352deg,transparent 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;animation:borderBeamSpin 5.5s linear infinite;pointer-events:none;opacity:.88}
+.rh.KPOU::before{background:conic-gradient(from var(--beam-angle),transparent 0deg,transparent 230deg,#34d399 285deg,#38bdf8 325deg,#a7f3d0 350deg,transparent 360deg)}
+.rh.KCH::before{background:conic-gradient(from var(--beam-angle),transparent 0deg,transparent 235deg,#38bdf8 290deg,#818cf8 335deg,#bae6fd 352deg,transparent 360deg)}
+.rh.Refer::before{background:conic-gradient(from var(--beam-angle),transparent 0deg,transparent 235deg,#f87171 290deg,#fb923c 330deg,#fecaca 352deg,transparent 360deg)}
+
+/* C + A: Iridescent AI Edge Glow when Thinking */
+.ai-trace{position:relative;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:rgba(255,255,255,.11);box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
+.ai-trace[data-thinking="1"]::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--beam-angle),transparent 0deg,transparent 190deg,#38bdf8 245deg,#818cf8 295deg,#c084fc 330deg,#34d399 352deg,transparent 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;animation:borderBeamSpin 1.8s linear infinite;pointer-events:none}
+
+/* A: Magic UI Dot Matrix Spotlight Canvas for Single Rule Trees */
+.tree-hdr-pill{display:inline-flex;align-items:center;gap:6px;margin:8px 0 4px;padding:5px 12px;border-radius:99px;background:rgba(15,23,42,.66);border:1px solid rgba(56,189,248,.28);color:#7dd3fc;font-size:.74rem;font-weight:700;letter-spacing:.25px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.svgbox,.tree-stage{background-color:rgba(6,10,20,.82);background-image:radial-gradient(circle at 50% 24%,rgba(56,189,248,.13),transparent 58%),radial-gradient(circle at 50% 85%,rgba(52,211,153,.09),transparent 52%),radial-gradient(rgba(148,163,184,.22) 1px,transparent 1px);background-size:100% 100%,100% 100%,16px 16px;border:1px solid rgba(255,255,255,.11);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 10px 28px rgba(2,6,23,.36)}
+
+/* A: SVG Animated Beam Energy Pulse + Specular Active Nodes */
+.n.on{fill:rgba(14,116,144,.26);stroke:#38bdf8;stroke-width:1.4;filter:drop-shadow(0 0 10px rgba(56,189,248,.34))}
+.n.win{fill:rgba(16,185,129,.28);stroke:#34d399;stroke-width:1.6;filter:drop-shadow(0 0 12px rgba(52,211,153,.42))}
+.n.bad{fill:rgba(220,38,38,.26);stroke:#f87171;stroke-width:1.5;filter:drop-shadow(0 0 10px rgba(248,113,113,.36))}
+.n.dim{fill:rgba(15,23,42,.56);stroke:rgba(148,163,184,.22);opacity:.44}
+.n-spec{stroke:rgba(255,255,255,.45);stroke-width:1.1;stroke-linecap:round;pointer-events:none}
+.a-beam{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:16 100;stroke-dashoffset:16;opacity:0;animation:beamFlow 2.1s cubic-bezier(.4,0,.2,1) infinite;pointer-events:none}
+.a-beam.on{stroke:#e0f2fe;filter:drop-shadow(0 0 5px #38bdf8)}
+.a-beam.win{stroke:#d1fae5;filter:drop-shadow(0 0 6px #34d399)}
+.a-beam.bad{stroke:#fee2e2;filter:drop-shadow(0 0 5px #f87171)}
+
+/* === 2C + C + B + A: Pearlescent VisionOS Light Mode (Zero Flat-White Form Look) === */
+html[data-theme="light"],html[data-theme="light"] body{background-color:#eaf0fa}
+html[data-theme="light"] body{background-image:none}
+html[data-theme="light"] .amb-orb{opacity:.58;filter:blur(72px)}
+html[data-theme="light"] .amb-orb.orb-1{background:radial-gradient(circle,rgba(56,189,248,.48),transparent 70%)}
+html[data-theme="light"] .amb-orb.orb-2{background:radial-gradient(circle,rgba(129,140,248,.44),transparent 70%)}
+html[data-theme="light"] .amb-orb.orb-3{background:radial-gradient(circle,rgba(52,211,153,.38),transparent 72%)}
+html[data-theme="light"] .card{background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(248,251,255,.72));border:1px solid rgba(255,255,255,.88);backdrop-filter:blur(26px) saturate(175%);-webkit-backdrop-filter:blur(26px) saturate(175%);box-shadow:0 22px 54px rgba(15,23,42,.09),0 2px 10px rgba(59,130,246,.06),inset 0 1px 0 rgba(255,255,255,.98)}
+html[data-theme="light"] .card::before{background:linear-gradient(90deg,transparent,rgba(56,189,248,.45),rgba(129,140,248,.38),transparent)}
+html[data-theme="light"] .assign-wrap{background:linear-gradient(180deg,rgba(255,255,255,.84),rgba(240,253,248,.76));border:1px solid rgba(16,185,129,.28);backdrop-filter:blur(20px) saturate(165%);-webkit-backdrop-filter:blur(20px) saturate(165%);box-shadow:0 16px 38px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.96)}
+html[data-theme="light"] .modal-card,html[data-theme="light"] .tree-modal-card,html[data-theme="light"] .st-modal-card{background:linear-gradient(180deg,rgba(255,255,255,.90),rgba(246,250,255,.86));border:1px solid rgba(255,255,255,.92);backdrop-filter:blur(26px) saturate(175%);-webkit-backdrop-filter:blur(26px) saturate(175%);box-shadow:0 28px 70px rgba(15,23,42,.18),inset 0 1px 0 rgba(255,255,255,.98)}
+html[data-theme="light"] .p1-src-card,html[data-theme="light"] .cs-pill,html[data-theme="light"] .btn,html[data-theme="light"] .doc-pick-btn,html[data-theme="light"] .opd-pick-btn{background:rgba(255,255,255,.82);border-color:rgba(148,163,184,.32);box-shadow:0 2px 8px rgba(15,23,42,.04),inset 0 1px 0 rgba(255,255,255,.96)}
+html[data-theme="light"] .cs-group{background:rgba(248,250,252,.66);border-color:rgba(203,213,225,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+html[data-theme="light"] .rh{background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(244,249,255,.78));border-color:rgba(255,255,255,.92);box-shadow:0 12px 30px rgba(15,23,42,.07),inset 0 1px 0 rgba(255,255,255,.98)}
+html[data-theme="light"] .rh.KPOU::before{background:conic-gradient(from var(--beam-angle),transparent 0deg,transparent 225deg,#059669 285deg,#0284c7 330deg,#34d399 352deg,transparent 360deg)}
+html[data-theme="light"] .rh.KCH::before{background:conic-gradient(from var(--beam-angle),transparent 0deg,transparent 230deg,#0284c7 290deg,#6366f1 335deg,#38bdf8 352deg,transparent 360deg)}
+html[data-theme="light"] .rh.Refer::before{background:conic-gradient(from var(--beam-angle),transparent 0deg,transparent 230deg,#dc2626 290deg,#ea580c 330deg,#f87171 352deg,transparent 360deg)}
+html[data-theme="light"] .ai-trace{background:rgba(255,255,255,.74);border-color:rgba(148,163,184,.34);box-shadow:0 4px 14px rgba(15,23,42,.04),inset 0 1px 0 rgba(255,255,255,.96)}
+html[data-theme="light"] .tree-hdr-pill{background:rgba(255,255,255,.82);border-color:rgba(2,132,199,.28);color:#0369a1;box-shadow:0 2px 8px rgba(15,23,42,.05),inset 0 1px 0 rgba(255,255,255,.98)}
+html[data-theme="light"] .svgbox,html[data-theme="light"] .tree-stage{background-color:rgba(248,251,255,.74);background-image:radial-gradient(circle at 50% 20%,rgba(14,165,233,.11),transparent 58%),radial-gradient(circle at 50% 85%,rgba(16,185,129,.09),transparent 52%),radial-gradient(rgba(100,116,139,.24) 1px,transparent 1px);background-size:100% 100%,100% 100%,16px 16px;border-color:rgba(203,213,225,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 10px 26px rgba(15,23,42,.05)}
+html[data-theme="light"] .n.on{fill:rgba(240,249,255,.94);stroke:#0284c7;stroke-width:1.4;filter:drop-shadow(0 4px 10px rgba(2,132,199,.16))}
+html[data-theme="light"] .n.win{fill:rgba(236,253,245,.96);stroke:#059669;stroke-width:1.6;filter:drop-shadow(0 4px 12px rgba(5,150,105,.20))}
+html[data-theme="light"] .n.bad{fill:rgba(254,242,242,.95);stroke:#dc2626;stroke-width:1.5;filter:drop-shadow(0 4px 10px rgba(220,38,38,.16))}
+html[data-theme="light"] .n.dim{fill:rgba(241,245,249,.78);stroke:rgba(148,163,184,.42);opacity:.72}
+html[data-theme="light"] .n-spec{stroke:rgba(255,255,255,.92)}
+html[data-theme="light"] .a-beam.on{stroke:#0284c7;filter:drop-shadow(0 0 4px rgba(14,165,233,.7))}
+html[data-theme="light"] .a-beam.win{stroke:#059669;filter:drop-shadow(0 0 5px rgba(16,185,129,.75))}
+html[data-theme="light"] .a-beam.bad{stroke:#dc2626;filter:drop-shadow(0 0 4px rgba(239,68,68,.7))}
+@media (prefers-reduced-motion: reduce){.amb-orb,.a-beam,.rh::before,.ai-trace[data-thinking="1"]::before{animation:none !important}.a-beam{display:none}}
 </style>
 <!-- 早期錯誤守衛：攔截執行期異常並顯示於頁頂紅框，確保主程式永不靜默失效 -->
 <script>
@@ -647,13 +713,14 @@ window.onerror = function(msg, src, line) {
 </script>
 </head>
 <body>
+<div class="ambient-bg" aria-hidden="true"><div class="amb-orb orb-1"></div><div class="amb-orb orb-2"></div><div class="amb-orb orb-3"></div></div>
 <div class="wrap">
   <header>
     <div class="logo">KPOU admission checker</div>
-    <h1 id="appTitle">Admission 簡易覆檢工具 v0.6.0</h1>
+    <h1 id="appTitle">Admission 簡易覆檢工具 v0.7.0</h1>
     <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleColorTheme()" aria-label="切換日間／夜間主題">☀️ 日間</button>
   </header>
-  <div class="warn"><span>ℹ️ 僅供輔助覆檢，臨床決定請參照相關 Guidelines 及 CL notes（如有）</span></div>
+  <div class="warn"><span>ℹ️ 僅供輔助覆檢，臨床決定請參照相關 Guidelines 及 CL notes</span></div>
   <div id="wardDutyBanner" class="ward-duty-bar"></div>
   <div id="resumeBanner" class="resume-banner"></div>
   <div id="integrityWarn" class="integrity-warn"></div>
@@ -740,22 +807,15 @@ window.onerror = function(msg, src, line) {
   </div>
 </div>
 
-<!-- Modal 6: Standalone Assign Decision Tree (v0.5.5 Scheme B Dual-Mode + Synced Explanation) -->
+<!-- Modal 6: Standalone Assign Decision Tree (v0.7.0 Single 3-Tier Rule Tree + Synced AI Trace & Explanation) -->
 <div id="treeModalBg" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="treeModalTitle">
   <div class="tree-modal-card">
     <div class="tree-modal-top">
-      <div class="tree-modal-title" id="treeModalTitle">🌳 編症決策樹狀圖</div>
+      <div class="tree-modal-title" id="treeModalTitle">🌳 三層編症規則樹</div>
       <div class="tree-modal-tools">
         <button type="button" class="ttool" onclick="replayAssignTree()">🔄 重播動畫</button>
         <button type="button" class="ttool" onclick="resetTreeView()">🔍 重設縮放</button>
         <button type="button" class="ttool" onclick="closeTreeModal()">✕ 關閉</button>
-      </div>
-    </div>
-    <div class="tree-mode-bar" id="assignTreeModeBar">
-      <span class="p1-svg-tb-title" id="assignTreeModeLabel">🎯 本案編症因果鏈</span>
-      <div class="p1-svg-tb-tabs">
-        <button type="button" class="p1-svg-tab active" id="assignTreeModeChainBtn" onclick="setAssignTreeMode('chain')">🎯 本案路徑</button>
-        <button type="button" class="p1-svg-tab" id="assignTreeModeTiersBtn" onclick="setAssignTreeMode('tiers')">🌳 三層規則樹</button>
       </div>
     </div>
     <div class="tree-explain-wrap" id="treeExplainWrap"></div>
@@ -1675,7 +1735,6 @@ let ctxTags = new Set(), trail = [], picking = false;
 let part1Phase = "source"; // "source" | "form" | "result"
 let part1Form = null;
 let part1Res = null;
-let part1SvgMode = "chain"; // "chain" (本案白話因果鏈) | "source" (同來源分支樹)
 let finishedResult = null;
 let pickTimer = null, kpouUnlockTimer = null, mapZoomUnlockTimer = null;
 
@@ -2351,107 +2410,7 @@ function truncateSvgText(str, maxChars) {
   return s.slice(0, Math.max(4, maxChars - 1)) + "…";
 }
 
-/* Pure v0.5.4 Scheme C Builder #1: Dynamic Plain-Chinese Causal Chain (Mobile-First Vertical SVG) */
-function buildPart1CausalChainSvg(res, opts) {
-  const instant = !!(opts && opts.instant);
-  const type = res ? res.type : "Refer";
-  const steps = (res && Array.isArray(res.chainSteps) && res.chainSteps.length)
-    ? res.chainSteps
-    : [{ badge: "① 分流判定", title: res && res.targetHospital ? `結果：${res.targetHospital}` : "收症分流結果", detail: (res && res.why) ? truncateSvgText(res.why, 28) : "" }];
-
-  const W = 460;
-  const CARD_X = 20, CARD_W = 420, GAP = 26;
-  const boxStep = 0.12, lineDraw = 0.34;
-  let curY = 16;
-  let tAcc = 0;
-  let bodySvg = "";
-
-  steps.forEach((st, idx) => {
-    const hasEx = !!st.excluded;
-    const h = hasEx ? 84 : 66;
-    const cardDelay = tAcc;
-    const animCard = instant ? "" : ` style="animation-delay:${cardDelay.toFixed(2)}s;animation-fill-mode:both"`;
-    const isWarnEx = hasEx && String(st.excluded).startsWith("★");
-    bodySvg += `<g class="chain-step">`;
-    bodySvg += `<rect class="n on" data-step-idx="${idx}" x="${CARD_X}" y="${curY}" width="${CARD_W}" height="${h}" rx="10"${animCard}/>`;
-    bodySvg += `<rect class="svg-badge-bg" x="${CARD_X + 12}" y="${curY + 10}" width="92" height="20" rx="5"/>`;
-    bodySvg += `<text class="tx on" x="${CARD_X + 58}" y="${curY + 24}" text-anchor="middle" font-size="10.2" font-weight="700">${escapeHtml(truncateSvgText(st.badge || `步驟 ${idx + 1}`, 9))}</text>`;
-    bodySvg += `<text class="tx on" x="${CARD_X + 114}" y="${curY + 25}" text-anchor="start" font-size="13.2" font-weight="700">${escapeHtml(truncateSvgText(st.title || "", 22))}</text>`;
-    if (st.detail) {
-      bodySvg += `<text class="tx svg-detail-tx" x="${CARD_X + 14}" y="${curY + 49}" text-anchor="start" font-size="11.2">${escapeHtml(truncateSvgText(st.detail, 34))}</text>`;
-    }
-    if (hasEx) {
-      const exCls = isWarnEx ? " warn" : "";
-      bodySvg += `<rect class="svg-ex-bg${exCls}" x="${CARD_X + 14}" y="${curY + 57}" width="${CARD_W - 28}" height="20" rx="5"/>`;
-      bodySvg += `<text class="tx svg-ex-tx${exCls}" x="${CARD_X + 24}" y="${curY + 71}" text-anchor="start" font-size="10.2" font-weight="600">${escapeHtml(truncateSvgText(st.excluded, 34))}</text>`;
-    }
-    bodySvg += `</g>`;
-
-    const arrowStartY = curY + h;
-    const arrowEndY = arrowStartY + GAP - 2;
-    const isLastEdge = (idx === steps.length - 1);
-    const edgeCls = isLastEdge ? (type === "KPOU" ? "win" : (type === "Refer" ? "bad" : "on")) : "on";
-    const edgeMarker = isLastEdge
-      ? (type === "KPOU" ? ' marker-end="url(#chAhWin)"' : (type === "Refer" ? ' marker-end="url(#chAhBad)"' : ' marker-end="url(#chAhOn)"'))
-      : ' marker-end="url(#chAhOn)"';
-    const edgeDelay = cardDelay + boxStep;
-    const edgeStyle = instant
-      ? 'style="animation:none;stroke-dashoffset:0"'
-      : `style="animation-delay:${edgeDelay.toFixed(2)}s;animation-duration:${lineDraw.toFixed(2)}s;animation-fill-mode:both"`;
-    bodySvg += `<path class="a ${edgeCls}" pathLength="100" d="M230 ${arrowStartY} L230 ${arrowEndY}"${edgeMarker} ${edgeStyle}/>`;
-    tAcc = edgeDelay + lineDraw;
-    curY = arrowStartY + GAP;
-  });
-
-  const arriveAt = tAcc;
-  const endAnim = instant
-    ? ' style="opacity:1"'
-    : ` style="opacity:.3;animation:arrive .36s ease ${arriveAt.toFixed(2)}s forwards, glow 1.2s ease-in-out ${(arriveAt + 0.28).toFixed(2)}s infinite"`;
-  const endLblAnim = instant
-    ? ' style="opacity:1"'
-    : ` style="opacity:.3;animation:arrive .36s ease ${arriveAt.toFixed(2)}s forwards"`;
-
-  let endSvg = "";
-  let totalH = curY;
-  if (type === "KPOU") {
-    const cy = curY + 46;
-    endSvg = `<g id="kpouTrigger" role="button" aria-label="點擊 KPOU 進入編症檢查模式">
-      <ellipse class="kpou-ring" cx="230" cy="${cy}" rx="164" ry="48"/>
-      <ellipse class="n end win" data-id="res_kpou" cx="230" cy="${cy}" rx="156" ry="42"${endAnim}/>
-      <text class="tx endlabel win" x="230" y="${cy - 6}" text-anchor="middle" font-size="17" font-weight="700"${endLblAnim}>✅ KPOU（九龍醫院精神科）</text>
-      <text class="tx endlabel win kpou-sub" id="kpouSubTx" x="230" y="${cy + 18}" text-anchor="middle" font-size="12" font-weight="700"${endLblAnim}>▶ 點此進入編症</text>
-    </g>`;
-    totalH = cy + 58;
-  } else if (type === "KCH") {
-    endSvg = `<g id="kpouTrigger" role="presentation">
-      <rect class="n end on" data-id="res_kch" x="34" y="${curY}" width="392" height="72" rx="12"${endAnim}/>
-      <text class="tx endlabel on" x="230" y="${curY + 31}" text-anchor="middle" font-size="15.5" font-weight="700"${endLblAnim}>🔵 由 KCH（葵涌醫院）繼續護理</text>
-      <text class="tx endlabel on" x="230" y="${curY + 54}" text-anchor="middle" font-size="11.5"${endLblAnim}>屬葵涌醫院接收範圍，無須本院收症</text>
-    </g>`;
-    totalH = curY + 88;
-  } else {
-    const targetName = (res && res.targetHospital) ? res.targetHospital : "相關負責醫院／病房";
-    endSvg = `<g id="kpouTrigger" role="presentation">
-      <rect class="n end bad" data-id="res_refer" x="34" y="${curY}" width="392" height="76" rx="12"${endAnim}/>
-      <text class="tx endlabel bad" x="230" y="${curY + 31}" text-anchor="middle" font-size="15.5" font-weight="700"${endLblAnim}>➡️ 轉介相關負責醫院</text>
-      <text class="tx endlabel bad" x="230" y="${curY + 56}" text-anchor="middle" font-size="12" font-weight="600"${endLblAnim}>接收：${escapeHtml(truncateSvgText(targetName, 24))}</text>
-    </g>`;
-    totalH = curY + 92;
-  }
-
-  const svg = `<svg viewBox="0 0 ${W} ${totalH}" xmlns="http://www.w3.org/2000/svg" data-p1-svg-mode="chain">
-    <defs>
-      <marker id="chAhOn" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#22d3ee"/></marker>
-      <marker id="chAhWin" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#34d399"/></marker>
-      <marker id="chAhBad" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#f87171"/></marker>
-    </defs>
-    ${bodySvg}
-    ${endSvg}
-  </svg>`;
-  return { svg, arriveAt };
-}
-
-/* Pure v0.5.4 Scheme C Builder #2: Single-Source Vertical Focused Tree */
+/* Pure v0.7.0 Single-Source Vertical Mobile-First Rule Tree (Magic UI Animated Beam + Specular Nodes) */
 function buildPart1SourceTreeSvg(res, opts) {
   const instant = !!(opts && opts.instant);
   const type = res ? res.type : "Refer";
@@ -2486,6 +2445,7 @@ function buildPart1SourceTreeSvg(res, opts) {
   const endId = seq.length ? seq[seq.length - 1] : "";
   const arriveAt = nodeAt[endId] != null ? nodeAt[endId] : 0;
 
+  let activeEdgeIdx = 0;
   const edgesHtml = tree.edges.map(e => {
     const key = e.from + ":" + e.to;
     if (!activeEdgePairs.has(key)) {
@@ -2497,7 +2457,10 @@ function buildPart1SourceTreeSvg(res, opts) {
     const style = instant
       ? 'style="animation:none;stroke-dashoffset:0"'
       : `style="animation-delay:${st.toFixed(2)}s;animation-duration:${lineDraw.toFixed(2)}s;animation-fill-mode:both"`;
-    return `<path class="a ${clsName}" data-from="${escapeHtml(e.from)}" data-to="${escapeHtml(e.to)}" pathLength="100" d="${e.d}"${marker} ${style}/>`;
+    const beamDelay = (instant ? 0.15 : (arriveAt + 0.25)) + activeEdgeIdx * 0.28;
+    activeEdgeIdx++;
+    return `<path class="a ${clsName}" data-from="${escapeHtml(e.from)}" data-to="${escapeHtml(e.to)}" pathLength="100" d="${e.d}"${marker} ${style}/>`
+      + `<path class="a-beam ${clsName}" pathLength="100" d="${e.d}" style="animation-delay:${beamDelay.toFixed(2)}s"/>`;
   }).join("");
 
   const endAnim = (active) => {
@@ -2527,12 +2490,14 @@ function buildPart1SourceTreeSvg(res, opts) {
       }
       if (n.endType === "KCH") {
         const cls = type === "KCH" ? "on" : "dim";
-        return `<rect class="n end ${cls}" data-id="res_kch" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"${endAnim(type === "KCH")}/>
+        return `<rect class="n end ${cls}" data-id="res_kch" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10"${endAnim(type === "KCH")}/>
+          ${type === "KCH" ? `<line class="n-spec" x1="${n.x + 14}" y1="${n.y + 1.2}" x2="${n.x + n.w - 14}" y2="${n.y + 1.2}"/>` : ""}
           <text class="tx endlabel ${cls}" x="${n.x + n.w / 2}" y="${n.y + 27}" text-anchor="middle" font-size="12.5" font-weight="700"${endLblAnim(type === "KCH")}>由 KCH 繼續護理</text>
           <text class="tx endlabel ${cls}" x="${n.x + n.w / 2}" y="${n.y + 47}" text-anchor="middle" font-size="10"${endLblAnim(type === "KCH")}>葵涌醫院接收</text>`;
       }
       const cls = type === "Refer" ? "bad" : "dim";
-      return `<rect class="n end ${cls}" data-id="res_refer" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"${endAnim(type === "Refer")}/>
+      return `<rect class="n end ${cls}" data-id="res_refer" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10"${endAnim(type === "Refer")}/>
+        ${type === "Refer" ? `<line class="n-spec" x1="${n.x + 14}" y1="${n.y + 1.2}" x2="${n.x + n.w - 14}" y2="${n.y + 1.2}"/>` : ""}
         <text class="tx endlabel ${cls}" x="${n.x + n.w / 2}" y="${n.y + 29}" text-anchor="middle" font-size="12.5" font-weight="700"${endLblAnim(type === "Refer")}>轉介外院處理</text>
         <text class="tx endlabel ${cls}" x="${n.x + n.w / 2}" y="${n.y + 51}" text-anchor="middle" font-size="10.2"${endLblAnim(type === "Refer")}>${escapeHtml(referSub)}</text>`;
     }
@@ -2545,7 +2510,8 @@ function buildPart1SourceTreeSvg(res, opts) {
     const y2 = n.y + n.h * 0.78;
     const f1 = n.w <= 125 ? 10.6 : 11.4;
     const f2 = n.w <= 125 ? 8.8 : 9.4;
-    let out = `<rect class="n ${clsName}" data-id="${escapeHtml(n.id)}" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="7"${animStyle}/>`;
+    let out = `<rect class="n ${clsName}" data-id="${escapeHtml(n.id)}" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="9"${animStyle}/>`;
+    if (isAct) out += `<line class="n-spec" x1="${n.x + 12}" y1="${n.y + 1.2}" x2="${n.x + n.w - 12}" y2="${n.y + 1.2}"/>`;
     out += `<text class="tx ${clsName}" x="${cx}" y="${y1.toFixed(1)}" text-anchor="middle" font-size="${f1}" font-weight="${isAct ? "700" : "600"}">${escapeHtml(n.l1)}</text>`;
     if (n.l2) out += `<text class="tx ${clsName}" x="${cx}" y="${y2.toFixed(1)}" text-anchor="middle" font-size="${f2}">${escapeHtml(n.l2)}</text>`;
     return out;
@@ -2553,7 +2519,7 @@ function buildPart1SourceTreeSvg(res, opts) {
 
   const svg = `<svg viewBox="0 0 ${tree.w} ${tree.h}" xmlns="http://www.w3.org/2000/svg" data-p1-svg-mode="source" data-p1-source="${escapeHtml(srcKey || "AE")}">
     <defs>
-      <marker id="stAhOn" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#22d3ee"/></marker>
+      <marker id="stAhOn" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#38bdf8"/></marker>
       <marker id="stAhWin" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#34d399"/></marker>
       <marker id="stAhBad" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#f87171"/></marker>
     </defs>
@@ -2561,47 +2527,6 @@ function buildPart1SourceTreeSvg(res, opts) {
     ${nodesHtml}
   </svg>`;
   return { svg, arriveAt, sourceTitle: tree.title };
-}
-
-function buildPart1DisplaySvg(res, mode, opts) {
-  return (mode === "source") ? buildPart1SourceTreeSvg(res, opts) : buildPart1CausalChainSvg(res, opts);
-}
-
-function setPart1SvgMode(mode) {
-  part1SvgMode = (mode === "source") ? "source" : "chain";
-  if (part1Phase !== "result" || !part1Res) return;
-  const svgcam = document.getElementById("svgcam");
-  if (!svgcam) return;
-  const built = buildPart1DisplaySvg(part1Res, part1SvgMode, { instant: true });
-  svgcam.innerHTML = built.svg;
-  const svg = svgcam.querySelector("svg");
-  if (svg) { svg.style.width = "100%"; svg.style.height = "auto"; svg.style.maxWidth = "100%"; svg.style.pointerEvents = "none"; }
-  const bChain = document.getElementById("p1SvgModeChainBtn");
-  const bSource = document.getElementById("p1SvgModeSourceBtn");
-  const titleEl = document.getElementById("p1SvgTitle");
-  if (bChain) bChain.classList.toggle("active", part1SvgMode === "chain");
-  if (bSource) bSource.classList.toggle("active", part1SvgMode === "source");
-  if (titleEl) {
-    titleEl.textContent = part1SvgMode === "source"
-      ? `🌳 ${built.sourceTitle || "同來源規則樹"}`
-      : "🎯 本案分流因果鏈";
-  }
-  const sbox = svgcam.closest ? svgcam.closest(".svgbox") : null;
-  if (sbox) { sbox.classList.remove("aura-ping"); void sbox.offsetWidth; sbox.classList.add("aura-ping"); }
-  mapPanZoom.reset();
-  mapPanZoom.setEnabled(true);
-  if (part1Res.type === "KPOU" && typeof activateKpouTrigger === "function") {
-    activateKpouTrigger();
-    const panel = document.getElementById("assignPanel");
-    if (panel && panel.style.display !== "none") {
-      const trig = document.getElementById("kpouTrigger");
-      const subTx = document.getElementById("kpouSubTx");
-      const hint = document.getElementById("kpouHint");
-      if (trig) trig.classList.add("opened");
-      if (subTx) subTx.textContent = "✓ 編症模式已展開";
-      if (hint) hint.style.display = "none";
-    }
-  }
 }
 
 function finishPart1Result(res, opts) {
@@ -2638,20 +2563,12 @@ function finishPart1Result(res, opts) {
     ? `<div class="p1-retention-note">★ 提示：${escapeHtml(ADMISSION_RULES.default2YrReminder)}</div>`
     : "";
 
-  const builtSvg = buildPart1DisplaySvg(res, part1SvgMode, { instant });
-  const tbTitle = part1SvgMode === "source"
-    ? `🌳 ${builtSvg.sourceTitle || "同來源規則樹"}`
-    : "🎯 本案分流因果鏈";
+  const builtSvg = buildPart1SourceTreeSvg(res, { instant });
+  const tbTitle = `✦ ${builtSvg.sourceTitle || "收症規則樹"}`;
   document.getElementById("app").innerHTML = `
   <div class="rh ${type}"><div class="tag">RESULT</div><div style="font-size:1.8rem;margin-top:6px">${icon}</div><div class="rt">${escapeHtml(title)}</div><div class="ts">${escapeHtml(ts)} HKT</div></div>
   ${traceHtml}${whyBoxHtml}${retentionHtml}
-  <div class="p1-svg-toolbar" id="p1SvgToolbar">
-    <span class="p1-svg-tb-title" id="p1SvgTitle">${escapeHtml(tbTitle)}</span>
-    <div class="p1-svg-tb-tabs">
-      <button type="button" class="p1-svg-tab${part1SvgMode === "chain" ? " active" : ""}" id="p1SvgModeChainBtn" onclick="setPart1SvgMode('chain')">🎯 本案路徑</button>
-      <button type="button" class="p1-svg-tab${part1SvgMode === "source" ? " active" : ""}" id="p1SvgModeSourceBtn" onclick="setPart1SvgMode('source')">🌳 同類規則樹</button>
-    </div>
-  </div>
+  <div><span class="tree-hdr-pill" id="p1TreeTitle">${escapeHtml(tbTitle)}</span></div>
   <div class="svgbox"><div class="svgcam" id="svgcam">${builtSvg.svg}</div></div>
   ${type === "KPOU" ? '<div class="kpou-hint" id="kpouHint">▲ 點擊 <b>KPOU</b> 進入編症檢查模式（支援滾輪／雙指縮放）</div>' : ""}
   <div id="assignPanel" class="assign-wrap" style="display:none"></div>
@@ -2717,7 +2634,7 @@ function reset() {
 const ROSTER_META = {
   moTableDate: "2026-07",
   rotaListDate: "10/8/2026",
-  version: "v0.6.0",
+  version: "v0.7.0",
   staleMonths: 6
 };
 
@@ -6865,175 +6782,7 @@ function buildTreeResultCards(r, startSec) {
   </div>`;
 }
 
-let assignTreeMode = "chain"; // "chain" (本案編症因果鏈) | "tiers" (三層規則樹)
-
-/* Pure v0.5.5 Scheme B Builder #1: Part 3 Dynamic Plain-Chinese Causal Chain (Mobile-First Vertical SVG) */
-function buildAssignCausalChainSvg(r, opts) {
-  const instant = !!(opts && opts.instant);
-  const a = (assignState && assignState.ans) || {};
-  const ctx = (assignState && assignState.ctx) || {};
-  const offCodes = (assignState && assignState.offRotaCodes) || [];
-  const capNames = CAP_PUBLIC_ROTA_TEAMS.join("／") || "CAP";
-  const pgtNames = PGT_PUBLIC_ROTA_TEAMS.join("／") || "PGT";
-  const adultNames = ADULT_PUBLIC_ROTA_TEAMS.join("／") || "GA";
-
-  const steps = [];
-  // Step 1: Case Status Gate
-  const statTitle = `${a.legalStatus || "-"}｜${formatCd(a.cdStatus)}｜SCS ${a.scsStatus || "-"}`;
-  const statDetail = r.needStrict
-    ? "含嚴重暴力（IC）或有條件出院（CD）→ 啟動醫生及護士優先門檻"
-    : "一般收症門檻（沒有 IC／CD 醫生資格限制）";
-  const statEx = r.needStrict ? "★ 須跳過不收 IC／CD 之 JT 醫生；護士優先由 APNP 跟進" : "";
-  steps.push({ badge: "① 個案門檻", title: statTitle, detail: statDetail, excluded: statEx });
-
-  // Step 2: Doctor / Tier Resolution
-  if (r.tier === 1 && a.fixedDoc) {
-    const fd = a.fixedDoc;
-    const t1Title = r.coverInfo ? `第 1 層：KHPC 門診代收` : `第 1 層：KHPC 門診優先`;
-    const t1Detail = r.coverInfo
-      ? `原選 ${r.coverInfo.fromName} → 改由 ${fd.name}（${fd.code}）代收`
-      : `交回原門診醫生：${fd.name}（${fd.code}）`;
-    const t1Ex = r.coverInfo
-      ? `★ 套用 OPD Remark（${r.coverInfo.label}）｜免查醫生放假`
-      : "★ KHPC 兩年內覆診優先｜免查醫生放假（Off-Rota 豁免）";
-    steps.push({ badge: "② 主診歸屬", title: t1Title, detail: t1Detail, excluded: t1Ex });
-  } else if (r.tier === 2 && a.fixedDoc) {
-    const fd = a.fixedDoc;
-    steps.push({
-      badge: "② 主診歸屬",
-      title: "第 2 層：1 年內 KPOU 留院舊醫生",
-      detail: `編回上次留院主診：${fd.name}（${fd.code}）`,
-      excluded: a.khpcKccKeep
-        ? "★ 情況 B 人工覆核改走第 2 層｜不套用 OPD 代收・免查放假"
-        : "✕ 無適用 KHPC 門診｜留院舊症不套用 OPD 代收・免查放假"
-    });
-  } else if (a.slpcDeferPool) {
-    steps.push({
-      badge: "② 主診歸屬",
-      title: "第 3 層：SLPC 預約公海（抵達再排）",
-      detail: "無適用舊醫生，預約階段暫不扣名額及免查醫生放假",
-      excluded: "★ 待病人抵達當日再按公海 Rota 順序安排"
-    });
-  } else {
-    const poolName = a.ageGroup === "cap"
-      ? `兒童組（${capNames}）`
-      : (a.ageGroup === "pgt" ? `長者組（${pgtNames}）` : `成人組（${adultNames}）`);
-    let t3Detail = r.isConfirmed
-      ? `選定主診：${r.doctorDisplay}（已核時間表正常當值）`
-      : `按${poolName}公海順序輪候（確定醫生時須核時間表）`;
-    let t3Ex = "✕ 無適用 KHPC 門診或 1 年內 KPOU 留院舊醫生";
-    if (a.oldDocStatus === "jt_skip" || a.khpcJtSkip) {
-      t3Ex = `★ 原醫生 ${a.jtSkippedDoc || ""} 屬 JT 限制，已順延入公海`;
-    } else if (offCodes.length) {
-      t3Ex = `★ 已略過 ${offCodes.length} 位休假 Off-Rota 醫生並順延`;
-    } else if (ctx.isNewToMHS) {
-      t3Ex = "★ 全新症（無舊精神科病歷），直接進入公海輪候";
-    } else if (a.selectedDoc && a.selectedDoc.nonPoolOverride) {
-      t3Ex = "★ 已於全院名單人工跨組指定主診醫生";
-    }
-    steps.push({ badge: "② 主診歸屬", title: `第 3 層：公海 Rota（${poolName}）`, detail: t3Detail, excluded: t3Ex });
-  }
-
-  // Step 3: Team Code (+1) & Rota Occupancy
-  let plusDetail = "非九龍東門診／住址 → Team Code 不用加 1";
-  if (a.slpcDeferPool) {
-    plusDetail = r.addOne ? "已承接九龍東聯網判定 → 抵達當日 Team 須加 1" : "抵達當日一併核實組別及聯網判定";
-  } else if (r.tier === 1) {
-    plusDetail = "九龍醫院門診（KCC）優先 → Team Code 不用加 1";
-  } else if (a.khpcKccKeep || isKhpcRoute(a)) {
-    plusDetail = "原屬九龍醫院門診個案 → 維持 KCC 不用加 1";
-  } else if (r.addOne) {
-    plusDetail = a.opdFu === "kec" ? "正於九龍東聯網門診覆診 → Team Code 加 1" : "住址屬九龍東聯網範圍 → Team Code 加 1";
-  }
-  const rotaEx = a.within14 === "yes" && (r.tier === 1 || r.tier === 2) && !ctx.isSLPC
-    ? "★ 距離上次本院出院 ≤14 日 → 不佔 Rota 名額"
-    : `★ 是次入院佔 Rota：${r.occupyRota}`;
-  steps.push({
-    badge: "③ Team／Rota",
-    title: `最終 Team：${r.teamDisplay}`,
-    detail: plusDetail,
-    excluded: rotaEx
-  });
-
-  // Step 4: Primary Nurse
-  let nurseTitle = "待人工核對當值專責護士";
-  let nurseDetail = "請按病房更表確認 48 小時內當值之合資格同事";
-  let nurseEx = "";
-  if (r.assignedNurse) {
-    nurseTitle = `${r.assignedNurse.name}（${r.assignedNurse.rank}${r.assignedNurse.prcc ? "・" + r.assignedNurse.prcc : ""}）`;
-    nurseDetail = `已核對 ${NURSE_RULES.unit} 更表：48 小時內當值`;
-    const nFlags = resolveNurseRuleFlags(assignState, r);
-    if (nFlags.isIcCd && nFlags.isCap) nurseEx = "★ IC／CD + CAP 優先序（APNP → CAP PRCC → 滿 5 年）";
-    else if (nFlags.isIcCd) nurseEx = "★ IC／CD 個案：優先由 APNP 負責";
-    else if (nFlags.isCap) nurseEx = "★ 18 歲以下 CAP：CAP PRCC 優先＋須滿 5 年年資";
-    else if (nFlags.isPgt) nurseEx = "★ 65 歲以上 PGT：PGT PRCC 優先";
-  } else if (r.isWard10d) {
-    nurseTitle = "病人由 10D 病房負責";
-    nurseDetail = "按 10E／10D 值日安排，無須由 10E 編排專責護士";
-  } else if (a.slpcDeferNurse) {
-    nurseTitle = "SLPC 預約：待病人抵達當日安排";
-    nurseDetail = "抵達當日再按 10E 更表及 48 小時規則分配";
-  }
-  steps.push({ badge: "④ 專責護士", title: nurseTitle, detail: nurseDetail, excluded: nurseEx });
-
-  const W = 460, CARD_X = 18, CARD_W = 424, GAP = 22;
-  const boxStep = 0.08, lineDraw = 0.28;
-  let curY = 14, tAcc = 0, bodySvg = "";
-
-  steps.forEach((st, idx) => {
-    const hasEx = !!st.excluded;
-    const h = hasEx ? 84 : 66;
-    const cardDelay = tAcc;
-    const animCard = instant ? "" : ` style="animation-delay:${cardDelay.toFixed(2)}s;animation-fill-mode:both"`;
-    const isWarnEx = hasEx && String(st.excluded).startsWith("★");
-    bodySvg += `<g class="chain-step">`;
-    bodySvg += `<rect class="n on" data-assign-step="${idx}" x="${CARD_X}" y="${curY}" width="${CARD_W}" height="${h}" rx="10"${animCard}/>`;
-    bodySvg += `<rect class="svg-badge-bg" x="${CARD_X + 12}" y="${curY + 10}" width="96" height="20" rx="5"/>`;
-    bodySvg += `<text class="tx on" x="${CARD_X + 60}" y="${curY + 24}" text-anchor="middle" font-size="10.2" font-weight="700">${escapeHtml(truncateSvgText(st.badge, 9))}</text>`;
-    bodySvg += `<text class="tx on" x="${CARD_X + 118}" y="${curY + 25}" text-anchor="start" font-size="12.8" font-weight="700">${escapeHtml(truncateSvgText(st.title, 22))}</text>`;
-    bodySvg += `<text class="tx svg-detail-tx" x="${CARD_X + 14}" y="${curY + 49}" text-anchor="start" font-size="11.1">${escapeHtml(truncateSvgText(st.detail, 34))}</text>`;
-    if (hasEx) {
-      const exCls = isWarnEx ? " warn" : "";
-      bodySvg += `<rect class="svg-ex-bg${exCls}" x="${CARD_X + 14}" y="${curY + 57}" width="${CARD_W - 28}" height="20" rx="5"/>`;
-      bodySvg += `<text class="tx svg-ex-tx${exCls}" x="${CARD_X + 24}" y="${curY + 71}" text-anchor="start" font-size="10.1" font-weight="600">${escapeHtml(truncateSvgText(st.excluded, 35))}</text>`;
-    }
-    bodySvg += `</g>`;
-
-    const arrowStartY = curY + h;
-    const isLast = (idx === steps.length - 1);
-    const arrowEndY = arrowStartY + GAP - 2;
-    const edgeDelay = cardDelay + boxStep;
-    const edgeStyle = instant
-      ? 'style="animation:none;stroke-dashoffset:0"'
-      : `style="animation-delay:${edgeDelay.toFixed(2)}s;animation-duration:${lineDraw.toFixed(2)}s;animation-fill-mode:both"`;
-    bodySvg += `<path class="a ${isLast ? "win" : "on"}" pathLength="100" d="M230 ${arrowStartY} L230 ${arrowEndY}" marker-end="url(#${isLast ? "atAhWin" : "atAhOn"})" ${edgeStyle}/>`;
-    tAcc = edgeDelay + lineDraw;
-    curY = arrowStartY + GAP;
-  });
-
-  const endArrive = tAcc;
-  const endAnim = instant
-    ? ' style="opacity:1"'
-    : ` style="opacity:.3;animation:arrive .32s ease ${endArrive.toFixed(2)}s forwards"`;
-  const endMain = `✅ ${r.teamDisplay} ｜ ${r.doctorDisplay}`;
-  const endSub = `佔 Rota：${r.occupyRota} ｜ 護士：${r.assignedNurse ? r.assignedNurse.name : (r.isWard10d ? "10D 病房負責" : (a.slpcDeferNurse ? "抵達當日安排" : "待核對"))}`;
-  const endBox = `<rect class="n end win" data-id="assign_end" x="24" y="${curY}" width="412" height="66" rx="12"${endAnim}/>
-    <text class="tx endlabel win" x="230" y="${curY + 28}" text-anchor="middle" font-size="14" font-weight="700"${endAnim}>${escapeHtml(truncateSvgText(endMain, 28))}</text>
-    <text class="tx endlabel win" x="230" y="${curY + 50}" text-anchor="middle" font-size="11"${endAnim}>${escapeHtml(truncateSvgText(endSub, 34))}</text>`;
-  const totalH = curY + 78;
-
-  const svg = `<svg viewBox="0 0 ${W} ${totalH}" xmlns="http://www.w3.org/2000/svg" data-assign-svg-mode="chain">
-    <defs>
-      <marker id="atAhOn" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#22d3ee"/></marker>
-      <marker id="atAhWin" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#34d399"/></marker>
-    </defs>
-    ${bodySvg}
-    ${endBox}
-  </svg>`;
-  return { svg, endArrive };
-}
-
-/* Pure v0.5.5 Scheme B Builder #2: Vertical Mobile-First 3-Tier Assign Rule Tree (Zero Overlap) */
+/* Pure v0.7.0 Single Vertical 3-Tier Assign Rule Tree (Magic UI Animated Beam + Specular Nodes) */
 function buildAssignTierTreeSvg(r, opts) {
   const instant = !!(opts && opts.instant);
   const a = (assignState && assignState.ans) || {};
@@ -7112,28 +6861,35 @@ function buildAssignTierTreeSvg(r, opts) {
     { id: "e_nurse_end", d: "M240 438 L240 468", win: true }
   ];
 
+  let activeEdgeIdx = 0;
   const edgesHtml = edges.map(e => {
     const st = edgeAt[e.id];
     if (st == null) return `<path class="a" pathLength="100" d="${e.d}" style="opacity:.16;marker-end:none"/>`;
+    const clsName = e.win ? "win" : "on";
     const style = instant
       ? 'style="animation:none;stroke-dashoffset:0"'
       : `style="animation-delay:${st.toFixed(2)}s;animation-duration:${LINE_DRAW}s;animation-fill-mode:both"`;
-    return `<path class="a ${e.win ? "win" : "on"}" pathLength="100" d="${e.d}" marker-end="url(#${e.win ? "at2AhWin" : "at2AhOn"})" ${style}/>`;
+    const beamDelay = (instant ? 0.15 : (endArrive + 0.2)) + activeEdgeIdx * 0.24;
+    activeEdgeIdx++;
+    return `<path class="a ${clsName}" pathLength="100" d="${e.d}" marker-end="url(#${e.win ? "at2AhWin" : "at2AhOn"})" ${style}/>`
+      + `<path class="a-beam ${clsName}" pathLength="100" d="${e.d}" style="animation-delay:${beamDelay.toFixed(2)}s"/>`;
   }).join("");
 
   const nodesHtml = nodes.map(n => {
+    const isAct = active.has(n.id);
     const cx = n.x + n.w / 2;
     const y1 = n.l2 ? (n.y + n.h * 0.42) : (n.y + n.h * 0.58);
     const y2 = n.y + n.h * 0.78;
-    let out = `<rect class="n ${nc(n.id)}" ${ns(n.id)} data-id="${n.id}" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="7"/>`;
-    out += `<text class="tx ${nc(n.id)}" x="${cx}" y="${y1.toFixed(1)}" text-anchor="middle" font-size="${n.f1}" font-weight="${active.has(n.id) ? "700" : "600"}">${escapeHtml(truncateSvgText(n.l1, n.w <= 150 ? 13 : 36))}</text>`;
+    let out = `<rect class="n ${nc(n.id)}" ${ns(n.id)} data-id="${n.id}" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="9"/>`;
+    if (isAct) out += `<line class="n-spec" x1="${n.x + 12}" y1="${n.y + 1.2}" x2="${n.x + n.w - 12}" y2="${n.y + 1.2}"/>`;
+    out += `<text class="tx ${nc(n.id)}" x="${cx}" y="${y1.toFixed(1)}" text-anchor="middle" font-size="${n.f1}" font-weight="${isAct ? "700" : "600"}">${escapeHtml(truncateSvgText(n.l1, n.w <= 150 ? 13 : 36))}</text>`;
     if (n.l2) out += `<text class="tx ${nc(n.id)}" x="${cx}" y="${y2.toFixed(1)}" text-anchor="middle" font-size="${n.f2}">${escapeHtml(truncateSvgText(n.l2, n.w <= 150 ? 14 : 36))}</text>`;
     return out;
   }).join("");
 
   const svg = `<svg viewBox="0 0 480 478" xmlns="http://www.w3.org/2000/svg" data-assign-svg-mode="tiers">
     <defs>
-      <marker id="at2AhOn" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#22d3ee"/></marker>
+      <marker id="at2AhOn" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#38bdf8"/></marker>
       <marker id="at2AhWin" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#34d399"/></marker>
     </defs>
     ${edgesHtml}
@@ -7142,38 +6898,12 @@ function buildAssignTierTreeSvg(r, opts) {
   return { svg, endArrive };
 }
 
-function buildAssignDisplaySvg(r, mode, opts) {
-  return (mode === "tiers") ? buildAssignTierTreeSvg(r, opts) : buildAssignCausalChainSvg(r, opts);
-}
-
-function syncAssignTreeModeUi() {
-  const bChain = document.getElementById("assignTreeModeChainBtn");
-  const bTiers = document.getElementById("assignTreeModeTiersBtn");
-  const lbl = document.getElementById("assignTreeModeLabel");
-  if (bChain) bChain.classList.toggle("active", assignTreeMode === "chain");
-  if (bTiers) bTiers.classList.toggle("active", assignTreeMode === "tiers");
-  if (lbl) lbl.textContent = assignTreeMode === "tiers" ? "🌳 三層編症規則樹" : "🎯 本案編症因果鏈";
-}
-
-function setAssignTreeMode(mode) {
-  assignTreeMode = (mode === "tiers") ? "tiers" : "chain";
-  syncAssignTreeModeUi();
-  if (!assignState) return;
-  const cam = document.getElementById("treeCam");
-  if (!cam) return;
-  const r = computeAssignResult();
-  const built = buildAssignDisplaySvg(r, assignTreeMode, { instant: true });
-  cam.innerHTML = built.svg;
-  treePanZoom.reset();
-}
-
 function renderTreeModalContent(opts) {
   const cam = document.getElementById("treeCam"), cards = document.getElementById("treeCardsWrap"), exp = document.getElementById("treeExplainWrap");
   if (!cam || !cards || !assignState) return;
   const instant = !!(opts && opts.instant);
-  syncAssignTreeModeUi();
   const r = computeAssignResult();
-  const built = buildAssignDisplaySvg(r, assignTreeMode, { instant });
+  const built = buildAssignTierTreeSvg(r, { instant });
   if (exp) {
     const aTrace = buildAssignReasoningTrace(assignState, r);
     const traceHtml = renderReasoningTraceHtml(aTrace, "treeAiTrace", { instant });
@@ -9852,12 +9582,10 @@ function runKpouSelfTestSuite() {
         });
       });
 
-      // 2) Both modes (chain & source) produce valid SVG with #kpouTrigger & plain Chinese text
+      // 2) Single-source rule tree produces valid SVG with #kpouTrigger & Animated Beam
       const rAeDef = evaluatePart1Admission({ source: "AE", hospital: "QEH", ageGroup: "ADULT", hasHkid: "YES", mhsStatus: "KNOWN", within1Yr: "NO", discharge28d: "NONE" });
-      assert(Array.isArray(rAeDef.chainSteps) && rAeDef.chainSteps.length === 4, "AE 逾 1 年無出院應產生 4 步因果鏈");
-      const chSvg = buildPart1DisplaySvg(rAeDef, "chain", { instant: true });
-      const srSvg = buildPart1DisplaySvg(rAeDef, "source", { instant: true });
-      assert(chSvg.svg.includes('data-p1-svg-mode="chain"') && chSvg.svg.includes('id="kpouTrigger"') && chSvg.svg.includes("伊利沙伯醫院"), "因果鏈 SVG 須含白話醫院與 KPOU 觸發器");
+      assert(Array.isArray(rAeDef.chainSteps) && rAeDef.chainSteps.length === 4, "AE 逾 1 年無出院應產生 4 步內部推理紀錄");
+      const srSvg = buildPart1SourceTreeSvg(rAeDef, { instant: true });
       assert(srSvg.svg.includes('data-p1-svg-mode="source"') && srSvg.svg.includes('data-p1-source="AE"') && srSvg.svg.includes('id="kpouTrigger"'), "單來源規則樹 SVG 須對應 AE 並含 KPOU 觸發器");
 
       // 3) ELDERLY (>=65) in Part 1 follows adult triage rules, locks out under HKCH, and emits age_18plus + age_65plus -> isPgtPreset
@@ -9968,8 +9696,8 @@ function runKpouSelfTestSuite() {
         part1Form = origForm;
       }
 
-      // 2) Part 3 Scheme B dual-mode SVG builders (chain & tiers) + synced explanation inside #treeModalBg + unchanged 6 result cards
-      const origSt = assignState, origMode = assignTreeMode;
+      // 2) Part 3 single 3-tier rule tree SVG + synced explanation inside #treeModalBg + unchanged 6 result cards
+      const origSt = assignState;
       const camEl = document.getElementById("treeCam"), cardsEl = document.getElementById("treeCardsWrap"), expEl = document.getElementById("treeExplainWrap");
       const snapCam = camEl ? camEl.innerHTML : "", snapCards = cardsEl ? cardsEl.innerHTML : "", snapExp = expEl ? expEl.innerHTML : "";
       try {
@@ -9984,26 +9712,16 @@ function runKpouSelfTestSuite() {
         assignState = st;
         const r = computeAssignResultFromState(st);
 
-        const ch = buildAssignDisplaySvg(r, "chain", { instant: true });
-        const tr = buildAssignDisplaySvg(r, "tiers", { instant: true });
-        assert(ch.svg.includes('data-assign-svg-mode="chain"') && ch.svg.includes(plainKhpcDoc.code) && ch.svg.includes(apnpNurses[0].name), "Part 3 因果鏈 SVG 須代入真實醫生與專責護士");
+        const tr = buildAssignTierTreeSvg(r, { instant: true });
         assert(tr.svg.includes('data-assign-svg-mode="tiers"') && tr.svg.includes('data-id="t1_hd"') && tr.svg.includes('data-id="t3_hd"'), "Part 3 三層規則樹 SVG 須完整繪製三層結構");
 
-        // Verify renderTreeModalContent populates #treeExplainWrap simultaneously with tree SVG & preserves all 6 original result cards
-        assignTreeMode = "chain";
+        // Verify renderTreeModalContent populates #treeExplainWrap simultaneously with single 3-tier tree SVG & preserves all 6 original result cards
         renderTreeModalContent({ instant: true });
         assert(expEl && expEl.innerHTML.includes('id="treeModalExplainBox"') && expEl.innerHTML.includes("編症說明：") && expEl.innerHTML.includes(plainKhpcDoc.code), "樹狀圖彈窗須與動畫同步顯示編症白話說明");
-        assert(camEl && camEl.innerHTML.includes('data-assign-svg-mode="chain"'), "樹狀圖預設須顯示本案因果鏈");
+        assert(camEl && camEl.innerHTML.includes('data-assign-svg-mode="tiers"'), "樹狀圖須直接顯示單一三層規則樹");
         assert(cardsEl && (cardsEl.innerHTML.match(/class="tc-card /g) || []).length === 6, "結果卡須維持原本 6 張單欄結構");
-
-        // Verify mode switch preserves explanation & switches SVG cleanly
-        setAssignTreeMode("tiers");
-        assert(camEl && camEl.innerHTML.includes('data-assign-svg-mode="tiers"'), "切換三層規則樹須即時更新 SVG");
-        assert(expEl && expEl.innerHTML.includes("編症說明："), "切換視角時同步編症說明須保持顯示");
       } finally {
         assignState = origSt;
-        assignTreeMode = origMode;
-        syncAssignTreeModeUi();
         if (camEl) camEl.innerHTML = snapCam;
         if (cardsEl) cardsEl.innerHTML = snapCards;
         if (expEl) expEl.innerHTML = snapExp;
@@ -10011,7 +9729,7 @@ function runKpouSelfTestSuite() {
     });
 
     test("v0.6.0 驗收：1B 思考軌跡＋輕點即顯輕串流、2C 去儀表板化＋日夜雙主題切換與高對比語意 SVG", () => {
-      assertEq(ROSTER_META.version, "v0.6.0", "ROSTER_META.version 須升至 v0.6.0");
+      assert(/^v\d+\.\d+\.\d+$/.test(ROSTER_META.version), "ROSTER_META.version 須符合 vX.Y.Z 語意版號格式");
 
       // 1) Tokenizer preserves alphanumeric/MO/Team codes intact & click-to-skip completes immediately
       const sampleTxt = `病人過去一年內曾於 KHPC 覆診，交回 Dr. N Lam（LSY495）跟進；Team Code 維持為 GAA1。`;
@@ -10080,9 +9798,48 @@ function runKpouSelfTestSuite() {
         } catch (e) {}
       }
 
-      // 4) Semantic SVG classes for Light/Dark compatibility
-      const p1Svg = buildPart1CausalChainSvg(rP1, { instant: true }).svg;
-      assert(p1Svg.includes('class="svg-badge-bg"') && p1Svg.includes('class="tx svg-detail-tx"') && !p1Svg.includes('fill="#cbd5e1"'), "因果鏈 SVG 須使用語意 CSS 類別以完美適配日間淺色模式");
+      // 4) Single-source rule tree SVG uses theme-responsive classes (zero dark-only inline fills)
+      const p1Svg = buildPart1SourceTreeSvg(rP1, { instant: true }).svg;
+      assert(p1Svg.includes('class="n on"') && !p1Svg.includes('fill="#cbd5e1"'), "單來源規則樹 SVG 須使用語意 CSS 類別以適配日夜雙主題");
+    });
+
+    test("v0.7.0 驗收：融合方案 1（A+B+C 黃金旗艦視覺）、徹底移除因果鏈與雙模式切換、單一光束規則樹與免責標示精簡", () => {
+      assertEq(ROSTER_META.version, "v0.7.0", "ROSTER_META.version 須升至 v0.7.0");
+
+      // 1) Disclaimer cleanly removes （如有）
+      const warnEl = document.querySelector(".warn");
+      assert(!!warnEl && warnEl.textContent.includes("CL notes") && !warnEl.textContent.includes("如有"), "免責標示須已移除「（如有）」");
+
+      // 2) Ambient VisionOS orbs present & dual-mode / causal-chain completely removed
+      assert(!!document.querySelector(".ambient-bg .orb-1") && !!document.querySelector(".ambient-bg .orb-3"), "頁面須具 VisionOS 浮動極光背景層");
+      assertEq(typeof buildPart1CausalChainSvg, "undefined", "Part 1 因果鏈繪製函式須已徹底移除");
+      assertEq(typeof setPart1SvgMode, "undefined", "Part 1 雙模式切換函式須已徹底移除");
+      assertEq(typeof buildAssignCausalChainSvg, "undefined", "Part 3 因果鏈繪製函式須已徹底移除");
+      assertEq(typeof setAssignTreeMode, "undefined", "Part 3 雙模式切換函式須已徹底移除");
+      assert(!document.getElementById("assignTreeModeBar"), "Part 3 彈窗不應殘留雙模式切換列");
+
+      // 3) Part 1 & Part 3 single rule trees render Magic UI Animated Beam (.a-beam) & Linear Specular Hairlines (.n-spec)
+      const rP1 = evaluatePart1Admission({ source: "AE", hospital: "QEH", ageGroup: "ADULT", hasHkid: "YES", mhsStatus: "KNOWN", within1Yr: "YES", clinic: "KHPC" });
+      const p1Tree = buildPart1SourceTreeSvg(rP1, { instant: true });
+      assert(p1Tree.svg.includes('class="a-beam ') && p1Tree.svg.includes('class="n-spec"'), "Part 1 單來源規則樹須包含流動光束 (.a-beam) 與鏡面高光線 (.n-spec)");
+
+      const origSt = assignState;
+      try {
+        const st = createInitialAssignState(detectAdmissionContextFromTags(new Set(["kcc_kec_opd"])));
+        Object.assign(st.ans, {
+          legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC",
+          opdFu: "khpc", within14: "yes", kpou1y: "yes",
+          khpcTeam: plainKhpcDoc.team, khpcDocInpt: "yes",
+          fixedDoc: makeDocPayload(plainKhpcDoc), leaveStatus: "khpc_skip",
+          selectedNurseId: apnpNurses[0].id, nurseDutyStatus: "on_48h"
+        });
+        assignState = st;
+        const rP3 = computeAssignResultFromState(st);
+        const p3Tree = buildAssignTierTreeSvg(rP3, { instant: true });
+        assert(p3Tree.svg.includes('class="a-beam ') && p3Tree.svg.includes('class="n-spec"'), "Part 3 三層規則樹須包含流動光束 (.a-beam) 與鏡面高光線 (.n-spec)");
+      } finally {
+        assignState = origSt;
+      }
     });
   });
 
