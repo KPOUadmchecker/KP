@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KPOU_Checker_core</title>
+<title>KPOU_Checker_core v2.5.3</title>
 <style>
 :root{--bg:#0b1120;--card:#111827;--p:#22d3ee;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;--t:#e2e8f0;--d:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -28,11 +28,12 @@ h1{font-size:1.28rem;letter-spacing:.4px}
 .q{font-size:1.02rem;font-weight:600;margin:8px 0;animation:rise .25s ease}
 .detail{font-size:.92rem;color:var(--d);background:#0f172a;padding:8px 10px;border-radius:8px;margin-bottom:8px;line-height:1.5}
 .btn{display:block;width:100%;text-align:left;padding:14px 16px;margin:7px 0;min-height:48px;background:rgba(15,23,42,.7);border:1px solid rgba(148,163,184,.22);border-radius:12px;color:var(--t);font-size:.92rem;position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);cursor:pointer;font-family:inherit;overflow:hidden;transition:transform .14s ease,border-color .14s ease,background .14s ease}
-.btn:hover{border-color:rgba(34,211,238,.5);background:rgba(15,23,42,.9)}
+@media (hover:hover) and (pointer:fine){.btn:hover{border-color:rgba(34,211,238,.5);background:rgba(15,23,42,.9)}}
 .btn:active{transform:scale(.985)}
 .btn.mist{animation:mist .45s ease forwards;filter:blur(0)}
 @keyframes mist{40%{filter:blur(5px);opacity:.55;transform:scale(1.025)}100%{filter:blur(14px);opacity:0;transform:scale(1.06)}}
 .btn:focus-visible,.go:focus-visible,.back:focus-visible,.doc-pick-btn:focus-visible,.mbtn-primary:focus-visible,.mbtn-ok:focus-visible,.mbtn-sec:focus-visible,.mbtn-warn:focus-visible,.mbtn-cancel:focus-visible,.ttool:focus-visible,.assign-mini:focus-visible,.shift-pill:focus-visible,.qs-input:focus-visible,.qs-tab:focus-visible,.resume-btn:focus-visible,.copy-summary-btn:focus-visible,.tree-launch-btn:focus-visible,.cs-pill:focus-visible,.cs-submit:focus-visible,.direct-assign-btn:focus-visible,.icb-btn:focus-visible,.p1-src-card:focus-visible,.cs-select:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+.btn,.go,.back,.p1-src-card,.cs-pill,.cs-submit,.doc-pick-btn,.opd-pick-btn,.shift-pill,.icb-btn,.assign-mini,.ttool,.qs-tab,.resume-btn,.direct-assign-btn{-webkit-tap-highlight-color:transparent}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 /* Part 1 v2.5.0 SVG swimlane divider */
 .lane-sep{stroke:rgba(148,163,184,.18);stroke-width:1;stroke-dasharray:4 4}
@@ -79,7 +80,7 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 .assign-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(34,211,238,.2)}
 .assign-title{font-size:1rem;font-weight:700;color:#34d399;letter-spacing:.3px}
 .assign-mini{padding:5px 10px;font-size:.74rem;border-radius:8px;border:1px solid rgba(148,163,184,.35);background:rgba(15,23,42,.8);color:var(--d);cursor:pointer;font-family:inherit}
-.assign-mini:hover{border-color:#22d3ee;color:#67e8f9}
+@media (hover:hover) and (pointer:fine){.assign-mini:hover{border-color:#22d3ee;color:#67e8f9}}
 .ctx-badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .ctx-badge{font-size:.74rem;color:#a5f3fc;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.35);padding:4px 8px;border-radius:8px;line-height:1.35}
 .ctx-badge.warn-b{color:#fde68a;background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.4)}
@@ -107,7 +108,7 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 .doc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 @media (max-width:460px){.doc-grid{grid-template-columns:1fr}}
 .doc-pick-btn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:left;padding:10px 11px;border-radius:10px;background:rgba(15,23,42,.92);border:1px solid rgba(148,163,184,.28);color:#e2e8f0;cursor:pointer;font-family:inherit;transition:border-color .14s ease,background .14s ease}
-.doc-pick-btn:hover{border-color:#22d3ee;background:rgba(34,211,238,.1)}
+@media (hover:hover) and (pointer:fine){.doc-pick-btn:hover{border-color:#22d3ee;background:rgba(34,211,238,.1)}}
 .doc-pick-btn.ga-elig{border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.07)}
 .doc-pick-btn.jt-blocked,.doc-pick-btn.off-skipped{border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.08);opacity:.82}
 .doc-pick-row1{display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px}
@@ -152,7 +153,7 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 .tree-modal-title{font-size:.98rem;font-weight:700;color:#34d399;letter-spacing:.3px}
 .tree-modal-tools{display:flex;gap:6px;flex-wrap:wrap}
 .ttool{padding:6px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.35);background:rgba(15,23,42,.85);color:#cbd5e1;font-size:.76rem;cursor:pointer;font-family:inherit}
-.ttool:hover{border-color:#22d3ee;color:#67e8f9}
+@media (hover:hover) and (pointer:fine){.ttool:hover{border-color:#22d3ee;color:#67e8f9}}
 .tree-stage{flex:0 0 auto;overflow:hidden;border-radius:14px;border:1px solid rgba(34,211,238,.24);background:radial-gradient(circle at 50% 44%,rgba(52,211,153,.09),transparent 52%),#08101d;padding:6px;position:relative;touch-action:pan-y;overscroll-behavior:contain}
 .tree-cam{width:100%;transform:translate(0px,0px) scale(1);transform-origin:0 0;will-change:transform}
 .tree-cards-wrap{margin-top:8px;flex-shrink:0}
@@ -203,7 +204,7 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 .qs-empty{font-size:.76rem;color:#94a3b8;padding:8px 4px;text-align:center}
 .opd-chip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:6px;margin-top:6px}
 .opd-pick-btn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;padding:8px 9px;border-radius:9px;background:rgba(15,23,42,.92);border:1px solid rgba(56,189,248,.32);color:#e2e8f0;cursor:pointer;font-family:inherit;transition:border-color .14s ease,background .14s ease}
-.opd-pick-btn:hover{border-color:#22d3ee;background:rgba(34,211,238,.12)}
+@media (hover:hover) and (pointer:fine){.opd-pick-btn:hover{border-color:#22d3ee;background:rgba(34,211,238,.12)}}
 .opd-pick-btn.jt-blocked{border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.08);opacity:.85}
 .opd-pick-top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px}
 .opd-code-big{font-size:.86rem;font-weight:800;color:#38bdf8;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
@@ -213,7 +214,7 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 .shift-presets-lbl{font-size:.72rem;color:#94a3b8;margin-bottom:5px}
 .shift-presets-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .shift-pill{padding:8px 6px;border-radius:8px;border:1px solid rgba(34,211,238,.38);background:rgba(15,23,42,.85);color:#e0f2fe;font-size:.76rem;font-weight:700;cursor:pointer;font-family:inherit;text-align:center;transition:border-color .14s ease,background .14s ease}
-.shift-pill:hover{border-color:#34d399;background:rgba(16,185,129,.18);color:#d1fae5}
+@media (hover:hover) and (pointer:fine){.shift-pill:hover{border-color:#34d399;background:rgba(16,185,129,.18);color:#d1fae5}}
 .shift-pill small{display:block;font-size:.66rem;font-weight:500;color:#94a3b8;margin-top:2px}
 .kbd-hint{font-size:.69rem;color:#64748b;margin-left:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 @media (hover:none) and (pointer:coarse){.kbd-hint{display:none}}
@@ -235,7 +236,7 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 .st-item.fail .st-badge{background:rgba(248,113,113,.25);color:#fca5a5}
 .st-err-detail{display:block;margin-top:3px;font-size:.71rem;color:#fde68a;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-word}
 .direct-assign-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:11px 14px;margin:12px 0 0;border:1px solid rgba(52,211,153,.55);border-radius:12px;background:linear-gradient(135deg,rgba(16,185,129,.2),rgba(34,211,238,.14));color:#d1fae5;font-weight:700;font-size:.86rem;cursor:pointer;font-family:inherit;text-align:left;transition:border-color .14s ease,background .14s ease}
-.direct-assign-btn:hover{border-color:#34d399;background:linear-gradient(135deg,rgba(16,185,129,.3),rgba(34,211,238,.22))}
+@media (hover:hover) and (pointer:fine){.direct-assign-btn:hover{border-color:#34d399;background:linear-gradient(135deg,rgba(16,185,129,.3),rgba(34,211,238,.22))}}
 .direct-assign-btn small{font-size:.72rem;font-weight:500;color:#a7f3d0}
 .direct-head-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 12px;margin-bottom:10px;border-radius:12px;border:1px solid rgba(52,211,153,.45);background:rgba(16,185,129,.1);color:#d1fae5;font-size:.8rem;font-weight:700}
 .cs-group{margin:8px 0;padding:10px 11px;border-radius:12px;background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.2)}
@@ -244,7 +245,7 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 .cs-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .cs-pills.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cs-pill{padding:10px 8px;min-height:46px;border-radius:10px;border:1px solid rgba(148,163,184,.28);background:rgba(11,19,36,.92);color:#e2e8f0;font-size:.84rem;font-weight:700;cursor:pointer;font-family:inherit;text-align:center;line-height:1.25;transition:border-color .12s ease,background .12s ease,transform .1s ease}
-.cs-pill:hover:not(:disabled){border-color:#22d3ee;background:rgba(34,211,238,.12)}
+@media (hover:hover) and (pointer:fine){.cs-pill:hover:not(:disabled){border-color:#22d3ee;background:rgba(34,211,238,.12)}}
 .cs-pill:active:not(:disabled){transform:scale(.98)}
 .cs-pill small{display:block;font-size:.67rem;font-weight:500;color:#94a3b8;margin-top:2px}
 .cs-pill.sel{border-color:#22d3ee;background:rgba(34,211,238,.2);color:#e0f2fe;box-shadow:0 0 0 1px rgba(34,211,238,.45)}
@@ -279,7 +280,7 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 .p1-src-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 4px}
 @media (max-width:460px){.p1-src-grid{grid-template-columns:1fr}}
 .p1-src-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:left;padding:13px 14px;min-height:74px;border-radius:12px;border:1px solid rgba(148,163,184,.28);background:rgba(15,23,42,.84);color:#f1f5f9;cursor:pointer;font-family:inherit;transition:border-color .14s ease,background .14s ease,transform .1s ease}
-.p1-src-card:hover{border-color:#22d3ee;background:rgba(34,211,238,.12)}
+@media (hover:hover) and (pointer:fine){.p1-src-card:hover{border-color:#22d3ee;background:rgba(34,211,238,.12)}}
 .p1-src-card:active{transform:scale(.985)}
 .p1-src-card.span-all{grid-column:1 / -1;min-height:62px}
 .p1-src-title{font-size:.94rem;font-weight:700;color:#e0f2fe;display:flex;align-items:center;gap:6px;line-height:1.25}
@@ -336,7 +337,7 @@ window.onerror = function(msg, src, line) {
 <div class="wrap">
   <header>
     <div class="logo">KPOU admission checker</div>
-    <h1 id="appTitle">Admission 簡易覆檢工具 v2.5.2</h1>
+    <h1 id="appTitle">Admission 簡易覆檢工具 v2.5.3</h1>
   </header>
   <div class="warn"><span>僅供輔助使用，詳情請參照相關Guidelines及CL notes(如有）</span></div>
   <div id="wardDutyBanner" class="ward-duty-bar"></div>
@@ -483,6 +484,16 @@ function stripHtml(str) {
     .replace(/<[^>]*>/g, "")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+function blurActiveControl() {
+  const el = document.activeElement;
+  if (!el || el === document.body || el === document.documentElement) return;
+  const tag = (el.tagName || "").toUpperCase();
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if (typeof el.blur === "function") {
+    try { el.blur(); } catch (e) {}
+  }
 }
 
 const ALL_MODAL_IDS = [
@@ -1096,6 +1107,7 @@ function progressWidth() {
 
 function goBack() {
   if (picking) return;
+  blurActiveControl();
   if (part1Phase === "result") {
     clearPart1Timers();
     ALL_MODAL_IDS.forEach(closeModalById);
@@ -1123,6 +1135,7 @@ function goBack() {
 /* --- v2.5.0 Part 1 Grid Card Interactive Handlers --- */
 function selectPart1Source(srcCode) {
   if (picking) return;
+  blurActiveControl();
   const rb = document.getElementById("resumeBanner");
   if (rb && rb.style.display !== "none") { rb.style.display = "none"; rb.innerHTML = ""; }
   part1Form = createEmptyPart1Form(srcCode);
@@ -1154,12 +1167,14 @@ function submitPart1Form() {
   if (picking || part1Phase !== "form" || !part1Form) return;
   const meta = getPart1CardMeta(part1Form);
   if (!meta.ready) return;
+  blurActiveControl();
   const res = evaluatePart1Admission(part1Form);
   finishPart1Result(res);
 }
 
 function enterDirectAssignMode(opts) {
   clearPart1Timers();
+  blurActiveControl();
   const rb = document.getElementById("resumeBanner");
   if (rb && rb.style.display !== "none") { rb.style.display = "none"; rb.innerHTML = ""; }
   ctxTags = new Set(); trail = [];
@@ -1653,6 +1668,7 @@ function finishPart1Result(res, opts) {
 
 function reset() {
   clearPart1Timers();
+  blurActiveControl();
   ALL_MODAL_IDS.forEach(closeModalById);
   ctxTags = new Set(); trail = [];
   part1Phase = "source";
@@ -1683,7 +1699,7 @@ function reset() {
 const ROSTER_META = {
   moTableDate: "2026-07",
   rotaListDate: "10/8/2026",
-  version: "v2.5.2",
+  version: "v2.5.3",
   staleMonths: 6
 };
 
@@ -2635,8 +2651,9 @@ function evaluatePart1Admission(rawForm) {
 /* Sync title version automatically from ROSTER_META (Single Source of Truth) */
 (function syncTitleVersion() {
   const el = document.getElementById("appTitle");
-  if (el && ROSTER_META && ROSTER_META.version) {
-    el.textContent = `Admission 簡易覆檢工具 ${ROSTER_META.version}`;
+  if (ROSTER_META && ROSTER_META.version) {
+    if (el) el.textContent = `Admission 簡易覆檢工具 ${ROSTER_META.version}`;
+    document.title = `KPOU_Checker_core ${ROSTER_META.version}`;
   }
 })();
 
@@ -6727,7 +6744,7 @@ function runKpouSelfTestSuite() {
     });
 
     test("v2.5.0 退役舊碼清理驗收：舊 QUESTIONS / EDGES / part1Combo / pick 已徹底移除且版本達 v2.5.x", () => {
-      assert(ROSTER_META.version.startsWith("v2.5."), "ROSTER_META.version 須為 v2.5.x");
+      assert(/^v(2\.[5-9]\.\d+|2\.\d{2,}\.\d+|[3-9]\.\d+\.\d+)$/.test(ROSTER_META.version), "ROSTER_META.version 須達 v2.5.0 或以上");
       assertEq(KPOU_SESSION_KEY, "kpou_checker_session_v250", "KPOU_SESSION_KEY 須為 v250");
       assertEq(typeof QUESTIONS, "undefined", "退役常數 QUESTIONS 應已清除");
       assertEq(typeof EDGES, "undefined", "退役常數 EDGES 應已清除");
@@ -6945,12 +6962,16 @@ function runKpouSelfTestSuite() {
         fin: finishedResult ? JSON.parse(JSON.stringify(finishedResult)) : null,
         trail: trail.map(x => ({ q: x.q, a: x.a })),
         tags: Array.from(ctxTags),
+        assignSt: assignState,
+        qsSnap: JSON.parse(JSON.stringify(qsUiState)),
+        pzEnabled: mapPanZoom.getState().enabled,
         rawSess: sessionStorage.getItem(KPOU_SESSION_KEY)
       };
-      const origRender = render, origFinish = finishPart1Result;
+      const origRender = render, origFinish = finishPart1Result, origResetAssign = resetAssignStateOnly;
       try {
         render = () => {};
         finishPart1Result = () => {};
+        resetAssignStateOnly = () => {};
         part1Phase = "form";
         part1Form = applyPart1FieldChange(applyPart1FieldChange(createEmptyPart1Form("AE"), "hospital", "KWH"), "ageGroup", "CHILD");
         trail = [{ q: "病人來源 Admission source？", a: "急症室 (A&E)" }];
@@ -6968,12 +6989,16 @@ function runKpouSelfTestSuite() {
       } finally {
         render = origRender;
         finishPart1Result = origFinish;
+        resetAssignStateOnly = origResetAssign;
         part1Phase = snap.phase;
         part1Form = snap.form;
         part1Res = snap.res;
         finishedResult = snap.fin;
         trail = snap.trail;
         ctxTags = new Set(snap.tags);
+        assignState = snap.assignSt;
+        qsUiState = snap.qsSnap;
+        mapPanZoom.setEnabled(snap.pzEnabled);
         if (snap.rawSess == null) sessionStorage.removeItem(KPOU_SESSION_KEY);
         else sessionStorage.setItem(KPOU_SESSION_KEY, snap.rawSess);
       }
@@ -6995,7 +7020,7 @@ function runKpouSelfTestSuite() {
     });
 
     test("v2.5.1 修正驗收：手機不跳頂、QEH 承接補齊、門診免重問、兩年保養提示精準化與 SVG 橢圓零懸空", () => {
-      assert(ROSTER_META.version.startsWith("v2.5."), "ROSTER_META.version 須為 v2.5.x");
+      assert(/^v(2\.[5-9]\.\d+|2\.\d{2,}\.\d+|[3-9]\.\d+\.\d+)$/.test(ROSTER_META.version), "ROSTER_META.version 須達 v2.5.0 或以上");
 
       // 1) render() only scrolls on explicit opts.scrollToTop (no scroll jump on pill tap)
       const renderSrc = String(render);
@@ -7050,7 +7075,7 @@ function runKpouSelfTestSuite() {
     });
 
     test("v2.5.2 批次 1 驗收：≥18 歲雙向承接彈窗防呆 (1B)、逾 28 日封鎖 14 日再入院 (2A) 與 <18 歲跨組維持 CAP 護士門檻 (L5)", () => {
-      assertEq(ROSTER_META.version, "v2.5.2", "ROSTER_META.version 須升至 v2.5.2");
+      assert(/^v(2\.5\.[2-9]|2\.5\.\d{2,}|2\.[6-9]\.\d+|2\.\d{2,}\.\d+|[3-9]\.\d+\.\d+)$/.test(ROSTER_META.version), "ROSTER_META.version 須至少達 v2.5.2");
 
       // 1) L1: AE & IP >=18 emit age_18plus; <18 emits cap_*; PSY_OPD/SLPC/F12 do not emit age_18plus
       const qehAdNew = evaluatePart1Admission({ source: "IP", isEmSpec: "NO", hospital: "QEH", ageGroup: "ADULT", hasHkid: "YES", mhsStatus: "NEW" });
@@ -7239,23 +7264,24 @@ function runKpouSelfTestSuite() {
       fHkch = applyPart1FieldChange(fHkch, "ageGroup", "ADULT");
       assertEq(fHkch.ageGroup, "CHILD", "HKCH 點選 ADULT 仍須維持 CHILD");
 
-      // 3) Case Status quick-preset buttons removed from UI (Figure 1 cleanup)
+      // 3) Case Status quick-preset buttons removed from UI (strict sandbox isolation)
       const origSt = assignState;
+      const livePanel1 = document.getElementById("assignPanel");
       const sandbox = document.createElement("div");
-      sandbox.id = "assignPanel";
       sandbox.style.display = "none";
+      if (livePanel1) livePanel1.id = "__kpou_live_assignPanel_bak";
+      sandbox.id = "assignPanel";
       document.body.appendChild(sandbox);
-      const realPanel = document.getElementById("assignPanel");
       try {
         assignState = createInitialAssignState(detectAdmissionContextFromTags(new Set()));
         renderAssign();
-        const renderedHtml = (realPanel ? realPanel.innerHTML : sandbox.innerHTML);
+        const renderedHtml = sandbox.innerHTML;
         assert(!renderedHtml.includes("cs-quick-btn") && !renderedHtml.includes("一鍵下一步"), "個案狀態確認頁不可再顯示快選按鈕");
         assert(renderedHtml.includes("個案狀態確認（Legal・CD・SCS）"), "個案狀態標題應為「個案狀態確認（Legal・CD・SCS）：」");
       } finally {
         assignState = origSt;
-        if (realPanel) { realPanel.innerHTML = ""; realPanel.style.display = "none"; }
         document.body.removeChild(sandbox);
+        if (livePanel1) livePanel1.id = "assignPanel";
       }
 
       // 4) Annual Jan 1 & Jul 1 doctor list update reminder upon entering assign mode
@@ -7276,18 +7302,25 @@ function runKpouSelfTestSuite() {
         assertEq(julDue.due, true, "2027-07-01 起若 moTableDate 仍為 2027-01 必須觸發提醒");
         assertEq(julDue.cycleDateStr, "2027-07-01");
 
-        // Verify openAssignMode() pops up modal on due date & deduplicates once acknowledged
+        // Verify openAssignMode() pops up modal on due date & deduplicates once acknowledged (strict DOM/Session sandbox)
         acknowledgedDoctorRotationCycle = null;
         openAuditModal = (title, body, btns) => {
           rotModalCount++;
           rotModalTitle = title;
           if (btns && btns[0] && btns[0].onClick) btns[0].onClick();
         };
+        const shieldedIds = ["assignPanel", "kpouTrigger", "kpouSubTx", "kpouHint"];
+        const shieldedNodes = shieldedIds.map(id => ({ id, el: document.getElementById(id) }));
+        shieldedNodes.forEach(item => { if (item.el) item.el.id = "__kpou_shield_" + item.id; });
         const pSandbox = document.createElement("div");
         pSandbox.id = "assignPanel";
+        pSandbox.style.display = "none";
+        pSandbox.scrollIntoView = () => {};
         document.body.appendChild(pSandbox);
         const origAssignSt = assignState;
+        const origSaveSess = saveSessionProgress;
         try {
+          saveSessionProgress = () => {};
           assignState = null;
           openAssignMode(hktDate(2027, 7, 1, 9, 0));
           assertEq(rotModalCount, 1, "7 月 1 日未更新醫生列表進入編症模式須彈出提醒");
@@ -7295,13 +7328,72 @@ function runKpouSelfTestSuite() {
           openAssignMode(hktDate(2027, 7, 1, 10, 0));
           assertEq(rotModalCount, 1, "同更已確認後不應重複打斷後續個案");
         } finally {
+          saveSessionProgress = origSaveSess;
           assignState = origAssignSt;
           document.body.removeChild(pSandbox);
+          shieldedNodes.forEach(item => { if (item.el) item.el.id = item.id; });
         }
       } finally {
         ROSTER_META.moTableDate = origMoDate;
         acknowledgedDoctorRotationCycle = origAck;
         openAuditModal = origOpenAudit;
+      }
+    });
+
+    test("v2.5.3 觸控修補與版號驗收：ROSTER_META／標題升至 v2.5.3、全站 :hover 隔離於精準指標、blurActiveControl 防焦點殘留且 IP 預設僅點亮否", () => {
+      assertEq(ROSTER_META.version, "v2.5.3", "ROSTER_META.version 須升至 v2.5.3");
+      const titleEl = document.getElementById("appTitle");
+      if (titleEl) assert(titleEl.textContent.includes("v2.5.3"), "畫面標題須同步顯示 v2.5.3");
+      // 1) All interactive :hover rules in <style> must be gated inside @media (hover:hover) and (pointer:fine)
+      const styleEl = document.querySelector("style");
+      const cssText = styleEl ? (styleEl.textContent || "") : "";
+      assert(cssText.includes("@media (hover:hover) and (pointer:fine){.cs-pill:hover:not(:disabled)"), "cs-pill:hover 須封裝於 @media (hover:hover) and (pointer:fine)");
+      assert(cssText.includes("@media (hover:hover) and (pointer:fine){.p1-src-card:hover"), "p1-src-card:hover 須封裝於 @media (hover:hover) and (pointer:fine)");
+      const ungatedHoverLines = cssText.split(/\r?\n/).filter(ln => ln.includes(":hover") && !ln.includes("@media (hover:hover)"));
+      assertEq(ungatedHoverLines.length, 0, "不可存在未受 @media (hover:hover) 保護的 :hover 規則");
+
+      // 2) blurActiveControl() blurs buttons cleanly while preserving text input focus (strict offscreen sandbox)
+      assertEq(typeof blurActiveControl, "function", "blurActiveControl 函式必須存在");
+      const prevActive = document.activeElement;
+      const tmpBtn = document.createElement("button");
+      tmpBtn.type = "button";
+      tmpBtn.style.cssText = "position:fixed;left:-9999px;top:-9999px;opacity:0";
+      const tmpInput = document.createElement("input");
+      tmpInput.type = "text";
+      tmpInput.style.cssText = "position:fixed;left:-9999px;top:-9999px;opacity:0";
+      document.body.appendChild(tmpBtn);
+      document.body.appendChild(tmpInput);
+      try {
+        tmpBtn.focus();
+        blurActiveControl();
+        assert(document.activeElement !== tmpBtn, "blurActiveControl() 應清除按鈕焦點");
+        tmpInput.focus();
+        blurActiveControl();
+        if (document.hasFocus && document.hasFocus()) {
+          assert(document.activeElement === tmpInput, "blurActiveControl() 不可中斷輸入框焦點");
+        }
+      } finally {
+        document.body.removeChild(tmpBtn);
+        document.body.removeChild(tmpInput);
+        if (prevActive && document.contains(prevActive) && typeof prevActive.focus === "function") {
+          try { prevActive.focus({ preventScroll: true }); } catch (e) {}
+        }
+      }
+
+      // 3) Entering IP form defaults isEmSpec=NO: only p1EmNoBtn has sel-ok; p1EmYesBtn has no selected class (zero live DOM mutation)
+      const origForm = part1Form;
+      try {
+        part1Form = createEmptyPart1Form("IP");
+        const html = renderPart1FormCard();
+        const wrap = document.createElement("div");
+        wrap.innerHTML = html;
+        const emNo = wrap.querySelector("#p1EmNoBtn");
+        const emYes = wrap.querySelector("#p1EmYesBtn");
+        assert(!!emNo && !!emYes, "IP 表單須同時渲染 p1EmNoBtn 與 p1EmYesBtn");
+        assert(emNo.classList.contains("sel-ok"), "進入住院病人時 p1EmNoBtn 須預設點亮 sel-ok");
+        assert(!emYes.classList.contains("sel") && !emYes.classList.contains("sel-ok") && !emYes.classList.contains("sel-warn") && !emYes.classList.contains("sel-bad"), "進入住院病人時 p1EmYesBtn 不可帶有選中樣式");
+      } finally {
+        part1Form = origForm;
       }
     });
   });
