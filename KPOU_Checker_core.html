@@ -32,7 +32,7 @@ h1{font-size:1.28rem;letter-spacing:.4px}
 .btn:active{transform:scale(.985)}
 .btn.mist{animation:mist .45s ease forwards;filter:blur(0)}
 @keyframes mist{40%{filter:blur(5px);opacity:.55;transform:scale(1.025)}100%{filter:blur(14px);opacity:0;transform:scale(1.06)}}
-.btn:focus-visible,.go:focus-visible,.back:focus-visible,.doc-pick-btn:focus-visible,.mbtn-primary:focus-visible,.mbtn-ok:focus-visible,.mbtn-sec:focus-visible,.mbtn-warn:focus-visible,.mbtn-cancel:focus-visible,.ttool:focus-visible,.assign-mini:focus-visible,.shift-pill:focus-visible,.qs-input:focus-visible,.qs-tab:focus-visible,.resume-btn:focus-visible,.copy-summary-btn:focus-visible,.tree-launch-btn:focus-visible,.cs-pill:focus-visible,.cs-quick-btn:focus-visible,.cs-submit:focus-visible,.direct-assign-btn:focus-visible,.icb-btn:focus-visible,.p1-src-card:focus-visible,.cs-select:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+.btn:focus-visible,.go:focus-visible,.back:focus-visible,.doc-pick-btn:focus-visible,.mbtn-primary:focus-visible,.mbtn-ok:focus-visible,.mbtn-sec:focus-visible,.mbtn-warn:focus-visible,.mbtn-cancel:focus-visible,.ttool:focus-visible,.assign-mini:focus-visible,.shift-pill:focus-visible,.qs-input:focus-visible,.qs-tab:focus-visible,.resume-btn:focus-visible,.copy-summary-btn:focus-visible,.tree-launch-btn:focus-visible,.cs-pill:focus-visible,.cs-submit:focus-visible,.direct-assign-btn:focus-visible,.icb-btn:focus-visible,.p1-src-card:focus-visible,.cs-select:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 /* Part 1 v2.5.0 SVG swimlane divider */
 .lane-sep{stroke:rgba(148,163,184,.18);stroke-width:1;stroke-dasharray:4 4}
@@ -238,9 +238,6 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 .direct-assign-btn:hover{border-color:#34d399;background:linear-gradient(135deg,rgba(16,185,129,.3),rgba(34,211,238,.22))}
 .direct-assign-btn small{font-size:.72rem;font-weight:500;color:#a7f3d0}
 .direct-head-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 12px;margin-bottom:10px;border-radius:12px;border:1px solid rgba(52,211,153,.45);background:rgba(16,185,129,.1);color:#d1fae5;font-size:.8rem;font-weight:700}
-.cs-quick-btn{width:100%;padding:11px 14px;margin:4px 0 10px;border:1px solid rgba(52,211,153,.6);border-radius:11px;background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(34,211,238,.16));color:#d1fae5;font-weight:700;font-size:.86rem;cursor:pointer;font-family:inherit;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;transition:border-color .14s ease,background .14s ease}
-.cs-quick-btn:hover{border-color:#34d399;background:linear-gradient(135deg,rgba(16,185,129,.34),rgba(34,211,238,.24))}
-.cs-quick-btn small{font-size:.71rem;font-weight:600;color:#6ee7b7;white-space:nowrap}
 .cs-group{margin:8px 0;padding:10px 11px;border-radius:12px;background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.2)}
 .cs-lbl{font-size:.74rem;font-weight:700;color:#67e8f9;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .cs-lbl .cs-hint{font-size:.69rem;font-weight:500;color:#94a3b8}
@@ -1950,7 +1947,7 @@ const HK_PUBLIC_HOLIDAYS = {
 const YFSPC_AREAS = "觀塘、牛頭角、藍田、秀茂坪、油塘、鯉魚門、茶果嶺、佐敦谷、高超道、啟業邨、順利邨、翠屏、平田、坪石、九龍灣、將軍澳、順天邨";
 const KNOWN_CTX_TAGS = [
   "kcc_kec_opd", "opd_khpc_1y", "opd_kec_1y", "kh_dc_28d", "default_over_1y",
-  "new_to_mhs", "slpc", "slpc_opd_khpc_2y", "slpc_opd_kec_2y", "slpc_no_opd_2y",
+  "new_to_mhs", "uid_no_hkid", "slpc", "slpc_opd_khpc_2y", "slpc_opd_kec_2y", "slpc_no_opd_2y",
   "addr_kec", "addr_non_kec", "cap_kwh", "cap_hkch", "cap_under18", "age_18plus", "cd_f12"
 ];
 
@@ -2176,7 +2173,11 @@ function applyPart1FieldChange(prevForm, field, val) {
     return f;
   }
   if (field === "ageGroup") {
-    if (curEff === "IP" && f.hospital === "HKCH" && val === "ADULT") return f;
+    if (curEff === "IP" && f.hospital === "HKCH") {
+      f.ageGroup = "CHILD";
+      f._ageAutoByHkch = true;
+      return f;
+    }
     f.ageGroup = (f.ageGroup === val) ? null : val;
     f._ageAutoByHkch = false;
     if (curEff === "IP" && f.hospital === "QEH" && f.ageGroup !== "ADULT") {
@@ -2489,6 +2490,7 @@ function evaluatePart1Admission(rawForm) {
     steps.push({ q: "病人居住地區（SLPC 新症／>2 年未覆診分流）：", a: d ? d.short : "-" });
     if (d && d.isOurs) {
       ctxTags.push("slpc");
+      if (hasHkid === "NO") ctxTags.push("uid_no_hkid");
       const slpcKnownDefault = (hasHkid === "YES" && mhsStatus === "KNOWN");
       if (hasHkid === "YES" && mhsStatus === "NEW") ctxTags.push("new_to_mhs");
       else if (slpcKnownDefault && f.within2Yrs === "NO") ctxTags.push("slpc_no_opd_2y");
@@ -2555,7 +2557,8 @@ function evaluatePart1Admission(rawForm) {
     const targetCode = hospObj ? (ageGroup === "CHILD" ? hospObj.aeChildTarget : hospObj.aeAdultTarget) : "OTHER";
     const rec = ADMISSION_RULES.receivingHospitals[targetCode] || ADMISSION_RULES.receivingHospitals.OTHER;
     if (rec.isOurs) {
-      if (hasHkid === "YES" && mhsStatus === "NEW") ctxTags.push("new_to_mhs");
+      if (hasHkid === "NO") ctxTags.push("uid_no_hkid");
+      else if (hasHkid === "YES" && mhsStatus === "NEW") ctxTags.push("new_to_mhs");
       addAgeGroupTag(ageGroup, hospObj);
       const isKwhChild = (f.hospital === "KWH" && ageGroup === "CHILD");
       const whyTxt = isKwhChild
@@ -2575,7 +2578,8 @@ function evaluatePart1Admission(rawForm) {
     if (f.hospital === "HKCH") {
       steps.push({ q: "香港身份證及 MHS 狀態：", a: hasHkid === "NO" ? "無 I.D. Card (UID)" : `有 I.D. Card｜${mhsStatus === "KNOWN" ? "Known to MHS（舊症）" : "New to MHS（全新症）"}` });
       if (hasHkid === "NO" || mhsStatus === "NEW") {
-        if (hasHkid === "YES" && mhsStatus === "NEW") ctxTags.push("new_to_mhs");
+        if (hasHkid === "NO") ctxTags.push("uid_no_hkid");
+        else if (hasHkid === "YES" && mhsStatus === "NEW") ctxTags.push("new_to_mhs");
         ctxTags.push("cap_hkch");
         return makeRes("KPOU", "KPOU", "ip_hkch_new_ours", "來自「HKCH - 香港兒童醫院」之全新症（或無身份證個案），由九龍醫院精神科接收。", ["src_ip", "ip_hkch", "res_kpou"], false);
       }
@@ -2595,7 +2599,9 @@ function evaluatePart1Admission(rawForm) {
     if (f.hospital === "QEH" && ageGroup === "ADULT") {
       steps.push({ q: "香港身份證及 MHS 狀態：", a: hasHkid === "NO" ? "無 I.D. Card (UID)" : `有 I.D. Card｜${mhsStatus === "KNOWN" ? "Known to MHS（舊症）" : "New to MHS（全新症）"}` });
       let qehShow2Yr = false;
-      if (hasHkid === "YES" && mhsStatus === "NEW") {
+      if (hasHkid === "NO") {
+        ctxTags.push("uid_no_hkid");
+      } else if (hasHkid === "YES" && mhsStatus === "NEW") {
         ctxTags.push("new_to_mhs");
       } else if (hasHkid === "YES" && mhsStatus === "KNOWN") {
         const c = resolveClinicInfo(f.clinic);
@@ -3089,6 +3095,29 @@ function checkRosterStaleness(nowDate) {
   return alerts;
 }
 
+/* --- Annual Jan 1 & Jul 1 Doctor Rotation Update Gate (100% HKT) --- */
+function checkDoctorRotationUpdateDue(nowDate) {
+  const nowP = getHktDateParts(nowDate);
+  const cycleMonth = nowP.month >= 7 ? 7 : 1;
+  const cycleKey = `${nowP.year}-${String(cycleMonth).padStart(2, "0")}`;
+  const cycleDateStr = `${cycleKey}-01`;
+  const cycleLabel = `${nowP.year} 年 ${cycleMonth} 月 1 日`;
+  const cycleStartMs = makeHktEpochMs(nowP.year, cycleMonth, 1, 0, 0, 0);
+  const moDate = parseFlexibleMetaDate(ROSTER_META.moTableDate);
+  if (!moDate) {
+    return { due: true, cycleKey, cycleDateStr, cycleLabel, moTableDate: String(ROSTER_META.moTableDate || "未設定") };
+  }
+  const mp = getHktDateParts(moDate);
+  const moStartMs = makeHktEpochMs(mp.year, mp.month, mp.day, 0, 0, 0);
+  return {
+    due: moStartMs < cycleStartMs,
+    cycleKey,
+    cycleDateStr,
+    cycleLabel,
+    moTableDate: ROSTER_META.moTableDate
+  };
+}
+
 /* --- Comprehensive Data & Graph Integrity Validator (2027 Team-Restructure Safe) --- */
 function collectDataIntegrityReport() {
   const errors = [];
@@ -3391,6 +3420,7 @@ function getRestrictionReasons(d, cd, scs) {
 function detectAdmissionContextFromTags(tagSet) {
   const tags = tagSet || new Set();
   const isNewToMHS = tags.has("new_to_mhs");
+  const isUidNoHkid = tags.has("uid_no_hkid");
   const isKH28d = tags.has("kh_dc_28d");
   const isExactKhpc1y = tags.has("opd_khpc_1y");
   const isExactKec1y = !isExactKhpc1y && tags.has("opd_kec_1y");
@@ -3409,6 +3439,9 @@ function detectAdmissionContextFromTags(tagSet) {
     ? "KWH 廣華醫院 (C&A)"
     : (tags.has("cap_hkch") ? "HKCH 兒童醫院" : (tags.has("cap_under18") ? "18 歲以下兒童／青少年" : ""));
   const badges = [];
+  if (isUidNoHkid) {
+    badges.push({t:"已承接：無 I.D. (UID)，收症暫按新症分流，編症請依實際病歷核對"});
+  }
   if (isNewToMHS) {
     badges.push({t: isSLPC
       ? "已承接：New to MHS（SLPC 新症：自動設 Non-CD・無門診無留院，SCS 暴力風險須人工評估）"
@@ -3430,7 +3463,7 @@ function detectAdmissionContextFromTags(tagSet) {
   else if (isExactKec1y) badges.push({t:"已承接：過去 12 個月覆診九龍東門診（自動鎖定 KEC +1）", warn:true});
   else if (isKccKecOpd) badges.push({t:"已承接：過去 12 個月有精神科門診覆診紀錄"});
   if (isDefaultOver1y) badges.push({t:"已承接：PSY FU default >1 年（近 1 年無門診且已過 28 日規則，封鎖 14 日內再入院選項）"});
-  return {isNewToMHS, isKH28d, isKccKecOpd, isExactKhpc1y, isExactKec1y, isDefaultOver1y, isCD, isSLPC, isSlpcKhpc2y, isSlpcKec2y, isSlpcNoOpd2y, isAddrKec, isAddrNonKec, isCapPreset, isAdultPreset, capPresetLabel, badges};
+  return {isNewToMHS, isUidNoHkid, isKH28d, isKccKecOpd, isExactKhpc1y, isExactKec1y, isDefaultOver1y, isCD, isSLPC, isSlpcKhpc2y, isSlpcKec2y, isSlpcNoOpd2y, isAddrKec, isAddrNonKec, isCapPreset, isAdultPreset, capPresetLabel, badges};
 }
 
 function detectAdmissionContext() {
@@ -4310,7 +4343,33 @@ function activateKpouTrigger() {
   if (trig.dataset.bound !== "1") { trig.dataset.bound = "1"; trig.addEventListener("click", e => { e.stopPropagation(); openAssignMode(); }); }
 }
 
-function openAssignMode() {
+let acknowledgedDoctorRotationCycle = null;
+
+function maybePromptDoctorRotationUpdate(nowDate) {
+  const info = checkDoctorRotationUpdateDue(nowDate);
+  if (!info.due) return false;
+  if (acknowledgedDoctorRotationCycle === info.cycleKey) return false;
+  openAuditModal(
+    "⚠️ 醫生名單（Rotation）更新提醒",
+    `現已踏入 <b>${escapeHtml(info.cycleLabel)}</b> 醫生輪調期，但系統內嵌醫生列表版本仍為 <b>${escapeHtml(info.moTableDate)}</b>（尚未更新）。<br><br>進入編症模式前，請先核對病房最新 <b>MO Rotation 名單、Team 分組、OPD Code 及 IC／CD 資格</b>，避免按舊名單編錯醫生：`,
+    [
+      {
+        text: "✅ 已知悉並已核對最新醫生名單，繼續編症",
+        cls: "mbtn-ok",
+        onClick: () => {
+          acknowledgedDoctorRotationCycle = info.cycleKey;
+        }
+      }
+    ],
+    false,
+    () => {
+      acknowledgedDoctorRotationCycle = info.cycleKey;
+    }
+  );
+  return true;
+}
+
+function openAssignMode(nowDate) {
   const panel = document.getElementById("assignPanel"), trig = document.getElementById("kpouTrigger"), subTx = document.getElementById("kpouSubTx"), hint = document.getElementById("kpouHint");
   if (!panel) return;
   if (!assignState) assignState = initAssignState();
@@ -4321,6 +4380,7 @@ function openAssignMode() {
   renderAssign();
   saveSessionProgress();
   panel.scrollIntoView({block:"start", behavior:"smooth"});
+  maybePromptDoctorRotationUpdate(nowDate);
 }
 
 function restoreAssignSessionState(savedPart3) {
@@ -4584,12 +4644,6 @@ function setCaseStatusField(field, val, autoSubmit) {
   }
   saveSessionProgress();
   renderAssign();
-}
-
-function applyCaseStatusQuickPreset(legal, cd, scs) {
-  if (!assignState || assignState.picking || assignState.step !== "caseStatus") return;
-  const lbl = formatCaseStatusLabel(legal, cd, scs);
-  commitAssignPick("done", lbl, null, { legalStatus: legal, cdStatus: cd, scsStatus: scs, _cdAutoByF12: legal === "F12" });
 }
 
 function submitCaseStatusCard() {
@@ -5173,13 +5227,7 @@ function renderAssign() {
     if (!a.cdStatus) missing.push("CD Status");
     if (!a.scsStatus) missing.push("SCS Status");
 
-    h += `<span class="tag">ASSIGN STEP ${String(assignState.trail.length + 1).padStart(2, "0")}</span><div class="q">個案狀態快選（Legal・CD・SCS）：</div>`;
-
-    if (!ctx.isNewToMHS && !ctx.isCD && !ctx.isSLPC) {
-      h += `<button type="button" class="cs-quick-btn" id="csQuickNormalBtn" onclick="applyCaseStatusQuickPreset('Vol','non_cd','CC')"><span>⚡ 一般自願無暴力（Vol・Non-CD・CC）</span><small>一鍵下一步 →</small></button>`;
-    } else if (ctx.isSLPC && !ctx.isNewToMHS) {
-      h += `<button type="button" class="cs-quick-btn" id="csQuickSlpcBtn" onclick="applyCaseStatusQuickPreset('F7','non_cd','CC')"><span>⚡ SLPC 常見組合（F7・Non-CD・CC）</span><small>一鍵下一步 →</small></button>`;
-    }
+    h += `<span class="tag">ASSIGN STEP ${String(assignState.trail.length + 1).padStart(2, "0")}</span><div class="q">個案狀態確認（Legal・CD・SCS）：</div>`;
 
     /* Row 1: Legal Status */
     h += `<div class="cs-group"><div class="cs-lbl"><span>1. Legal Status（法律入院類別）</span><span class="cs-hint">${singleRowNew ? "點選即自動下一步" : (ctx.isCD ? "Form 12 鎖定" : (ctx.isSLPC ? "SLPC 鎖定" : "選 F12 自動鎖 CD"))}</span></div>`;
@@ -7149,6 +7197,112 @@ function runKpouSelfTestSuite() {
       const stSKec = createInitialAssignState(ctxSKec);
       const hmSKec = getHistoryCardMeta(stSKec.ans, ctxSKec);
       assert(hmSKec.opdLocked && hmSKec.opdMode === "kec" && hmSKec.needInpt && !hmSKec.needAddr, "SLPC 24m YFSPC 應鎖定九龍東門診 (+1) 並問 1 年內留院史");
+    });
+
+    test("v2.5.2 批次 3 驗收：無 I.D. UID 承接不鎖欄 (4A)、HKCH 反選防護 (L7-2)、取消個案狀態快選與 1/1・7/1 醫生名單更新彈窗", () => {
+      // 1) L7-1 (4A): AE, IP (HKCH / QEH >=18), and SLPC with UID (hasHkid=NO) emit uid_no_hkid when KPOU, show blue badge, and NEVER lock Part 3 fields
+      const rAeUid = evaluatePart1Admission({ source: "AE", hospital: "UCH", ageGroup: "ADULT", hasHkid: "NO" });
+      assertEq(rAeUid.type, "KPOU");
+      assert(rAeUid.ctxTags.includes("uid_no_hkid") && !rAeUid.ctxTags.includes("new_to_mhs"), "AE UID 須寫入 uid_no_hkid 且不應當成有 ID 新症鎖定");
+
+      const rHkchUid = evaluatePart1Admission({ source: "IP", isEmSpec: "NO", hospital: "HKCH", ageGroup: "CHILD", hasHkid: "NO" });
+      assertEq(rHkchUid.type, "KPOU");
+      assert(rHkchUid.ctxTags.includes("uid_no_hkid") && rHkchUid.ctxTags.includes("cap_hkch"), "HKCH UID 須寫入 uid_no_hkid 與 cap_hkch");
+
+      const rQehUid = evaluatePart1Admission({ source: "IP", isEmSpec: "NO", hospital: "QEH", ageGroup: "ADULT", hasHkid: "NO" });
+      assertEq(rQehUid.type, "KPOU");
+      assert(rQehUid.ctxTags.includes("uid_no_hkid") && rQehUid.ctxTags.includes("age_18plus"), "QEH 成人 UID 須寫入 uid_no_hkid 與 age_18plus");
+
+      const rSlpcUid = evaluatePart1Admission({ source: "SLPC", hasHkid: "NO", slpcDistrict: "KT_TKO" });
+      assertEq(rSlpcUid.type, "KPOU");
+      assert(rSlpcUid.ctxTags.includes("slpc") && rSlpcUid.ctxTags.includes("uid_no_hkid") && rSlpcUid.ctxTags.includes("addr_kec"), "SLPC UID 須寫入 slpc、uid_no_hkid 與 addr_kec");
+
+      const uidCtx = detectAdmissionContextFromTags(new Set(rAeUid.ctxTags));
+      assertEq(uidCtx.isUidNoHkid, true, "detectAdmissionContextFromTags 須解析 isUidNoHkid=true");
+      const uidBadge = uidCtx.badges.find(b => b.t.includes("無 I.D. (UID)"));
+      assert(!!uidBadge && !uidBadge.warn, "UID 提示 badge 必須存在且為藍色一般提示（非 warn 黃色）");
+
+      const stUid = createInitialAssignState(uidCtx);
+      assertEq(stUid.ans.legalStatus, undefined, "方案 4A：UID 不可鎖定 Legal Status");
+      assertEq(stUid.ans.cdStatus, undefined, "方案 4A：UID 不可鎖定 CD Status");
+      assertEq(stUid.ans.scsStatus, undefined, "方案 4A：UID 不可鎖定 SCS Status");
+      assertEq(stUid.ans.opdFu, undefined, "方案 4A：UID 不可鎖定門診紀錄");
+      assertEq(stUid.ans.kpou1y, undefined, "方案 4A：UID 不可鎖定留院史");
+      const hmUid = getHistoryCardMeta(stUid.ans, uidCtx);
+      assert(!hmUid.opdLocked && !hmUid.inptLocked, "方案 4A：Part 3 門診與留院史必須維持開放核對");
+
+      // 2) L7-2: HKCH internal state anti-deselect on repeated CHILD clicks
+      let fHkch = applyPart1FieldChange(createEmptyPart1Form("IP"), "hospital", "HKCH");
+      assertEq(fHkch.ageGroup, "CHILD");
+      fHkch = applyPart1FieldChange(fHkch, "ageGroup", "CHILD");
+      assertEq(fHkch.ageGroup, "CHILD", "HKCH 連點已選之 CHILD 不可反選清空為 null");
+      fHkch = applyPart1FieldChange(fHkch, "ageGroup", "ADULT");
+      assertEq(fHkch.ageGroup, "CHILD", "HKCH 點選 ADULT 仍須維持 CHILD");
+
+      // 3) Case Status quick-preset buttons removed from UI (Figure 1 cleanup)
+      const origSt = assignState;
+      const sandbox = document.createElement("div");
+      sandbox.id = "assignPanel";
+      sandbox.style.display = "none";
+      document.body.appendChild(sandbox);
+      const realPanel = document.getElementById("assignPanel");
+      try {
+        assignState = createInitialAssignState(detectAdmissionContextFromTags(new Set()));
+        renderAssign();
+        const renderedHtml = (realPanel ? realPanel.innerHTML : sandbox.innerHTML);
+        assert(!renderedHtml.includes("cs-quick-btn") && !renderedHtml.includes("一鍵下一步"), "個案狀態確認頁不可再顯示快選按鈕");
+        assert(renderedHtml.includes("個案狀態確認（Legal・CD・SCS）"), "個案狀態標題應為「個案狀態確認（Legal・CD・SCS）：」");
+      } finally {
+        assignState = origSt;
+        if (realPanel) { realPanel.innerHTML = ""; realPanel.style.display = "none"; }
+        document.body.removeChild(sandbox);
+      }
+
+      // 4) Annual Jan 1 & Jul 1 doctor list update reminder upon entering assign mode
+      const origMoDate = ROSTER_META.moTableDate;
+      const origAck = acknowledgedDoctorRotationCycle;
+      const origOpenAudit = openAuditModal;
+      let rotModalCount = 0, rotModalTitle = "";
+      try {
+        ROSTER_META.moTableDate = "2026-07";
+        assertEq(checkDoctorRotationUpdateDue(hktDate(2026, 12, 31, 23, 59)).due, false, "2026-12-31 尚屬 2026-07 週期不應提醒");
+        const janDue = checkDoctorRotationUpdateDue(hktDate(2027, 1, 1, 0, 0));
+        assertEq(janDue.due, true, "2027-01-01 起若 moTableDate 仍為 2026-07 必須觸發提醒");
+        assertEq(janDue.cycleDateStr, "2027-01-01");
+
+        ROSTER_META.moTableDate = "2027-01";
+        assertEq(checkDoctorRotationUpdateDue(hktDate(2027, 6, 30, 23, 59)).due, false, "已更新為 2027-01 後，6/30 前不應提醒");
+        const julDue = checkDoctorRotationUpdateDue(hktDate(2027, 7, 1, 0, 0));
+        assertEq(julDue.due, true, "2027-07-01 起若 moTableDate 仍為 2027-01 必須觸發提醒");
+        assertEq(julDue.cycleDateStr, "2027-07-01");
+
+        // Verify openAssignMode() pops up modal on due date & deduplicates once acknowledged
+        acknowledgedDoctorRotationCycle = null;
+        openAuditModal = (title, body, btns) => {
+          rotModalCount++;
+          rotModalTitle = title;
+          if (btns && btns[0] && btns[0].onClick) btns[0].onClick();
+        };
+        const pSandbox = document.createElement("div");
+        pSandbox.id = "assignPanel";
+        document.body.appendChild(pSandbox);
+        const origAssignSt = assignState;
+        try {
+          assignState = null;
+          openAssignMode(hktDate(2027, 7, 1, 9, 0));
+          assertEq(rotModalCount, 1, "7 月 1 日未更新醫生列表進入編症模式須彈出提醒");
+          assert(rotModalTitle.includes("醫生名單"), "彈窗標題須提及醫生名單更新");
+          openAssignMode(hktDate(2027, 7, 1, 10, 0));
+          assertEq(rotModalCount, 1, "同更已確認後不應重複打斷後續個案");
+        } finally {
+          assignState = origAssignSt;
+          document.body.removeChild(pSandbox);
+        }
+      } finally {
+        ROSTER_META.moTableDate = origMoDate;
+        acknowledgedDoctorRotationCycle = origAck;
+        openAuditModal = origOpenAudit;
+      }
     });
   });
 
