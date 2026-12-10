@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KPOU_Checker_core v2.5.3</title>
+<title>KPOU_Checker_core v2.6.0</title>
 <style>
 :root{--bg:#0b1120;--card:#111827;--p:#22d3ee;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;--t:#e2e8f0;--d:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -337,7 +337,7 @@ window.onerror = function(msg, src, line) {
 <div class="wrap">
   <header>
     <div class="logo">KPOU admission checker</div>
-    <h1 id="appTitle">Admission 簡易覆檢工具 v2.5.3</h1>
+    <h1 id="appTitle">Admission 簡易覆檢工具 v2.6.0</h1>
   </header>
   <div class="warn"><span>僅供輔助使用，詳情請參照相關Guidelines及CL notes(如有）</span></div>
   <div id="wardDutyBanner" class="ward-duty-bar"></div>
@@ -1699,7 +1699,7 @@ function reset() {
 const ROSTER_META = {
   moTableDate: "2026-07",
   rotaListDate: "10/8/2026",
-  version: "v2.5.3",
+  version: "v2.6.0",
   staleMonths: 6
 };
 
@@ -3824,7 +3824,10 @@ function computeAssignResultFromState(state) {
   else if (isWard10d) reasons.push("專責護士：病人由 10D 病房負責（無須由 10E 編排專責護士）。");
   else if (a.slpcDeferNurse) reasons.push("SLPC 預約個案：專責護士待病人抵達當天再安排。");
 
-  return {tier, teamDisplay, doctorDisplay, doctorSub, occupyRota, reasons, baseTeams, mode, highlightCode, needStrict, capPgtWarn, addOne, isConfirmed, skipLeaveByOld, skipLeaveByKhpc, coverInfo, assignedNurse, isWard10d};
+  const uidHasPriorRecord = !!(ctx.isUidNoHkid && (tier === 1 || tier === 2 || a.opdFu === "khpc" || a.opdFu === "kec" || a.opdFu === "other_opd" || a.khpc2y === "yes" || a.kpou1y === "yes"));
+  if (uidHasPriorRecord) reasons.push("UID 舊症覆核提示：收症時因無香港身份證暫按新症分流，編症階段發現舊精神科紀錄，請核實身份後覆核 CMS 門診歸屬或 28 日規則。");
+
+  return {tier, teamDisplay, doctorDisplay, doctorSub, occupyRota, reasons, baseTeams, mode, highlightCode, needStrict, capPgtWarn, addOne, isConfirmed, skipLeaveByOld, skipLeaveByKhpc, coverInfo, assignedNurse, isWard10d, uidHasPriorRecord};
 }
 
 function computeAssignResult() {
@@ -3859,6 +3862,10 @@ function buildHandoverSummaryText(state, r, nowDate) {
   else if (a.slpcDeferNurse) flags.push("SLPC 預約（專責護士抵達當天再安排）");
   if (a.auditTriggered) flags.push("罕見情況已人工審查");
   if (a.ageMismatchOverride) flags.push("年齡組別已人工覆寫（Part 1 ≥18 歲 → Part 3 CAP）");
+  if (a.capCrossTeamOverride) flags.push(a.ageDocMismatch === "child_to_pgt" ? "18 歲以下跨組 PGT 醫生（已人工核實・維持 CAP 護士門檻）" : "18 歲以下跨組由非 CAP 醫生續跟（已人工核實・維持 CAP 護士門檻）");
+  if (a.minorCdAudit) flags.push("18 歲以下 F12／CD 個案（已人工核實）");
+  if (a.cdNoRecordAudit) flags.push("F12／CD 無舊紀錄入公海（已人工核實）");
+  if (r.uidHasPriorRecord) flags.push("UID 編症發現舊精神科紀錄（請核實身份後覆核收症分流）");
   if (a.jtOverride) flags.push("JT 強制收症（需上級核實）");
   if (a.selectedDoc && a.selectedDoc.nonPoolOverride) flags.push("公海階段人工指定全院醫生");
   const p = getHktDateParts(nowDate);
@@ -3995,6 +4002,92 @@ function openAdultCapMismatchModal(onConfirmOverride) {
   );
 }
 
+/* --- v2.6.0 Pure Clinical Logic Anomaly Detectors (R1–R5) --- */
+function detectDoctorAgeTeamAnomaly(doc, ctx, sourceStep) {
+  if (!doc || !ctx) return null;
+  if (sourceStep !== "khpcDoc" && sourceStep !== "khpcDirect" && sourceStep !== "oldDoc" && sourceStep !== "oldDirect") return null;
+  const pool = getAgePoolOfTeam(doc.team);
+  if (ctx.isAdultPreset && pool === "cap") return "adult_to_cap";
+  if (ctx.isCapPreset && pool && pool !== "cap") return pool === "pgt" ? "child_to_pgt" : "child_to_non_cap";
+  return null;
+}
+
+function detectRotaNonPoolAgeAnomaly(doc, ctx) {
+  if (!doc || !ctx) return null;
+  const pool = getAgePoolOfTeam(doc.team);
+  if (ctx.isAdultPreset && pool === "cap") return "adult_to_cap";
+  if (ctx.isCapPreset && pool && pool !== "cap") return pool === "pgt" ? "child_to_pgt" : "child_to_non_cap";
+  return null;
+}
+
+function detectCaseStatusAnomaly(ans, ctx) {
+  if (!ans || !ctx) return null;
+  if (ctx.isCapPreset && (ans.legalStatus === "F12" || ans.cdStatus === "cd")) return "minor_cd_f12";
+  return null;
+}
+
+function detectHistoryCardCdNoRecordAnomaly(ans, meta) {
+  if (!ans || !meta) return false;
+  return (ans.legalStatus === "F12" || ans.cdStatus === "cd") && meta.opdMode === "none" && meta.inptVal === "no_kpou";
+}
+
+function openDoctorAgeMismatchAuditModal(anomalyType, doc, coverInfo, sourceStep, btnEl, optMeta) {
+  const isKhpcSource = (sourceStep === "khpcDoc" || sourceStep === "khpcDirect");
+  const tierLabel = isKhpcSource ? "第 1 層（KHPC 門診）" : "第 2 層（1 年內 KPOU 留院舊醫生）";
+  const tm = TEAM_META[doc.team] || { num: "", name: doc.team, shortLabel: "" };
+  const teamFull = `${tm.num ? tm.num + " " : ""}${doc.team}${tm.shortLabel ? "（" + tm.shortLabel + "）" : ""}`;
+  const rNote = coverInfo ? `<span class="rquote">↪ 已按 OPD Remark（${escapeHtml(coverInfo.label)}）轉至 ${escapeHtml(doc.name)}（${escapeHtml(doc.code)}・${escapeHtml(doc.team)}）代收</span>` : "";
+
+  const deferToPool = () => {
+    if (isKhpcSource) {
+      const ex = { khpcDocInpt: "no", khpcJtSkip: false, fixedDoc: null, coverInfo: null, jtOverride: false, switchToTier2: false, auditTriggered: true };
+      if (sourceStep === "khpcDirect") { ex.khpcTeam = doc.team; ex.khpcDirectPicked = true; }
+      commitAssignPick("rota", `${doc.name} (${doc.code}・${doc.team}) 與收症年齡組別不符 → 改入第 3 層公海按組別 Rota`, btnEl, ex);
+    } else {
+      const ex = { oldDocStatus: "left", fixedDoc: null, coverInfo: null, jtOverride: false, auditTriggered: true };
+      if (sourceStep === "oldDirect") { ex.oldTeam = doc.team; ex.oldDirectPicked = true; }
+      commitAssignPick("left", `${doc.name} (${doc.code}・${doc.team}) 與收症年齡組別不符 → 改入第 3 層公海按組別 Rota`, btnEl, ex);
+    }
+  };
+
+  const confirmContinue = () => {
+    const nextMeta = Object.assign({}, optMeta, {
+      _ageTeamChecked: true,
+      ageDocMismatch: anomalyType,
+      auditTriggered: true,
+      ageMismatchOverride: anomalyType === "adult_to_cap",
+      capCrossTeamOverride: anomalyType !== "adult_to_cap"
+    });
+    runStage2Eligibility(doc, coverInfo, sourceStep, btnEl, nextMeta);
+  };
+
+  if (anomalyType === "adult_to_cap") {
+    openAuditModal(
+      "⚠️ 罕見情況：18 歲以上病人擬編給 CAP（<18 歲）醫生",
+      `${rNote}來源步驟：<b>${escapeHtml(tierLabel)}</b><br>Part 1 收症年齡：<b>18 歲或以上（成人）</b><br>所選醫生：<b>${escapeHtml(doc.name)}</b>（MO Code: <b>${escapeHtml(doc.code)}</b>｜<b>${escapeHtml(teamFull)}</b>）<br><br><span class="jwarn">偵測到年齡與醫生組別矛盾</span>：病人已滿 18 歲，但所選醫生屬負責 18 歲以下之 CAP 組別（可能為剛滿 18 歲轉組過渡期，或誤選醫生）。請人工核對 CMS 出生日期、原門診交接紀錄及病房指引：`,
+      [
+        { text: "🔍 返回重選合適醫生", cls: "mbtn-primary", onClick: () => {} },
+        { text: "↪️ 改入第 3 層公海按成人／老人組別 Rota", cls: "mbtn-warn", onClick: deferToPool },
+        { text: `⚠️ 確認仍由 ${doc.name}（${doc.team}）續跟（已人工核實）`, cls: "mbtn-sec", onClick: confirmContinue }
+      ],
+      true
+    );
+    return;
+  }
+
+  const isPgt = (anomalyType === "child_to_pgt");
+  openAuditModal(
+    isPgt ? "⚠️ 極罕見矛盾：18 歲以下病人擬編給 PGT（≥65 歲老人組）醫生" : "⚠️ 罕見情況：18 歲以下病人擬編給非 CAP 組別醫生",
+    `${rNote}來源步驟：<b>${escapeHtml(tierLabel)}</b><br>Part 1 收症年齡：<b>18 歲以下（兒童／青少年）</b><br>所選醫生：<b>${escapeHtml(doc.name)}</b>（MO Code: <b>${escapeHtml(doc.code)}</b>｜<b>${escapeHtml(teamFull)}</b>）<br><br><span class="jwarn">${isPgt ? "極高誤按風險：未成年人一般絕不會編入老人精神科（PGT）" : "偵測到年齡與醫生組別跨組矛盾"}</span>。請人工核對 CMS 病歷及實際年齡；即使確認跨組由該醫生續跟，專責護士仍會強制維持「CAP PRCC 優先＋滿 5 年年資」門檻：`,
+    [
+      { text: "🔍 返回重選 CAP（18 歲以下）醫生", cls: "mbtn-primary", onClick: () => {} },
+      { text: "↪️ 改入第 3 層 CAP 公海 Rota", cls: "mbtn-warn", onClick: deferToPool },
+      { text: `⚠️ 確認跨組由 ${doc.name}（${doc.team}）續跟（維持 CAP 護士門檻）`, cls: "mbtn-sec", onClick: confirmContinue }
+    ],
+    isPgt
+  );
+}
+
 function openKhpcRotaAuditModal(val, label, btnEl, resetFields) {
   const base = Object.assign({khpcDocInpt:"no", auditTriggered:true}, resetFields || {});
   openAuditModal(
@@ -4075,6 +4168,13 @@ function openRemarkModal(origDoc, sourceStep, btnEl, optMeta) {
 
 function runStage2Eligibility(doc, coverInfo, sourceStep, btnEl, optMeta) {
   const a = assignState.ans;
+  if (!(optMeta && optMeta._ageTeamChecked)) {
+    const ageAnomaly = detectDoctorAgeTeamAnomaly(doc, assignState.ctx, sourceStep);
+    if (ageAnomaly) {
+      openDoctorAgeMismatchAuditModal(ageAnomaly, doc, coverInfo, sourceStep, btnEl, optMeta);
+      return;
+    }
+  }
   const isKhpcSource = (sourceStep === "khpcDoc" || sourceStep === "khpcDirect");
   if (isDocRestricted(doc, a.cdStatus, a.scsStatus)) {
     const blocks = getRestrictionReasons(doc, a.cdStatus, a.scsStatus);
@@ -4117,22 +4217,34 @@ function runStage2Eligibility(doc, coverInfo, sourceStep, btnEl, optMeta) {
 
 function runStage3Commit(doc, coverInfo, jtOverride, sourceStep, btnEl, optMeta) {
   const nonPoolOverride = !!(optMeta && optMeta.nonPoolOverride);
-  const payload = {code:doc.code, name:doc.name, team:doc.team, rank:doc.rank, opd:doc.opd, coverInfo, jtOverride:!!jtOverride, nonPoolOverride};
+  const ageDocMismatch = (optMeta && optMeta.ageDocMismatch) || "";
+  const ageMismatchOverride = !!(optMeta && optMeta.ageMismatchOverride);
+  const capCrossTeamOverride = !!(optMeta && optMeta.capCrossTeamOverride);
+  const auditTriggered = !!(optMeta && optMeta.auditTriggered);
+  const payload = {code:doc.code, name:doc.name, team:doc.team, rank:doc.rank, opd:doc.opd, coverInfo, jtOverride:!!jtOverride, nonPoolOverride, ageDocMismatch, ageMismatchOverride, capCrossTeamOverride, auditTriggered};
   const opdPrefix = (optMeta && optMeta.opdToken) ? `[OPD: ${optMeta.opdToken}] ` : "";
   let lbl = coverInfo
     ? `${opdPrefix}原選 ${coverInfo.fromName} → 按 OPD Remark 代收：${doc.name} (${doc.code}・${doc.team})`
     : `${opdPrefix}${doc.name} (${doc.code}・${doc.team})`;
+  if (ageDocMismatch === "adult_to_cap") lbl += "（≥18 歲編入 CAP 已人工核實）";
+  else if (ageDocMismatch === "child_to_pgt" || ageDocMismatch === "child_to_non_cap") lbl += "（<18 歲跨組續跟已人工核實）";
   if (jtOverride) lbl += "（已強制確認 JT 收症）";
 
+  const auditExtra = {};
+  if (auditTriggered) auditExtra.auditTriggered = true;
+  if (ageDocMismatch) auditExtra.ageDocMismatch = ageDocMismatch;
+  if (ageMismatchOverride) auditExtra.ageMismatchOverride = true;
+  if (capCrossTeamOverride) auditExtra.capCrossTeamOverride = true;
+
   if (sourceStep === "oldDoc" || sourceStep === "oldDirect") {
-    const extra = {oldDocStatus:"active", fixedDoc:payload, coverInfo:null, jtOverride:!!jtOverride};
+    const extra = Object.assign({oldDocStatus:"active", fixedDoc:payload, coverInfo:null, jtOverride:!!jtOverride}, auditExtra);
     if (sourceStep === "oldDirect") {
       extra.oldTeam = doc.team;
       extra.oldDirectPicked = true;
     }
     commitAssignPick(sourceStep === "oldDirect" ? doc.team : doc.code, lbl, btnEl, extra);
   } else if (sourceStep === "khpcDoc" || sourceStep === "khpcDirect") {
-    const extra = {khpcDocInpt:"yes", khpcJtSkip:false, fixedDoc:payload, coverInfo, jtOverride:!!jtOverride, leaveStatus:"khpc_skip", switchToTier2:false};
+    const extra = Object.assign({khpcDocInpt:"yes", khpcJtSkip:false, fixedDoc:payload, coverInfo, jtOverride:!!jtOverride, leaveStatus:"khpc_skip", switchToTier2:false}, auditExtra);
     if (sourceStep === "khpcDirect") {
       extra.khpcTeam = doc.team;
       extra.khpcDirectPicked = true;
@@ -4190,13 +4302,18 @@ function confirmInlineRotaDoc(noteText) {
   if (!pd) return;
   const r = computeAssignResult();
   const tCode = pd.team + (r.addOne ? "1" : "");
-  const extraTag = (pd.jtOverride ? "（已強制確認 JT）" : "") + (pd.nonPoolOverride ? "（全院人工指定）" : "");
+  const extraTag = (pd.jtOverride ? "（已強制確認 JT）" : "") + (pd.nonPoolOverride ? "（全院人工指定）" : "") + (pd.ageDocMismatch === "adult_to_cap" ? "（≥18 歲編入 CAP 已核實）" : ((pd.ageDocMismatch === "child_to_pgt" || pd.ageDocMismatch === "child_to_non_cap") ? "（<18 歲跨組已核實）" : ""));
   const suffix = noteText || "已核對時間表正常當值";
+  const extra = { selectedDoc: pd, leaveStatus: "on", jtOverride: !!pd.jtOverride, _pendingRotaDoc: null };
+  if (pd.auditTriggered) extra.auditTriggered = true;
+  if (pd.ageDocMismatch) extra.ageDocMismatch = pd.ageDocMismatch;
+  if (pd.ageMismatchOverride) extra.ageMismatchOverride = true;
+  if (pd.capCrossTeamOverride) extra.capCrossTeamOverride = true;
   commitAssignPick(
     pd.code,
     `${pd.name} (${pd.code})｜${tCode}${extraTag}｜${suffix}`,
     null,
-    { selectedDoc: pd, leaveStatus: "on", jtOverride: !!pd.jtOverride, _pendingRotaDoc: null }
+    extra
   );
 }
 
@@ -4568,16 +4685,32 @@ function pickRotaDoctor(code, btnEl, isNonPool) {
   if (isNonPool) {
     const r = computeAssignResult();
     const tCode = doc.team + (r.addOne ? "1" : "");
+    const ageAnomaly = detectRotaNonPoolAgeAnomaly(doc, assignState.ctx);
+    const isDanger = (ageAnomaly === "adult_to_cap" || ageAnomaly === "child_to_pgt");
+    let modalTitle = "⚠️ 非本組公海醫生確認";
+    let ageWarnHtml = "";
+    const metaPayload = { nonPoolOverride: true };
+    if (ageAnomaly === "adult_to_cap") {
+      modalTitle = "⚠️ 年齡組別嚴重矛盾：18 歲以上公海個案擬指定 CAP（<18 歲）醫生";
+      ageWarnHtml = `<span class="rquote">🚨 Part 1 收症已確認為 18 歲或以上（成人），但所選醫生屬 CAP（18 歲以下兒童精神科），請再三核對出生日期及收症準則（特別是 KWH／QEH 分流）！</span>`;
+      Object.assign(metaPayload, { ageDocMismatch: "adult_to_cap", ageMismatchOverride: true, auditTriggered: true });
+    } else if (ageAnomaly === "child_to_pgt" || ageAnomaly === "child_to_non_cap") {
+      modalTitle = ageAnomaly === "child_to_pgt"
+        ? "⚠️ 極罕見矛盾：18 歲以下公海個案擬指定 PGT（≥65 歲老人組）醫生"
+        : "⚠️ 罕見情況：18 歲以下公海個案擬指定非 CAP 組別醫生";
+      ageWarnHtml = `<span class="rquote">🚨 Part 1 收症為 18 歲以下（兒童／青少年），所選醫生屬非 CAP 組別；即使確認跨組指定，專責護士仍強制維持「CAP PRCC 優先＋滿 5 年年資」門檻。</span>`;
+      Object.assign(metaPayload, { ageDocMismatch: ageAnomaly, capCrossTeamOverride: true, auditTriggered: true });
+    }
     openAuditModal(
-      "⚠️ 非本組公海醫生確認",
-      `您於全院名單選取了 <b>${escapeHtml(doc.name)}</b>（MO Code: <b>${escapeHtml(doc.code)}</b>｜Team: <b>${escapeHtml(doc.team)}</b>${doc.rank ? "｜" + escapeHtml(doc.rank) : ""}）。<br><br>此醫生不屬於本個案年齡組別預設之公海 Rota 名單（預期組別：<b>${escapeHtml(r.baseTeams.join(" / "))}</b>），請確認是否因特別指示或跨組收症而指定此醫生（最終 Team Code：<b>${escapeHtml(tCode)}</b>）：`,
+      modalTitle,
+      `${ageWarnHtml}您於全院名單選取了 <b>${escapeHtml(doc.name)}</b>（MO Code: <b>${escapeHtml(doc.code)}</b>｜Team: <b>${escapeHtml(doc.team)}</b>${doc.rank ? "｜" + escapeHtml(doc.rank) : ""}）。<br><br>此醫生不屬於本個案年齡組別預設之公海 Rota 名單（預期組別：<b>${escapeHtml(r.baseTeams.join(" / "))}</b>），請確認是否因特別指示或跨組收症而指定此醫生（最終 Team Code：<b>${escapeHtml(tCode)}</b>）：`,
       [
-        {text:`✅ 確認指定 ${doc.name}（${doc.code}・${tCode}）`, cls:"mbtn-warn", onClick:()=>{
-          selectDoctorUnified(code, "rotaDoc", btnEl, { nonPoolOverride: true });
+        {text:`${ageAnomaly ? "⚠️ 確認覆寫並指定" : "✅ 確認指定"} ${doc.name}（${doc.code}・${tCode}）`, cls: isDanger ? "mbtn-sec" : "mbtn-warn", onClick:()=>{
+          selectDoctorUnified(code, "rotaDoc", btnEl, metaPayload);
         }},
         {text:"返回公海名單重選", cls:"mbtn-cancel", onClick:()=>{}}
       ],
-      false
+      isDanger
     );
     return;
   }
@@ -4668,7 +4801,22 @@ function submitCaseStatusCard() {
   const a = assignState.ans;
   if (!a.legalStatus || !a.cdStatus || !a.scsStatus) return;
   const lbl = formatCaseStatusLabel(a.legalStatus, a.cdStatus, a.scsStatus);
-  commitAssignPick("done", lbl, null, { legalStatus: a.legalStatus, cdStatus: a.cdStatus, scsStatus: a.scsStatus, _cdAutoByF12: !!a._cdAutoByF12 });
+  const payload = { legalStatus: a.legalStatus, cdStatus: a.cdStatus, scsStatus: a.scsStatus, _cdAutoByF12: !!a._cdAutoByF12 };
+  if (detectCaseStatusAnomaly(a, assignState.ctx) === "minor_cd_f12") {
+    openAuditModal(
+      "⚠️ 罕見情況：18 歲以下個案選取 F12／CD case",
+      `Part 1 收症已確認病人為 <b>18 歲以下（兒童／青少年）</b>，但您於個案狀態選取了 <b>${escapeHtml(formatLegal(a.legalStatus))}／${escapeHtml(formatCd(a.cdStatus))}</b>。<br><br>未成年人屬有條件出院（CD／Form 12）於臨床上極為罕見，請先核對 CMS 法律文件是否屬實或屬誤按：`,
+      [
+        { text: "🔍 返回修改個案狀態", cls: "mbtn-primary", onClick: () => {} },
+        { text: "⚠️ 確認屬實，繼續編症（已人工核實）", cls: "mbtn-warn", onClick: () => {
+          commitAssignPick("done", lbl + "（未成年 CD/F12 已人工核實）", null, Object.assign({}, payload, { minorCdAudit: true, auditTriggered: true }));
+        }}
+      ],
+      false
+    );
+    return;
+  }
+  commitAssignPick("done", lbl, null, payload);
 }
 
 function getHistoryCardMeta(a, ctx) {
@@ -4845,6 +4993,22 @@ function submitHistoryCard() {
           commitAssignPick("done", lbl + "（人工覆核改走第 2 層舊留院醫生）", null, Object.assign({}, extra, { kpou1y: "yes", switchToTier2: true, khpcKccKeep: true, auditTriggered: true }));
         }},
         {text:"返回重選", cls:"mbtn-cancel", onClick:()=>{}}
+      ],
+      false
+    );
+    return;
+  }
+
+  /* Rare Anomaly R5: Form 12 / CD case with no valid OPD and no 1-year KPOU inpatient going straight to Public Rota */
+  if (detectHistoryCardCdNoRecordAnomaly(a, meta)) {
+    openAuditModal(
+      "⚠️ 罕見情況：Form 12／CD case 無門診亦無 1 年內留院紀錄",
+      `本個案屬 <b>${escapeHtml(formatLegal(a.legalStatus))}／CD case（有條件出院）</b>，但您選取了 <b>無有效門診覆診紀錄</b> 且 <b>過去 1 年內無 KPOU 留院</b>（將直接進入第 3 層公海 Rota）。<br><br>持有有效 CD 令之病人理應有原門診（如 KHPC／KEC）或舊主診醫生跟進，請先核對 CMS 門診及舊主診紀錄：`,
+      [
+        { text: "🔍 返回重核 CMS 門診／留院史", cls: "mbtn-primary", onClick: () => {} },
+        { text: "⚠️ 已核對 CMS 確無適用門診／舊醫生，繼續入公海", cls: "mbtn-warn", onClick: () => {
+          commitAssignPick("done", lbl + "（CD 無紀錄入公海已人工核實）", null, Object.assign({}, extra, { cdNoRecordAudit: true, auditTriggered: true }));
+        }}
       ],
       false
     );
@@ -5535,7 +5699,11 @@ function renderAssign() {
     if (a.slpcDeferPool) h += `<div class="ar-alert">📅 <b>SLPC 預約提示</b>：本個案入第 3 層公海 Rota，醫生（含年齡組別／住址 +1）及專責護士均<b>待病人抵達當天再安排</b>。</div>`;
     else if (a.slpcDeferNurse) h += `<div class="ar-alert">📅 <b>SLPC 預約提示</b>：已鎖定主診醫生，專責護士<b>待病人抵達當天再安排</b>。</div>`;
     if (r.coverInfo) h += `<div class="ar-alert">↪ <b>KHPC OPD Remark 代收生效</b>：${escapeHtml(r.coverInfo.note)}</div>`;
-    if (a.ageMismatchOverride) h += `<div class="ar-alert danger">⚠️ <b>年齡組別覆寫警告</b>：Part 1 收症原選 18 歲或以上，但編症已人工確認編入 &lt;18 歲 CAP，請再核對出生日期及收症準則（特別是 KWH／QEH 分流差異）。</div>`;
+    if (a.ageMismatchOverride) h += `<div class="ar-alert danger">⚠️ <b>年齡組別覆寫警告</b>：Part 1 收症原選 18 歲或以上，但編症已人工確認編入 &lt;18 歲 CAP，請再核對出生日期、CMS 轉組紀錄及收症準則（特別是 KWH／QEH 分流差異）。</div>`;
+    if (a.capCrossTeamOverride) h += `<div class="ar-alert ${a.ageDocMismatch === "child_to_pgt" ? "danger" : ""}">⚠️ <b>18 歲以下跨組醫生覆核警告</b>：Part 1 收症為 18 歲以下，但編症已人工確認由非 CAP 組別醫生續跟（專責護士仍強制維持 CAP PRCC 優先＋滿 5 年年資門檻），請再核對 CMS 及臨床指示。</div>`;
+    if (a.minorCdAudit) h += `<div class="ar-alert">⚠️ <b>未成年 F12／CD 個案提示</b>：18 歲以下選取 F12／CD case 已人工核實，請妥善覆核相關法律文件。</div>`;
+    if (a.cdNoRecordAudit) h += `<div class="ar-alert">⚠️ <b>CD／F12 無舊紀錄入公海提示</b>：已人工核實 CMS 確無適用舊門診或 1 年內留院紀錄後轉入第 3 層公海 Rota。</div>`;
+    if (r.uidHasPriorRecord) h += `<div class="ar-alert">ℹ️ <b>UID 舊症紀錄覆核提示</b>：Part 1 因無香港身份證 (UID) 暫按新症分流，但編症階段發現病人實際有舊精神科門診或留院紀錄；請於核實身份後覆核 CMS 舊門診歸屬或 28 Days Rule。</div>`;
     if (a.auditTriggered) h += `<div class="ar-alert">⚠️ <b>罕見情況已人工審查</b>：請同時於 CMS 核對主診醫生及門診交接紀錄。</div>`;
     if (a.jtOverride) h += `<div class="ar-alert danger">⚠️ <b>人工覆核警告</b>：已強制確認由 JT 醫生收症，請再核對病房 Rota Remark 及上級指示。</div>`;
     if (a.selectedDoc && a.selectedDoc.nonPoolOverride) h += `<div class="ar-alert">⚠️ <b>非本組公海指定提示</b>：已於公海階段人工指定全院醫生，請核對相關指示。</div>`;
@@ -7341,9 +7509,9 @@ function runKpouSelfTestSuite() {
     });
 
     test("v2.5.3 觸控修補與版號驗收：ROSTER_META／標題升至 v2.5.3、全站 :hover 隔離於精準指標、blurActiveControl 防焦點殘留且 IP 預設僅點亮否", () => {
-      assertEq(ROSTER_META.version, "v2.5.3", "ROSTER_META.version 須升至 v2.5.3");
+      assert(/^v(2\.5\.[3-9]|2\.5\.\d{2,}|2\.[6-9]\.\d+|2\.\d{2,}\.\d+|[3-9]\.\d+\.\d+)$/.test(ROSTER_META.version), "ROSTER_META.version 須至少達 v2.5.3");
       const titleEl = document.getElementById("appTitle");
-      if (titleEl) assert(titleEl.textContent.includes("v2.5.3"), "畫面標題須同步顯示 v2.5.3");
+      if (titleEl) assert(titleEl.textContent.includes(ROSTER_META.version), "畫面標題須同步顯示 ROSTER_META.version");
       // 1) All interactive :hover rules in <style> must be gated inside @media (hover:hover) and (pointer:fine)
       const styleEl = document.querySelector("style");
       const cssText = styleEl ? (styleEl.textContent || "") : "";
@@ -7394,6 +7562,200 @@ function runKpouSelfTestSuite() {
         assert(!emYes.classList.contains("sel") && !emYes.classList.contains("sel-ok") && !emYes.classList.contains("sel-warn") && !emYes.classList.contains("sel-bad"), "進入住院病人時 p1EmYesBtn 不可帶有選中樣式");
       } finally {
         part1Form = origForm;
+      }
+    });
+
+    test("v2.6.0 R1–R3 驗收：≥18 歲於第 1/2 層或公海總表選 CAP 醫生、<18 歲選非 CAP／PGT 醫生均觸發人工查核並正確傳遞覆核旗標", () => {
+      assertEq(ROSTER_META.version, "v2.6.0", "ROSTER_META.version 須升至 v2.6.0");
+      const adultCtx = detectAdmissionContextFromTags(new Set(["age_18plus", "uid_no_hkid"]));
+      const childCtx = detectAdmissionContextFromTags(new Set(["cap_under18"]));
+
+      // 1) Pure detectors R1 / R2 / R3
+      assertEq(detectDoctorAgeTeamAnomaly(capDoc, adultCtx, "oldDirect"), "adult_to_cap", "R1：≥18 歲第 2 層選 CAP 醫生須回傳 adult_to_cap");
+      assertEq(detectDoctorAgeTeamAnomaly(capDoc, adultCtx, "khpcDoc"), "adult_to_cap", "R1：≥18 歲第 1 層選 CAP 醫生須回傳 adult_to_cap");
+      assertEq(detectDoctorAgeTeamAnomaly(nonJtAdultDoc, adultCtx, "oldDirect"), null, "≥18 歲選成人醫生不應誤觸發");
+      assertEq(detectDoctorAgeTeamAnomaly(pgtDoc, childCtx, "oldDirect"), "child_to_pgt", "R2：<18 歲選 PGT 醫生須回傳 child_to_pgt");
+      assertEq(detectDoctorAgeTeamAnomaly(nonJtAdultDoc, childCtx, "khpcDirect"), "child_to_non_cap", "R2：<18 歲選成人醫生須回傳 child_to_non_cap");
+      assertEq(detectDoctorAgeTeamAnomaly(capDoc, childCtx, "oldDoc"), null, "<18 歲選 CAP 醫生不應誤觸發");
+      assertEq(detectDoctorAgeTeamAnomaly(capDoc, adultCtx, "rotaDoc"), null, "rotaDoc 由 R3 處理，detectDoctorAgeTeamAnomaly 不重複攔截");
+      assertEq(detectRotaNonPoolAgeAnomaly(capDoc, adultCtx), "adult_to_cap", "R3：≥18 歲公海全院總表選 CAP 須回傳 adult_to_cap");
+      assertEq(detectRotaNonPoolAgeAnomaly(pgtDoc, childCtx), "child_to_pgt", "R3：<18 歲公海全院總表選 PGT 須回傳 child_to_pgt");
+
+      // 2) Live modal interception & both confirm / defer-to-pool branches (strict sandbox, zero live DOM/session pollution)
+      const origState = assignState;
+      const origOpenAudit = openAuditModal;
+      const origSave = saveSessionProgress;
+      const origRender = renderAssign;
+      const origDelay = UI.nextDelay;
+      let captured = null;
+      try {
+        UI.nextDelay = 0;
+        saveSessionProgress = () => {};
+        renderAssign = () => {};
+        openAuditModal = (title, body, btns, isDanger) => {
+          captured = { title, body, btns, isDanger };
+        };
+
+        // R1 screenshot scenario: >=18 UID, no FU, 1y KPOU inpatient -> pick CAP doctor on oldTeam
+        assignState = createInitialAssignState(adultCtx);
+        assignState.step = "oldTeam";
+        Object.assign(assignState.ans, { legalStatus: "F123", cdStatus: "non_cd", scsStatus: "SC", opdFu: "none", khpc2y: "no", kpou1y: "yes", within14: "no", address: "outside" });
+        selectDoctorUnified(capDoc.code, "oldDirect", null);
+        assert(!!captured && captured.isDanger === true, "R1 必須彈出紅色警告視窗");
+        assert(captured.title.includes("18 歲以上") && captured.title.includes("CAP"), "R1 彈窗標題須註明 18 歲以上與 CAP");
+        assertEq(captured.btns.length, 3, "R1 彈窗須提供返回／改入公海／確認續跟 3 個選項");
+
+        // Branch A: Defer to Public Rota -> routes to ageGroup
+        captured.btns[1].onClick();
+        assertEq(assignState.step, "ageGroup", "R1 選改入公海後須進入 ageGroup 選成人或老人組");
+        assertEq(assignState.ans.auditTriggered, true, "R1 改入公海須標記 auditTriggered");
+
+        // Branch B: Confirm keep CAP doctor -> commits with ageMismatchOverride + auditTriggered -> nurseSelect
+        assignState = createInitialAssignState(adultCtx);
+        assignState.step = "oldTeam";
+        Object.assign(assignState.ans, { legalStatus: "F123", cdStatus: "non_cd", scsStatus: "SC", opdFu: "none", khpc2y: "no", kpou1y: "yes", within14: "no", address: "outside" });
+        captured = null;
+        selectDoctorUnified(capDoc.code, "oldDirect", null);
+        captured.btns[2].onClick();
+        assertEq(assignState.step, "nurseSelect", "R1 確認續跟後須進入 nurseSelect");
+        assertEq(assignState.ans.ageMismatchOverride, true, "R1 確認續跟須標記 ageMismatchOverride");
+        assertEq(assignState.ans.auditTriggered, true, "R1 確認續跟須標記 auditTriggered");
+        assertEq(assignState.ans.ageDocMismatch, "adult_to_cap");
+
+        // R2: <18 picking PGT doctor on Tier 2 -> danger modal; confirm sets capCrossTeamOverride & nurse flags stay CAP
+        assignState = createInitialAssignState(childCtx);
+        assignState.step = "oldTeam";
+        Object.assign(assignState.ans, { legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC", opdFu: "other_opd", kpou1y: "yes", within14: "no" });
+        captured = null;
+        selectDoctorUnified(pgtDoc.code, "oldDirect", null);
+        assert(!!captured && captured.isDanger === true && captured.title.includes("PGT"), "R2 未成年誤選 PGT 須彈出紅色極罕見矛盾視窗");
+        captured.btns[2].onClick();
+        assertEq(assignState.ans.capCrossTeamOverride, true, "R2 確認跨組須標記 capCrossTeamOverride");
+        assertEq(assignState.ans.ageDocMismatch, "child_to_pgt");
+        const nfR2 = resolveNurseRuleFlags(assignState);
+        assertEq(nfR2.isCap, true, "R2 確認跨組後專責護士仍須強制維持 CAP 規則");
+
+        // R3: >=18 public rota picking CAP doctor from 全院醫生總表 -> danger modal & confirm propagates flags
+        assignState = createInitialAssignState(adultCtx);
+        assignState.step = "rotaDoc";
+        Object.assign(assignState.ans, { legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC", opdFu: "other_opd", kpou1y: "no", ageGroup: "adult" });
+        captured = null;
+        pickRotaDoctor(capDoc.code, null, true);
+        assert(!!captured && captured.isDanger === true && captured.title.includes("18 歲以上"), "R3 公海全院總表誤選 CAP 須升級紅色嚴重矛盾彈窗");
+        captured.btns[0].onClick();
+        assert(assignState.ans._pendingRotaDoc && assignState.ans._pendingRotaDoc.ageMismatchOverride === true, "R3 確認指定後 pendingRotaDoc 須攜帶 ageMismatchOverride");
+        confirmInlineRotaDoc();
+        assertEq(assignState.ans.ageMismatchOverride, true, "R3 confirmInlineRotaDoc 須將 ageMismatchOverride 寫入結果狀態");
+        assertEq(assignState.ans.auditTriggered, true, "R3 confirmInlineRotaDoc 須寫入 auditTriggered");
+      } finally {
+        UI.nextDelay = origDelay;
+        saveSessionProgress = origSave;
+        renderAssign = origRender;
+        openAuditModal = origOpenAudit;
+        assignState = origState;
+      }
+    });
+
+    test("v2.6.0 R4–R6 驗收：未成年 F12/CD 查核 (R4)、CD 無紀錄入公海查核 (R5) 與 UID 舊症結果提示及摘要標註 (R6)", () => {
+      const origState = assignState;
+      const origOpenAudit = openAuditModal;
+      const origSave = saveSessionProgress;
+      const origRender = renderAssign;
+      const origDelay = UI.nextDelay;
+      let captured = null;
+      try {
+        UI.nextDelay = 0;
+        saveSessionProgress = () => {};
+        renderAssign = () => {};
+        openAuditModal = (title, body, btns, isDanger) => {
+          captured = { title, body, btns, isDanger };
+        };
+
+        // 1) R4: <18 selecting F12 or CD in caseStatus triggers audit modal
+        const childCtx = detectAdmissionContextFromTags(new Set(["cap_kwh"]));
+        assertEq(detectCaseStatusAnomaly({ legalStatus: "F12", cdStatus: "cd", scsStatus: "CC" }, childCtx), "minor_cd_f12");
+        assertEq(detectCaseStatusAnomaly({ legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC" }, childCtx), null);
+        assignState = createInitialAssignState(childCtx);
+        assignState.step = "caseStatus";
+        Object.assign(assignState.ans, { legalStatus: "F12", cdStatus: "cd", scsStatus: "SC" });
+        captured = null;
+        submitCaseStatusCard();
+        assert(!!captured && captured.title.includes("18 歲以下") && captured.title.includes("CD"), "R4 未成年選 F12/CD 須彈出人工查核提示");
+        captured.btns[1].onClick();
+        assertEq(assignState.step, "historyCard", "R4 確認屬實後須進入 historyCard");
+        assertEq(assignState.ans.minorCdAudit, true, "R4 須標記 minorCdAudit");
+        assertEq(assignState.ans.auditTriggered, true);
+
+        // 2) R5: Form 12 / CD case selecting no OPD + no 1y KPOU inpatient in historyCard triggers audit modal
+        const cdCtx = detectAdmissionContextFromTags(new Set(["cd_f12"]));
+        assignState = createInitialAssignState(cdCtx);
+        assignState.step = "historyCard";
+        Object.assign(assignState.ans, { legalStatus: "F12", cdStatus: "cd", scsStatus: "CC", _histOpd: "none", _histInpt: "no_kpou", opdFu: "none", khpc2y: "no", kpou1y: "no", address: "outside", ageGroup: "adult" });
+        const hmR5 = getHistoryCardMeta(assignState.ans, cdCtx);
+        assertEq(detectHistoryCardCdNoRecordAnomaly(assignState.ans, hmR5), true, "R5 偵測器須命中 CD 無門診無留院");
+        captured = null;
+        submitHistoryCard();
+        assert(!!captured && captured.title.includes("Form 12") && captured.title.includes("無門診"), "R5 CD 無紀錄入公海須彈出人工查核提示");
+        captured.btns[1].onClick();
+        assertEq(assignState.step, "rotaDoc", "R5 確認核對後須進入 rotaDoc");
+        assertEq(assignState.ans.cdNoRecordAudit, true, "R5 須標記 cdNoRecordAudit");
+
+        // 3) R6: UID with prior psychiatric record sets uidHasPriorRecord without blocking modal, shows alert & handover note
+        const uidCtx = detectAdmissionContextFromTags(new Set(["uid_no_hkid", "age_18plus"]));
+        const stUidOld = createInitialAssignState(uidCtx);
+        Object.assign(stUidOld.ans, {
+          legalStatus: "F123", cdStatus: "non_cd", scsStatus: "SC",
+          opdFu: "none", khpc2y: "no", kpou1y: "yes", within14: "no", address: "outside",
+          oldTeam: nonJtAdultDoc.team, oldDocStatus: "active", fixedDoc: makeDocPayload(nonJtAdultDoc),
+          selectedNurseId: apnpNurses[0].id, nurseDutyStatus: "on_48h"
+        });
+        const rUidOld = computeAssignResultFromState(stUidOld);
+        assertEq(rUidOld.uidHasPriorRecord, true, "R6：UID 編症查見 1 年內留院舊紀錄須標記 uidHasPriorRecord=true");
+        const txtUid = buildHandoverSummaryText(stUidOld, rUidOld);
+        assert(txtUid.includes("UID 編症發現舊精神科紀錄"), "R6：交更摘要須附 UID 舊症覆核提示");
+
+        // Negative R6 check: UID truly new (no OPD, no 1y KPOU) should NOT trigger uidHasPriorRecord
+        const stUidNew = createInitialAssignState(uidCtx);
+        Object.assign(stUidNew.ans, {
+          legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC",
+          opdFu: "none", khpc2y: "no", kpou1y: "no", address: "outside", ageGroup: "adult",
+          selectedDoc: makeDocPayload(nonJtAdultDoc), leaveStatus: "on"
+        });
+        assertEq(computeAssignResultFromState(stUidNew).uidHasPriorRecord, false, "R6：UID 確無舊精神科紀錄時不可誤亮提示");
+      } finally {
+        UI.nextDelay = origDelay;
+        saveSessionProgress = origSave;
+        renderAssign = origRender;
+        openAuditModal = origOpenAudit;
+        assignState = origState;
+      }
+
+      // 4) Result page alert rendering check (strict live DOM sandbox isolation)
+      const livePanel = document.getElementById("assignPanel");
+      const sandbox = document.createElement("div");
+      sandbox.style.display = "none";
+      if (livePanel) livePanel.id = "__kpou_live_assignPanel_r6_bak";
+      sandbox.id = "assignPanel";
+      document.body.appendChild(sandbox);
+      try {
+        const uidCtx = detectAdmissionContextFromTags(new Set(["uid_no_hkid", "age_18plus"]));
+        assignState = createInitialAssignState(uidCtx);
+        assignState.step = "result";
+        Object.assign(assignState.ans, {
+          legalStatus: "F123", cdStatus: "non_cd", scsStatus: "SC",
+          opdFu: "none", khpc2y: "no", kpou1y: "yes", within14: "no", address: "outside",
+          oldTeam: capDoc.team, oldDocStatus: "active", fixedDoc: makeDocPayload(capDoc),
+          ageMismatchOverride: true, auditTriggered: true, ageDocMismatch: "adult_to_cap",
+          selectedNurseId: apnpNurses[0].id, nurseDutyStatus: "on_48h"
+        });
+        renderAssign();
+        const html = sandbox.innerHTML;
+        assert(html.includes("UID 舊症紀錄覆核提示"), "結果頁須顯示 R6 UID 舊症覆核提示");
+        assert(html.includes("年齡組別覆寫警告"), "結果頁須顯示 R1 年齡組別覆寫警告");
+      } finally {
+        assignState = origState;
+        document.body.removeChild(sandbox);
+        if (livePanel) livePanel.id = "assignPanel";
       }
     });
   });
