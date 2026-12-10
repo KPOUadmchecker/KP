@@ -339,7 +339,7 @@ window.onerror = function(msg, src, line) {
 <div class="wrap">
   <header>
     <div class="logo">KPOU admission checker</div>
-    <h1 id="appTitle">Admission 簡易覆檢工具 v2.5.1</h1>
+    <h1 id="appTitle">Admission 簡易覆檢工具 v2.5.2</h1>
   </header>
   <div class="warn"><span>僅供輔助使用，詳情請參照相關Guidelines及CL notes(如有）</span></div>
   <div id="wardDutyBanner" class="ward-duty-bar"></div>
@@ -1686,7 +1686,7 @@ function reset() {
 const ROSTER_META = {
   moTableDate: "2026-07",
   rotaListDate: "10/8/2026",
-  version: "v2.5.1",
+  version: "v2.5.2",
   staleMonths: 6
 };
 
@@ -1950,7 +1950,8 @@ const HK_PUBLIC_HOLIDAYS = {
 const YFSPC_AREAS = "觀塘、牛頭角、藍田、秀茂坪、油塘、鯉魚門、茶果嶺、佐敦谷、高超道、啟業邨、順利邨、翠屏、平田、坪石、九龍灣、將軍澳、順天邨";
 const KNOWN_CTX_TAGS = [
   "kcc_kec_opd", "opd_khpc_1y", "opd_kec_1y", "kh_dc_28d", "default_over_1y",
-  "new_to_mhs", "slpc", "cap_kwh", "cap_hkch", "cap_under18", "cd_f12"
+  "new_to_mhs", "slpc", "slpc_opd_khpc_2y", "slpc_opd_kec_2y", "slpc_no_opd_2y",
+  "addr_kec", "addr_non_kec", "cap_kwh", "cap_hkch", "cap_under18", "age_18plus", "cd_f12"
 ];
 
 /* =========================================================
@@ -2423,10 +2424,13 @@ function evaluatePart1Admission(rawForm) {
     };
   }
 
-  function addCapTagIfChild(isChild, hospitalObj) {
-    if (!isChild) return;
-    if (hospitalObj && hospitalObj.capTag) ctxTags.push(hospitalObj.capTag);
-    else ctxTags.push("cap_under18");
+  function addAgeGroupTag(ageGrp, hospitalObj) {
+    if (ageGrp === "CHILD") {
+      if (hospitalObj && hospitalObj.capTag) ctxTags.push(hospitalObj.capTag);
+      else ctxTags.push("cap_under18");
+    } else if (ageGrp === "ADULT") {
+      ctxTags.push("age_18plus");
+    }
   }
 
   function addOurClinicTags(clinicInfo) {
@@ -2472,6 +2476,8 @@ function evaluatePart1Admission(rawForm) {
         steps.push({ q: "所屬精神科門診：", a: c ? c.label : "-" });
         if (c && c.isOurs) {
           ctxTags.push("slpc");
+          if (c.code === "KHPC") ctxTags.push("slpc_opd_khpc_2y");
+          else if (c.code === "UCH_OPD" || c.code === "TKOH_OPD" || c.code === "YFSPC") ctxTags.push("slpc_opd_kec_2y");
           return makeRes("KPOU", "KPOU", "slpc_opd_ours", `SLPC 個案，過去兩年曾於本院聯網門診（${c.label}）覆診，由九龍醫院精神科接收。`, ["src_slpc", "slpc_opd", "res_kpou"], true);
         }
         const tCode = (c && c.target) ? c.target : "OTHER";
@@ -2484,6 +2490,11 @@ function evaluatePart1Admission(rawForm) {
     if (d && d.isOurs) {
       ctxTags.push("slpc");
       const slpcKnownDefault = (hasHkid === "YES" && mhsStatus === "KNOWN");
+      if (hasHkid === "YES" && mhsStatus === "NEW") ctxTags.push("new_to_mhs");
+      else if (slpcKnownDefault && f.within2Yrs === "NO") ctxTags.push("slpc_no_opd_2y");
+      if (d.code === "KT_TKO") ctxTags.push("addr_kec");
+      else if (d.code === "KLC" || d.code === "YTM_SOUTH") ctxTags.push("addr_non_kec");
+      // 方案 3B：SK（西貢區，將軍澳除外）不自動寫入 addr_kec / addr_non_kec，保留於 Part 3 人工確認
       return makeRes("KPOU", "KPOU", "slpc_district_ours", `SLPC 新症／超過兩年無覆診按地址分流：病人居住於「${d.short}」，屬 KCC／KEC 精神科轄區，由九龍醫院精神科接收。`, ["src_slpc", "slpc_addr_ok", "res_kpou"], slpcKnownDefault);
     }
     const tCode = (d && d.target) ? d.target : "OTHER";
@@ -2507,7 +2518,7 @@ function evaluatePart1Admission(rawForm) {
         steps.push({ q: "所屬精神科門診：", a: c ? c.label : "-" });
         if (c && c.isOurs) {
           addOurClinicTags(c);
-          addCapTagIfChild(ageGroup === "CHILD", hospObj);
+          addAgeGroupTag(ageGroup, hospObj);
           return makeRes("KPOU", "KPOU", "ae_1y_opd_ours", `急症室舊症，過去 1 年內曾於本院聯網門診（${c.label}）覆診，由九龍醫院精神科接收。`, ["src_ae", "ae_known", "ae_opd_ok", "res_kpou"], false);
         }
         const tCode = (c && c.target) ? c.target : "OTHER";
@@ -2521,7 +2532,7 @@ function evaluatePart1Admission(rawForm) {
       if (dc && dc.code !== "NONE") {
         if (dc.isOurs) {
           ctxTags.push("kh_dc_28d");
-          addCapTagIfChild(ageGroup === "CHILD", hospObj);
+          addAgeGroupTag(ageGroup, hospObj);
           return makeRes("KPOU", "KPOU", "ae_28d_kh", "超過 1 年未有門診覆診，但距上次於九龍醫院精神科出院仍在 28 日保養期內（第 1–28 日），按 28 Days Rule 返回九龍醫院精神科接收。", ["src_ae", "ae_known", "ae_28d_kh", "res_kpou"], true);
         }
         const tCode = dc.target || "OTHER";
@@ -2534,7 +2545,7 @@ function evaluatePart1Admission(rawForm) {
       const rec = ADMISSION_RULES.receivingHospitals[targetCode] || ADMISSION_RULES.receivingHospitals.OTHER;
       if (rec.isOurs) {
         ctxTags.push("default_over_1y");
-        addCapTagIfChild(ageGroup === "CHILD", hospObj);
+        addAgeGroupTag(ageGroup, hospObj);
         return makeRes("KPOU", "KPOU", "ae_default_over_1y_ours", `超過 1 年無門診覆診且已過出院 28 日保養期，視作新症處理；${ageLabel}來自「${hospLabel}」，按急症室分區歸九龍醫院精神科接收。`, ["src_ae", "ae_known", "ae_def_ok", "res_kpou"], true);
       }
       return makeRes("Refer", targetCode || "OTHER", "ae_default_over_1y_other", `超過 1 年無門診覆診且已過出院 28 日保養期，視作新症處理；${ageLabel}來自「${hospLabel}」，按急症室分區歸「${rec.name}」接收。`, ["src_ae", "ae_known", "ae_def_no", "res_refer"], false);
@@ -2545,7 +2556,7 @@ function evaluatePart1Admission(rawForm) {
     const rec = ADMISSION_RULES.receivingHospitals[targetCode] || ADMISSION_RULES.receivingHospitals.OTHER;
     if (rec.isOurs) {
       if (hasHkid === "YES" && mhsStatus === "NEW") ctxTags.push("new_to_mhs");
-      addCapTagIfChild(ageGroup === "CHILD", hospObj);
+      addAgeGroupTag(ageGroup, hospObj);
       const isKwhChild = (f.hospital === "KWH" && ageGroup === "CHILD");
       const whyTxt = isKwhChild
         ? `18 歲以下急症室新症／無身份證個案，來自「${hospLabel}」，按分區／兒童收症準則歸九龍醫院精神科接收。`
@@ -2594,6 +2605,7 @@ function evaluatePart1Admission(rawForm) {
         }
         qehShow2Yr = true;
       }
+      ctxTags.push("age_18plus");
       return makeRes("KPOU", "KPOU", "ip_qeh_adult_ours", "18 歲或以上住院病人，來自「QEH - 伊利沙伯醫院」，未觸發葵涌成人／老齡門診特別例外（縱使覆診其他聯網門診或葵涌兒童門診仍跟原住院聯網），由九龍醫院精神科接收。", ["src_ip", "ip_ours", "res_kpou"], qehShow2Yr);
     }
 
@@ -2601,7 +2613,7 @@ function evaluatePart1Admission(rawForm) {
     const targetCode = hospObj ? (ageGroup === "CHILD" ? hospObj.ipChildTarget : hospObj.ipAdultTarget) : "OTHER";
     const rec = ADMISSION_RULES.receivingHospitals[targetCode] || ADMISSION_RULES.receivingHospitals.OTHER;
     if (rec.isOurs) {
-      addCapTagIfChild(ageGroup === "CHILD", hospObj);
+      addAgeGroupTag(ageGroup, hospObj);
       const isKwhChild = (f.hospital === "KWH" && ageGroup === "CHILD");
       const whyTxt = isKwhChild
         ? "18 歲以下住院病人，來自「KWH - 廣華醫院」，按住院分區準則由九龍醫院精神科接收（一般住院病人不跟舊症門診，即使覆診 KCH C&A 亦由本院接收）。"
@@ -3386,21 +3398,39 @@ function detectAdmissionContextFromTags(tagSet) {
   const isDefaultOver1y = tags.has("default_over_1y");
   const isCD = tags.has("cd_f12");
   const isSLPC = tags.has("slpc");
+  const isSlpcKhpc2y = tags.has("slpc_opd_khpc_2y");
+  const isSlpcKec2y = !isSlpcKhpc2y && tags.has("slpc_opd_kec_2y");
+  const isSlpcNoOpd2y = !isSlpcKhpc2y && !isSlpcKec2y && tags.has("slpc_no_opd_2y");
+  const isAddrKec = tags.has("addr_kec");
+  const isAddrNonKec = !isAddrKec && tags.has("addr_non_kec");
   const isCapPreset = tags.has("cap_kwh") || tags.has("cap_hkch") || tags.has("cap_under18");
+  const isAdultPreset = !isCapPreset && tags.has("age_18plus");
   const capPresetLabel = tags.has("cap_kwh")
     ? "KWH 廣華醫院 (C&A)"
     : (tags.has("cap_hkch") ? "HKCH 兒童醫院" : (tags.has("cap_under18") ? "18 歲以下兒童／青少年" : ""));
   const badges = [];
-  if (isNewToMHS) badges.push({t:"已承接：New to MHS（自動設 Non-CD case・CC・全新症無門診）"});
+  if (isNewToMHS) {
+    badges.push({t: isSLPC
+      ? "已承接：New to MHS（SLPC 新症：自動設 Non-CD・無門診無留院，SCS 暴力風險須人工評估）"
+      : "已承接：New to MHS（自動設 Non-CD case・CC・全新症無門診）",
+      warn: isSLPC
+    });
+  }
   if (isCD) badges.push({t:"已承接：Form 12（自動設 Legal Status: F12、CD Status: CD case）", warn:true});
   if (isSLPC) badges.push({t:"已承接：SLPC（自動設 F7 實證病人・免問 14 日內出院）", warn:true});
+  if (isSlpcKhpc2y) badges.push({t:"已承接：SLPC 24 個月內覆診 KHPC（自動鎖定 KHPC 優先・不加 1）"});
+  else if (isSlpcKec2y) badges.push({t:"已承接：SLPC 24 個月內覆診九龍東門診（自動鎖定 KEC +1）", warn:true});
+  else if (isSlpcNoOpd2y) badges.push({t:"已承接：SLPC 逾 2 年無門診覆診（自動鎖定無有效門診）"});
+  if (isAddrKec) badges.push({t:"已承接：居住觀塘／將軍澳（自動設 KEC 住址 +1）", warn:true});
+  else if (isAddrNonKec) badges.push({t:"已承接：居住九龍城／油尖旺南（自動設非 KEC・不加 1）"});
   if (isKH28d) badges.push({t:"已承接：KH 出院 ≤28 日且無其他 OPD（直入 1 年內 KPOU 舊症，問 14 日再入院及按住址判 +1）"});
   if (isCapPreset) badges.push({t:`已承接：${capPresetLabel}（預設 Team 1 CAP 症）`});
+  if (isAdultPreset) badges.push({t:"已承接：18 歲或以上（公海分組應選 18–64 歲或 ≥65 歲；誤點 <18 歲將彈出提醒）"});
   if (isExactKhpc1y) badges.push({t:"已承接：過去 12 個月覆診 KHPC（自動鎖定 KHPC 1 年內・不加 1）"});
   else if (isExactKec1y) badges.push({t:"已承接：過去 12 個月覆診九龍東門診（自動鎖定 KEC +1）", warn:true});
   else if (isKccKecOpd) badges.push({t:"已承接：過去 12 個月有精神科門診覆診紀錄"});
-  if (isDefaultOver1y) badges.push({t:"已承接：PSY FU default >1 年（近 1 年無門診，將核對 1–2 年前 KHPC 或按住址判 +1）"});
-  return {isNewToMHS, isKH28d, isKccKecOpd, isExactKhpc1y, isExactKec1y, isDefaultOver1y, isCD, isSLPC, isCapPreset, capPresetLabel, badges};
+  if (isDefaultOver1y) badges.push({t:"已承接：PSY FU default >1 年（近 1 年無門診且已過 28 日規則，封鎖 14 日內再入院選項）"});
+  return {isNewToMHS, isKH28d, isKccKecOpd, isExactKhpc1y, isExactKec1y, isDefaultOver1y, isCD, isSLPC, isSlpcKhpc2y, isSlpcKec2y, isSlpcNoOpd2y, isAddrKec, isAddrNonKec, isCapPreset, isAdultPreset, capPresetLabel, badges};
 }
 
 function detectAdmissionContext() {
@@ -3411,22 +3441,34 @@ function createInitialAssignState(ctx) {
   const c = ctx || detectAdmissionContext();
   const ans = {};
   let first = "caseStatus";
+  // L6 複合標籤獨立疊加：SLPC 與 New to MHS 可同時存在，且 SLPC 絕不自動鎖定 SCS=CC
   if (c.isNewToMHS) {
-    ans.cdStatus = "non_cd"; ans.scsStatus = "CC"; ans.kpou1y = "no"; ans.opdFu = "none"; ans.khpc2y = "no";
+    ans.cdStatus = "non_cd";
+    if (!c.isSLPC) ans.scsStatus = "CC";
+    ans.kpou1y = "no"; ans.opdFu = "none"; ans.khpc2y = "no";
     ans._histOpd = "none"; ans._histInpt = "no_kpou";
-  } else if (c.isCD) {
+  }
+  if (c.isCD) {
     ans.legalStatus = "F12"; ans.cdStatus = "cd";
-  } else if (c.isSLPC) {
+  }
+  if (c.isSLPC) {
     ans.legalStatus = "F7"; ans.within14 = "no";
   }
   if (c.isKH28d) {
     ans.kpou1y = "yes"; ans.opdFu = "none"; ans.khpc2y = "no"; ans._histOpd = "none";
-  } else if (c.isExactKhpc1y) {
+  } else if (c.isExactKhpc1y || c.isSlpcKhpc2y) {
     ans.opdFu = "khpc"; ans.khpc2y = "no"; ans._histOpd = "khpc_1y";
-  } else if (c.isExactKec1y) {
+  } else if (c.isExactKec1y || c.isSlpcKec2y) {
     ans.opdFu = "kec"; ans.khpc2y = "no"; ans._histOpd = "kec";
+  } else if (c.isSlpcNoOpd2y) {
+    ans.opdFu = "none"; ans.khpc2y = "no"; ans._histOpd = "none";
   } else if (c.isDefaultOver1y) {
     ans.opdFu = "none";
+  }
+  if (c.isAddrKec) {
+    ans.address = "yfspc";
+  } else if (c.isAddrNonKec) {
+    ans.address = "outside";
   }
   if (c.isCapPreset) {
     ans.ageGroup = "cap";
@@ -3630,7 +3672,9 @@ function computeAssignResultFromState(state) {
   let addOne = false, plusReason = "";
   if (khpcRoute) {
     addOne = false;
-    plusReason = a.opdFu === "khpc" ? "第 1 層（1 年內 KHPC 門診）→ Team 不加 1。" : "第 1 層（1–2 年前 KHPC 門診優先）→ Team 不加 1。";
+    plusReason = ctx.isSlpcKhpc2y
+      ? "第 1 層（SLPC 24 個月內 KHPC 門診優先）→ Team 不加 1。"
+      : (a.opdFu === "khpc" ? "第 1 層（1 年內 KHPC 門診）→ Team 不加 1。" : "第 1 層（1–2 年前 KHPC 門診優先）→ Team 不加 1。");
   } else if (a.khpcKccKeep) {
     addOne = false;
     plusReason = "原屬 KHPC 門診（人工覆核改走第 2 層舊留院醫生）→ 維持 KCC 不加 1。";
@@ -3678,7 +3722,9 @@ function computeAssignResultFromState(state) {
       teamDisplay = addOne ? "待抵達當天確認（KEC +1）" : "待抵達當天確認";
       occupyRota = "是（抵達當天）";
       doctorDisplay = "待病人抵達當天按公海 Rota 順序安排";
-      doctorSub = "SLPC 預約個案入公海 Rota：年齡組別、住址 +1 及主診醫生均待病人抵達當天再確認。";
+      doctorSub = (ctx.isAddrKec || ctx.isAddrNonKec || a.opdFu === "kec")
+        ? `SLPC 預約個案入公海 Rota：已承接聯網判定（${addOne ? "KEC +1" : "非 KEC 不加 1"}），年齡組別及主診醫生待病人抵達當天再確認。`
+        : "SLPC 預約個案入公海 Rota：年齡組別、住址 +1 及主診醫生均待病人抵達當天再確認。";
     } else if (a.ageGroup === "cap") {
       baseTeams = CAP_PUBLIC_ROTA_TEAMS.slice();
       teamDisplay = baseTeams.map(t => t + (addOne ? "1" : "")).join(" / ");
@@ -3740,6 +3786,18 @@ function formatLegal(v) {
 }
 function formatCd(v) { return v === "cd" ? "CD case" : "Non-CD case"; }
 
+function resolveNurseRuleFlags(state, res) {
+  const a = (state && state.ans) || {};
+  const ctx = (state && state.ctx) || {};
+  const r = res || computeAssignResultFromState(state);
+  const baseTeam = extractBaseTeamFromDisplay(r.teamDisplay);
+  const pool = baseTeam ? getAgePoolOfTeam(baseTeam) : (a.ageGroup || "adult");
+  const isCap = (pool === "cap") || !!ctx.isCapPreset || (a.ageGroup === "cap");
+  const isPgt = !isCap && (pool === "pgt");
+  const isIcCd = (a.scsStatus === "IC" || a.cdStatus === "cd");
+  return { isIcCd, isCap, isPgt, pool };
+}
+
 function buildHandoverSummaryText(state, r, nowDate) {
   const a = state.ans;
   const nurseStr = r.assignedNurse
@@ -3750,6 +3808,7 @@ function buildHandoverSummaryText(state, r, nowDate) {
   if (a.slpcDeferPool) flags.push("SLPC 預約公海（抵達當天再安排）");
   else if (a.slpcDeferNurse) flags.push("SLPC 預約（專責護士抵達當天再安排）");
   if (a.auditTriggered) flags.push("罕見情況已人工審查");
+  if (a.ageMismatchOverride) flags.push("年齡組別已人工覆寫（Part 1 ≥18 歲 → Part 3 CAP）");
   if (a.jtOverride) flags.push("JT 強制收症（需上級核實）");
   if (a.selectedDoc && a.selectedDoc.nonPoolOverride) flags.push("公海階段人工指定全院醫生");
   const p = getHktDateParts(nowDate);
@@ -3868,6 +3927,22 @@ function openAuditModal(title, htmlBody, buttons, isDanger, onCancel) {
     acts.appendChild(b);
   });
   openModalById("auditModalBg");
+}
+
+function openAdultCapMismatchModal(onConfirmOverride) {
+  const btns = [
+    { text: "🔍 取消，改選 18–64 歲或 ≥65 歲", cls: "mbtn-primary", onClick: () => {} }
+  ];
+  if (typeof part1Form !== "undefined" && part1Form && part1Form.source) {
+    btns.push({ text: "← 返回修改 Part 1 收症年齡", cls: "mbtn-warn", onClick: () => { if (typeof goBack === "function") goBack(); } });
+  }
+  btns.push({ text: "⚠️ 確認仍要編入 <18 歲 CAP（需人工核實）", cls: "mbtn-sec", onClick: () => { if (onConfirmOverride) onConfirmOverride(); } });
+  openAuditModal(
+    "⚠️ 年齡組別矛盾提醒（Part 1 已選 18 歲或以上）",
+    `Part 1 收症階段已確認病人為 <b>18 歲或以上（成人）</b>，但您剛點選了 <b>&lt; 18 歲（CAP 兒童精神科）</b>。<br><br>請核對是否誤按；如病人實際未滿 18 歲，建議返回修改 Part 1 收症條件（注意 KWH／QEH 成人與兒童收症準則不同）：`,
+    btns,
+    true
+  );
 }
 
 function openKhpcRotaAuditModal(val, label, btnEl, resetFields) {
@@ -4399,7 +4474,13 @@ function assignPick(val, label, btnEl) {
   }
   if (s === "oldTeam") { commitAssignPick(val, label, btnEl, val === "left" ? {oldDocStatus:"left", oldDirectPicked:false} : {oldDirectPicked:false}); return; }
   if (s === "oldDoc") { if (val === "left") commitAssignPick(val, label, btnEl, {oldDocStatus:"left", fixedDoc:null, coverInfo:null, jtOverride:false}); else selectDoctorUnified(val, "oldDoc", btnEl); return; }
-  commitAssignPick(val, label, btnEl, null);
+  if (s === "ageGroup" && val === "cap" && assignState.ctx && assignState.ctx.isAdultPreset) {
+    openAdultCapMismatchModal(() => {
+      commitAssignPick(val, label + "（已人工覆寫 ≥18 歲提醒）", btnEl, { ageMismatchOverride: true, auditTriggered: true });
+    });
+    return;
+  }
+  commitAssignPick(val, label, btnEl, s === "ageGroup" ? { ageMismatchOverride: false } : null);
 }
 
 function pickRotaDoctor(code, btnEl, isNonPool) {
@@ -4494,7 +4575,7 @@ function setCaseStatusField(field, val, autoSubmit) {
     a.cdStatus = val;
     a._cdAutoByF12 = false;
   } else if (field === "scsStatus") {
-    if (ctx.isNewToMHS) return;
+    if (ctx.isNewToMHS && !ctx.isSLPC) return;
     a.scsStatus = val;
   }
   if (autoSubmit && a.legalStatus && a.cdStatus && a.scsStatus) {
@@ -4520,21 +4601,23 @@ function submitCaseStatusCard() {
 }
 
 function getHistoryCardMeta(a, ctx) {
-  const opdLocked = !!(ctx.isNewToMHS || ctx.isKH28d || ctx.isExactKhpc1y || ctx.isExactKec1y);
+  const opdLocked = !!(ctx.isNewToMHS || ctx.isKH28d || ctx.isExactKhpc1y || ctx.isExactKec1y || ctx.isSlpcKhpc2y || ctx.isSlpcKec2y || ctx.isSlpcNoOpd2y);
   const inptLocked = !!ctx.isNewToMHS;
-  const opdMode = (ctx.isNewToMHS || ctx.isKH28d)
+  const opdMode = (ctx.isNewToMHS || ctx.isKH28d || ctx.isSlpcNoOpd2y)
     ? "none"
-    : (ctx.isExactKhpc1y ? "khpc_1y" : (ctx.isExactKec1y ? "kec" : (a._histOpd || "")));
+    : ((ctx.isExactKhpc1y || ctx.isSlpcKhpc2y) ? "khpc_1y" : ((ctx.isExactKec1y || ctx.isSlpcKec2y) ? "kec" : (a._histOpd || "")));
   const isKhpc = (opdMode === "khpc_1y" || opdMode === "khpc_2y");
   const needInpt = !inptLocked && !(ctx.isSLPC && isKhpc);
-  const inptVal = inptLocked ? "no_kpou" : (a._histInpt || "");
+  const disableWithin14 = !!ctx.isDefaultOver1y;
+  const rawInptVal = inptLocked ? "no_kpou" : (a._histInpt || "");
+  const inptVal = (disableWithin14 && rawInptVal === "yes_14") ? "" : rawInptVal;
   const isPool = !!opdMode && !isKhpc && (inptVal === "no_kpou");
   const isSlpcDeferPool = !!(isPool && ctx.isSLPC && !a.slpcArrivedToday);
+  const addrLocked = !!(ctx.isAddrKec || ctx.isAddrNonKec);
+  const effectiveAddr = ctx.isAddrKec ? "yfspc" : (ctx.isAddrNonKec ? "outside" : (a.address || ""));
   const needAddr = (opdMode === "none") && (
-    ctx.isNewToMHS ||
-    ctx.isKH28d ||
-    (!ctx.isSLPC || !!a.slpcArrivedToday) ||
-    (inptVal === "yes_over14" || inptVal === "yes_14")
+    addrLocked ||
+    (!isSlpcDeferPool && (ctx.isNewToMHS || ctx.isKH28d || !ctx.isSLPC || !!a.slpcArrivedToday || inptVal === "yes_over14" || inptVal === "yes_14"))
   );
   const needAge = isPool && !ctx.isCapPreset && !isSlpcDeferPool;
   const isCaseB = !ctx.isSLPC && opdMode === "khpc_2y" && (inptVal === "yes_14" || inptVal === "yes_over14");
@@ -4542,7 +4625,7 @@ function getHistoryCardMeta(a, ctx) {
   const missing = [];
   if (!opdMode) missing.push("門診覆診紀錄");
   if (needInpt && !inptVal) missing.push("KPOU 留院史");
-  if (needAddr && !a.address) missing.push("KEC 住址判定");
+  if (needAddr && !effectiveAddr) missing.push("KEC 住址判定");
   if (needAge && !a.ageGroup) missing.push("年齡組別");
 
   let nextPreview = "下一步";
@@ -4555,8 +4638,8 @@ function getHistoryCardMeta(a, ctx) {
   }
 
   return {
-    opdLocked, inptLocked, opdMode, isKhpc, needInpt, inptVal,
-    isPool, isSlpcDeferPool, needAddr, needAge, isCaseB,
+    opdLocked, inptLocked, opdMode, isKhpc, needInpt, disableWithin14, inptVal,
+    isPool, isSlpcDeferPool, addrLocked, effectiveAddr, needAddr, needAge, isCaseB,
     missing, ready: missing.length === 0, nextPreview
   };
 }
@@ -4565,6 +4648,9 @@ function formatHistoryCardSummary(a, ctx, meta) {
   const parts = [];
   if (ctx.isNewToMHS) parts.push("New to MHS 全新症");
   else if (ctx.isKH28d) parts.push("KH 出院 ≤28 日無他 OPD");
+  else if (ctx.isSlpcKhpc2y) parts.push("KHPC（24 個月內）");
+  else if (ctx.isSlpcKec2y) parts.push("九龍東門診（24 個月內・+1）");
+  else if (ctx.isSlpcNoOpd2y) parts.push("逾 2 年無門診覆診");
   else if (meta.opdMode === "khpc_1y") parts.push("KHPC（1 年內）");
   else if (meta.opdMode === "khpc_2y") parts.push("KHPC（1–2 年前）");
   else if (meta.opdMode === "kec") parts.push("九龍東門診 (+1)");
@@ -4576,8 +4662,8 @@ function formatHistoryCardSummary(a, ctx, meta) {
     else if (meta.inptVal === "yes_over14") parts.push(ctx.isSLPC ? "1 年內曾住 KPOU" : "KPOU 1 年內 >14 日");
     else if (meta.inptVal === "no_kpou") parts.push("1 年內無 KPOU 留院");
   }
-  if (meta.needAddr && a.address) {
-    parts.push(a.address === "yfspc" ? "KEC 住址 (+1)" : (a.address === "outside" ? "非 KEC 住址" : "住址待核實"));
+  if (meta.needAddr && meta.effectiveAddr) {
+    parts.push(meta.effectiveAddr === "yfspc" ? "KEC 住址 (+1)" : (meta.effectiveAddr === "outside" ? "非 KEC 住址" : "住址待核實"));
   }
   if (meta.needAge && a.ageGroup) {
     parts.push(a.ageGroup === "cap" ? "<18 歲 CAP" : (a.ageGroup === "pgt" ? "≥65 歲 PGT" : "18–64 歲成人"));
@@ -4588,45 +4674,60 @@ function formatHistoryCardSummary(a, ctx, meta) {
 function setHistoryField(field, val) {
   if (!assignState || assignState.picking || assignState.step !== "historyCard") return;
   const a = assignState.ans, ctx = assignState.ctx;
+  const addrLocked = !!(ctx.isAddrKec || ctx.isAddrNonKec);
   if (field === "opdMode") {
-    if (ctx.isNewToMHS || ctx.isKH28d || ctx.isExactKhpc1y || ctx.isExactKec1y) return;
+    if (ctx.isNewToMHS || ctx.isKH28d || ctx.isExactKhpc1y || ctx.isExactKec1y || ctx.isSlpcKhpc2y || ctx.isSlpcKec2y || ctx.isSlpcNoOpd2y) return;
     a._histOpd = val;
     a.switchToTier2 = false;
     a.khpcKccKeep = false;
     if (val === "khpc_1y") {
-      a.opdFu = "khpc"; a.khpc2y = "no"; delete a.address;
+      a.opdFu = "khpc"; a.khpc2y = "no"; if (!addrLocked) delete a.address;
       if (!ctx.isCapPreset) delete a.ageGroup;
       if (ctx.isSLPC) { delete a._histInpt; delete a.kpou1y; a.within14 = "no"; }
     } else if (val === "khpc_2y") {
-      a.opdFu = "none"; a.khpc2y = "yes"; delete a.address;
+      a.opdFu = "none"; a.khpc2y = "yes"; if (!addrLocked) delete a.address;
       if (!ctx.isCapPreset) delete a.ageGroup;
       if (ctx.isSLPC) { delete a._histInpt; delete a.kpou1y; a.within14 = "no"; }
     } else if (val === "kec") {
-      a.opdFu = "kec"; a.khpc2y = "no"; delete a.address;
+      a.opdFu = "kec"; a.khpc2y = "no"; if (!addrLocked) delete a.address;
     } else if (val === "other_opd") {
-      a.opdFu = "other_opd"; a.khpc2y = "no"; delete a.address;
+      a.opdFu = "other_opd"; a.khpc2y = "no"; if (!addrLocked) delete a.address;
     } else if (val === "none") {
       a.opdFu = "none"; a.khpc2y = "no";
+      if (ctx.isAddrKec) a.address = "yfspc";
+      else if (ctx.isAddrNonKec) a.address = "outside";
     }
   } else if (field === "inpt") {
     if (ctx.isNewToMHS) return;
+    if (val === "yes_14" && ctx.isDefaultOver1y) return;
     a._histInpt = val;
     a.switchToTier2 = false;
     if (val === "yes_14") {
       a.kpou1y = "yes"; a.within14 = "yes";
-      if (!ctx.isCapPreset) delete a.ageGroup;
+      if (!ctx.isCapPreset) { delete a.ageGroup; a.ageMismatchOverride = false; }
     } else if (val === "yes_over14") {
       a.kpou1y = "yes"; a.within14 = "no";
-      if (!ctx.isCapPreset) delete a.ageGroup;
+      if (!ctx.isCapPreset) { delete a.ageGroup; a.ageMismatchOverride = false; }
     } else if (val === "no_kpou") {
       a.kpou1y = "no"; a.within14 = "no";
-      if (ctx.isSLPC && !a.slpcArrivedToday) delete a.address;
+      if (ctx.isSLPC && !a.slpcArrivedToday && !addrLocked) delete a.address;
     }
   } else if (field === "address") {
+    if (addrLocked) return;
     a.address = val;
   } else if (field === "ageGroup") {
     if (ctx.isCapPreset) return;
+    if (val === "cap" && ctx.isAdultPreset && a.ageGroup !== "cap") {
+      openAdultCapMismatchModal(() => {
+        a.ageGroup = "cap";
+        a.ageMismatchOverride = true;
+        saveSessionProgress();
+        renderAssign();
+      });
+      return;
+    }
     a.ageGroup = val;
+    if (val !== "cap") a.ageMismatchOverride = false;
   }
   saveSessionProgress();
   renderAssign();
@@ -4647,10 +4748,16 @@ function submitHistoryCard() {
     within14: ctx.isSLPC ? "no" : (meta.inptVal === "yes_14" ? "yes" : "no"),
     switchToTier2: false
   };
-  if (meta.needAddr) extra.address = a.address;
+  if (meta.needAddr) extra.address = meta.effectiveAddr;
   else extra.address = undefined;
-  if (ctx.isCapPreset) extra.ageGroup = "cap";
-  else if (meta.needAge) extra.ageGroup = a.ageGroup;
+  if (ctx.isCapPreset) { extra.ageGroup = "cap"; extra.ageMismatchOverride = false; }
+  else if (meta.needAge) {
+    extra.ageGroup = a.ageGroup;
+    extra.ageMismatchOverride = !!(a.ageGroup === "cap" && a.ageMismatchOverride);
+    if (extra.ageMismatchOverride) extra.auditTriggered = true;
+  } else {
+    extra.ageMismatchOverride = false;
+  }
 
   const lbl = formatHistoryCardSummary(a, ctx, meta);
 
@@ -4941,7 +5048,7 @@ function buildAssignTreeSvg(r) {
   const ns = id => active.has(id) ? `style="animation-delay:${(nodeAt[id] || 0).toFixed(2)}s;animation-fill-mode:both"` : "";
 
   const statTxt = escapeHtml(`Legal: ${a.legalStatus || "-"} ｜ CD: ${formatCd(a.cdStatus)} ｜ SCS: ${a.scsStatus || "-"}`);
-  const t1Sub = a.khpc2y === "yes" ? "1–2 年前 KHPC 優先" : "1 年內 KHPC 優先";
+  const t1Sub = assignState.ctx && assignState.ctx.isSlpcKhpc2y ? "SLPC 24 個月內 KHPC 優先" : (a.khpc2y === "yes" ? "1–2 年前 KHPC 優先" : "1 年內 KHPC 優先");
   const t1DocSub = r.coverInfo ? "OPD Remark 代收生效" : "門診醫生直接編配";
   const t2DocSub = (a.within14 === "yes" ? "≤14日 不佔 Rota" : "&gt;14日 佔 Rota") + "・無 Remark";
   const t3DocSub = a.slpcDeferPool
@@ -4949,7 +5056,7 @@ function buildAssignTreeSvg(r) {
     : escapeHtml(a.ageGroup === "cap"
       ? `${CAP_PUBLIC_ROTA_TEAMS.join("/")} Rota`
       : (a.ageGroup === "pgt" ? `${PGT_PUBLIC_ROTA_TEAMS.join("/")} Rota` : `成人 GA Rota (${ADULT_PUBLIC_ROTA_TEAMS.join("/")})`));
-  const p1Txt = a.slpcDeferPool ? (r.addOne ? "KEC 門診 → Team 加 1（組別待抵達當天）" : "待病人抵達當天確認年齡及住址 +1") : (r.addOne ? "KEC 門診／住址 → Team 加 1" : (r.tier === 1 ? "KHPC 門診優先 → 不加 1" : (a.khpcKccKeep ? "原屬 KHPC 門診（維持 KCC）→ 不加 1" : "非 KEC → 不加 1")));
+  const p1Txt = a.slpcDeferPool ? (r.addOne ? "KEC 門診／住址 → Team 加 1（組別待抵達當天）" : (a.address === "outside" ? "非 KEC 住址 → 不加 1（組別待抵達當天）" : "待病人抵達當天確認年齡及住址 +1")) : (r.addOne ? "KEC 門診／住址 → Team 加 1" : (r.tier === 1 ? "KHPC 門診優先 → 不加 1" : (a.khpcKccKeep ? "原屬 KHPC 門診（維持 KCC）→ 不加 1" : "非 KEC → 不加 1")));
   let lvTitle = "第 3 層公海 Rota：時間表 / Off-Rota 核對", lvSub = "暫未選定具體醫生（確定 Rota 時請核對時間表）";
   if (a.slpcDeferPool) { lvTitle = "SLPC 預約階段：免查 Off-Rota"; lvSub = "待病人抵達當天再按時間表及公海 Rota 核對"; }
   else if (r.skipLeaveByKhpc) { lvTitle = "第 1 層 KHPC 門診：免查 Off-Rota"; lvSub = "即使門診醫生休假亦固定編給門診／代收醫生"; }
@@ -5057,8 +5164,9 @@ function renderAssign() {
 
   if (assignState.step === "caseStatus") {
     const isF12Locked = !!(ctx.isCD || a.legalStatus === "F12");
-    const singleRowNew = !!ctx.isNewToMHS;
-    const singleRowF12 = !!ctx.isCD;
+    const lockScsCC = !!(ctx.isNewToMHS && !ctx.isSLPC);
+    const singleRowNew = !!(ctx.isNewToMHS && !ctx.isSLPC);
+    const singleRowScs = !!(ctx.isCD || (ctx.isSLPC && ctx.isNewToMHS));
     const ready = !!(a.legalStatus && a.cdStatus && a.scsStatus);
     const missing = [];
     if (!a.legalStatus) missing.push("Legal Status");
@@ -5069,7 +5177,7 @@ function renderAssign() {
 
     if (!ctx.isNewToMHS && !ctx.isCD && !ctx.isSLPC) {
       h += `<button type="button" class="cs-quick-btn" id="csQuickNormalBtn" onclick="applyCaseStatusQuickPreset('Vol','non_cd','CC')"><span>⚡ 一般自願無暴力（Vol・Non-CD・CC）</span><small>一鍵下一步 →</small></button>`;
-    } else if (ctx.isSLPC) {
+    } else if (ctx.isSLPC && !ctx.isNewToMHS) {
       h += `<button type="button" class="cs-quick-btn" id="csQuickSlpcBtn" onclick="applyCaseStatusQuickPreset('F7','non_cd','CC')"><span>⚡ SLPC 常見組合（F7・Non-CD・CC）</span><small>一鍵下一步 →</small></button>`;
     }
 
@@ -5108,20 +5216,21 @@ function renderAssign() {
     h += `</div>`;
 
     /* Row 3: SCS Status */
-    h += `<div class="cs-group"><div class="cs-lbl"><span>3. SCS Status（暴力傾向評估）</span><span class="cs-hint">${singleRowF12 ? "點選即自動下一步" : "IC 個案部分 JT 醫生不可收治"}</span></div>`;
-    if (ctx.isNewToMHS) {
+    const scsHint = singleRowScs ? (ctx.isSLPC ? "SLPC 實證病人須人工評估暴力風險・點選即自動下一步" : "點選即自動下一步") : "IC 個案部分 JT 醫生不可收治";
+    h += `<div class="cs-group"><div class="cs-lbl"><span>3. SCS Status（暴力傾向評估）</span><span class="cs-hint">${escapeHtml(scsHint)}</span></div>`;
+    if (lockScsCC) {
       h += `<div class="cs-locked ok">🔒 CC — Conventional Care（New to MHS 已自動鎖定）</div>`;
     } else {
-      const autoScs = singleRowF12 ? "true" : "false";
+      const autoScs = singleRowScs ? "true" : "false";
       h += `<div class="cs-pills">
-        <button type="button" class="cs-pill${a.scsStatus === "CC" ? " sel-ok" : ""}" onclick="setCaseStatusField('scsStatus','CC',${autoScs})">CC<small>無暴力紀錄</small></button>
-        <button type="button" class="cs-pill${a.scsStatus === "SC" ? " sel-warn" : ""}" onclick="setCaseStatusField('scsStatus','SC',${autoScs})">SC<small>有暴力紀錄</small></button>
-        <button type="button" class="cs-pill${a.scsStatus === "IC" ? " sel-bad" : ""}" onclick="setCaseStatusField('scsStatus','IC',${autoScs})">IC<small>嚴重暴力（JT ✗）</small></button>
+        <button type="button" id="csScsCcBtn" class="cs-pill${a.scsStatus === "CC" ? " sel-ok" : ""}" onclick="setCaseStatusField('scsStatus','CC',${autoScs})">CC<small>無暴力紀錄</small></button>
+        <button type="button" id="csScsScBtn" class="cs-pill${a.scsStatus === "SC" ? " sel-warn" : ""}" onclick="setCaseStatusField('scsStatus','SC',${autoScs})">SC<small>有暴力紀錄</small></button>
+        <button type="button" id="csScsIcBtn" class="cs-pill${a.scsStatus === "IC" ? " sel-bad" : ""}" onclick="setCaseStatusField('scsStatus','IC',${autoScs})">IC<small>嚴重暴力（JT ✗）</small></button>
       </div>`;
     }
     h += `</div>`;
 
-    if (!singleRowNew && !singleRowF12) {
+    if (!singleRowNew && !singleRowScs) {
       const btnText = ready
         ? `下一步（${a.legalStatus}｜${formatCd(a.cdStatus)}｜${a.scsStatus}）→`
         : `請先選擇：${missing.join("、")}`;
@@ -5153,6 +5262,12 @@ function renderAssign() {
       h += `<div class="cs-locked ok">🔒 KHPC（1 年內 — 已由 Part 1 承接，KCC 優先・不加 1）</div>`;
     } else if (ctx.isExactKec1y) {
       h += `<div class="cs-locked">🔒 九龍東門診（1 年內 — 已由 Part 1 承接，Team Code +1）</div>`;
+    } else if (ctx.isSlpcKhpc2y) {
+      h += `<div class="cs-locked ok">🔒 KHPC（24 個月內覆診 — 已由 Part 1 SLPC 承接，KCC 優先・不加 1）</div>`;
+    } else if (ctx.isSlpcKec2y) {
+      h += `<div class="cs-locked">🔒 九龍東門診（24 個月內覆診 — 已由 Part 1 SLPC 承接，Team Code +1）</div>`;
+    } else if (ctx.isSlpcNoOpd2y) {
+      h += `<div class="cs-locked">🔒 逾 2 年無門診覆診（已由 Part 1 SLPC 承接，無有效門診）</div>`;
     } else if (ctx.isKccKecOpd) {
       h += `<div class="cs-pills two">
         <button type="button" class="cs-pill${meta.opdMode === "khpc_1y" ? " sel-ok" : ""}" onclick="setHistoryField('opdMode','khpc_1y')">KHPC（1 年內）<small>KCC 優先・不加 1</small></button>
@@ -5178,7 +5293,8 @@ function renderAssign() {
     if (meta.inptLocked) {
       h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 過去 1 年 KPOU 留院史</span><span class="cs-hint">全新症直接入公海</span></div><div class="cs-locked ok">🔒 一年內無 KPOU 留院（進入第 3 層公海 Rota）</div></div>`;
     } else if (meta.needInpt) {
-      h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 過去 1 年曾否於 KPOU 留院？</span><span class="cs-hint">${ctx.isSLPC ? "SLPC 免問 14 日（佔 Rota）" : "≤14 日不佔 Rota；>14 日／無留院佔 Rota"}</span></div>`;
+      const inptHint = ctx.isSLPC ? "SLPC 免問 14 日（佔 Rota）" : (meta.disableWithin14 ? "Part 1 已確認 ≥29 日無出院，已封鎖 14 日內選項" : "≤14 日不佔 Rota；>14 日／無留院佔 Rota");
+      h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 過去 1 年曾否於 KPOU 留院？</span><span class="cs-hint">${escapeHtml(inptHint)}</span></div>`;
       if (ctx.isKH28d) {
         h += `<div class="cs-pills two">
           <button type="button" class="cs-pill${meta.inptVal === "yes_14" ? " sel-ok" : ""}" onclick="setHistoryField('inpt','yes_14')">14 日內再入院<small>編回舊醫生・不佔 Rota</small></button>
@@ -5191,9 +5307,9 @@ function renderAssign() {
         </div>`;
       } else {
         h += `<div class="cs-pills">
-          <button type="button" class="cs-pill${meta.inptVal === "yes_14" ? " sel-ok" : ""}" onclick="setHistoryField('inpt','yes_14')">14 日內出院<small>不佔 Rota</small></button>
-          <button type="button" class="cs-pill${meta.inptVal === "yes_over14" ? " sel" : ""}" onclick="setHistoryField('inpt','yes_over14')">1 年內 &gt;14 日<small>佔 Rota</small></button>
-          <button type="button" class="cs-pill${meta.inptVal === "no_kpou" ? " sel-warn" : ""}" onclick="setHistoryField('inpt','no_kpou')">無留院紀錄<small>佔 Rota</small></button>
+          <button type="button" id="hcInpt14Btn" class="cs-pill${meta.inptVal === "yes_14" ? " sel-ok" : ""}" onclick="setHistoryField('inpt','yes_14')" ${meta.disableWithin14 ? "disabled" : ""}>14 日內出院<small>${meta.disableWithin14 ? "已過 28 日規則（封鎖）" : "不佔 Rota"}</small></button>
+          <button type="button" id="hcInptOver14Btn" class="cs-pill${meta.inptVal === "yes_over14" ? " sel" : ""}" onclick="setHistoryField('inpt','yes_over14')">${meta.disableWithin14 ? "29 日–1 年內出院" : "1 年內 &gt;14 日"}<small>佔 Rota</small></button>
+          <button type="button" id="hcInptNoneBtn" class="cs-pill${meta.inptVal === "no_kpou" ? " sel-warn" : ""}" onclick="setHistoryField('inpt','no_kpou')">無留院紀錄<small>佔 Rota</small></button>
         </div>`;
       }
       if (meta.isCaseB) {
@@ -5204,25 +5320,34 @@ function renderAssign() {
 
     /* Row 3: KEC Address +1 (Dynamically revealed ONLY when opdMode === "none" and needed) */
     if (meta.needAddr) {
-      h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 住址是否屬 KEC／九龍東聯網範圍？</span><span class="cs-hint">無有效門診時按住址判 +1</span></div>
-        <div class="cs-area-note">📍 KEC 範圍：${escapeHtml(YFSPC_AREAS)}</div>
+      h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 住址是否屬 KEC／九龍東聯網範圍？</span><span class="cs-hint">${meta.addrLocked ? "已由 Part 1 SLPC 居住地區承接" : "無有效門診時按住址判 +1"}</span></div>`;
+      if (ctx.isAddrKec) {
+        h += `<div class="cs-locked">🔒 觀塘區及將軍澳（KEC 範圍 — 已由 Part 1 SLPC 承接，Team Code +1）</div>`;
+      } else if (ctx.isAddrNonKec) {
+        h += `<div class="cs-locked ok">🔒 九龍城區／油尖旺南（非 KEC — 已由 Part 1 SLPC 承接，不加 1）</div>`;
+      } else {
+        h += `<div class="cs-area-note">📍 KEC 範圍：${escapeHtml(YFSPC_AREAS)}</div>
         <div class="cs-pills">
           <button type="button" class="cs-pill${a.address === "yfspc" ? " sel-warn" : ""}" onclick="setHistoryField('address','yfspc')">是（KEC）<small>Team Code +1</small></button>
           <button type="button" class="cs-pill${a.address === "outside" ? " sel-ok" : ""}" onclick="setHistoryField('address','outside')">否（非 KEC）<small>不加 1</small></button>
           <button type="button" class="cs-pill${a.address === "unknown" ? " sel" : ""}" onclick="setHistoryField('address','unknown')">暫未知／無固定<small>先不加 1</small></button>
-        </div>
-      </div>`;
+        </div>`;
+      }
+      h += `</div>`;
     }
 
     /* Row 4: Age Group (Dynamically revealed ONLY when entering Public Rota and not CAP-preset/SLPC-deferred) */
     if (meta.isPool && ctx.isCapPreset && !meta.isSlpcDeferPool) {
       h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 年齡組別（公海 Rota）</span><span class="cs-hint">已由來源醫院承接</span></div><div class="cs-locked">🔒 18 歲以下（預設 ${escapeHtml(capTxt)} 公海 Rota）</div></div>`;
     } else if (meta.needAge) {
-      h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 病人年齡組別（公海 Rota 分組）</span><span class="cs-hint">決定公海輪候組別</span></div>
+      const ageRowHint = ctx.isAdultPreset ? "Part 1 已選 ≥18 歲（點 <18 歲將彈出確認提醒）" : "決定公海輪候組別";
+      const capBtnCls = a.ageGroup === "cap" ? (ctx.isAdultPreset ? " sel-bad" : " sel") : "";
+      const capBtnSub = ctx.isAdultPreset ? (a.ageGroup === "cap" ? `${capTxt}・已覆寫確認` : `${capTxt}（收症 ≥18 歲）`) : capTxt;
+      h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 病人年齡組別（公海 Rota 分組）</span><span class="cs-hint">${escapeHtml(ageRowHint)}</span></div>
         <div class="cs-pills">
-          <button type="button" class="cs-pill${a.ageGroup === "cap" ? " sel" : ""}" onclick="setHistoryField('ageGroup','cap')">&lt; 18 歲<small>${escapeHtml(capTxt)}</small></button>
-          <button type="button" class="cs-pill${a.ageGroup === "adult" ? " sel-ok" : ""}" onclick="setHistoryField('ageGroup','adult')">18–64 歲<small>${escapeHtml(adTxt)} 成人</small></button>
-          <button type="button" class="cs-pill${a.ageGroup === "pgt" ? " sel-warn" : ""}" onclick="setHistoryField('ageGroup','pgt')">≥ 65 歲<small>${escapeHtml(pgtTxt)}</small></button>
+          <button type="button" id="hcAgeCapBtn" class="cs-pill${capBtnCls}" onclick="setHistoryField('ageGroup','cap')">&lt; 18 歲<small>${escapeHtml(capBtnSub)}</small></button>
+          <button type="button" id="hcAgeAdultBtn" class="cs-pill${a.ageGroup === "adult" ? " sel-ok" : ""}" onclick="setHistoryField('ageGroup','adult')">18–64 歲<small>${escapeHtml(adTxt)} 成人</small></button>
+          <button type="button" id="hcAgePgtBtn" class="cs-pill${a.ageGroup === "pgt" ? " sel-warn" : ""}" onclick="setHistoryField('ageGroup','pgt')">≥ 65 歲<small>${escapeHtml(pgtTxt)}</small></button>
         </div>
       </div>`;
     }
@@ -5282,14 +5407,14 @@ function renderAssign() {
 
   if (assignState.step === "nurseSelect") {
     const r = computeAssignResult();
-    const baseTeam = extractBaseTeamFromDisplay(r.teamDisplay);
-    const pool = baseTeam ? getAgePoolOfTeam(baseTeam) : (a.ageGroup || "adult");
-    const plan = getNursePriorityGroups({isIcCd:(a.scsStatus === "IC" || a.cdStatus === "cd"), isCap:pool === "cap", isPgt:pool === "pgt"});
+    const nFlags = resolveNurseRuleFlags(assignState, r);
+    const plan = getNursePriorityGroups({isIcCd:nFlags.isIcCd, isCap:nFlags.isCap, isPgt:nFlags.isPgt});
     const wd = getWardIntakeSchedule();
     const pn = a._pendingNurseId ? NURSE_BY_ID[a._pendingNurseId] : null;
     h += `<span class="tag">ASSIGN STEP ${String(assignState.trail.length + 1).padStart(2, "0")}</span><div class="q">請選擇病房專責護士（Primary Nurse）：</div>
     <div id="nurseWardDutyBar" class="ward-duty-bar ${wd.is10eDuty ? "duty-10e" : "duty-10d"}" style="margin:6px 0 8px"><span class="wd-tag">🏥 10E／10D 收症日：${escapeHtml(wd.dutyWard)} 值日（${wd.effMonth}/${wd.effDay} ${escapeHtml(wd.parityLabel)}）</span><br>${escapeHtml(wd.actionText)}</div>
     <div class="detail">${escapeHtml(plan.summary)}</div>`;
+    if (nFlags.isCap && nFlags.pool !== "cap") h += `<div class="ar-alert">⚠️ <b>18 歲以下（CAP）護士安全門檻維持</b>：雖所選主診醫生屬非 CAP 組別，專責護士仍嚴格維持「CAP PRCC 優先＋滿 5 年年資」規則。</div>`;
     if (assignState.skippedNurses.length) h += `<div class="ar-alert">↪️ 已跳過 48 小時內無當值或放長假 Off-Rota 之同事，請選擇下一位合資格護士。</div>`;
     if (pn) {
       h += `<div class="inline-confirm-bar" id="nurseInlineConfirm">
@@ -5345,6 +5470,7 @@ function renderAssign() {
     if (a.slpcDeferPool) h += `<div class="ar-alert">📅 <b>SLPC 預約提示</b>：本個案入第 3 層公海 Rota，醫生（含年齡組別／住址 +1）及專責護士均<b>待病人抵達當天再安排</b>。</div>`;
     else if (a.slpcDeferNurse) h += `<div class="ar-alert">📅 <b>SLPC 預約提示</b>：已鎖定主診醫生，專責護士<b>待病人抵達當天再安排</b>。</div>`;
     if (r.coverInfo) h += `<div class="ar-alert">↪ <b>KHPC OPD Remark 代收生效</b>：${escapeHtml(r.coverInfo.note)}</div>`;
+    if (a.ageMismatchOverride) h += `<div class="ar-alert danger">⚠️ <b>年齡組別覆寫警告</b>：Part 1 收症原選 18 歲或以上，但編症已人工確認編入 &lt;18 歲 CAP，請再核對出生日期及收症準則（特別是 KWH／QEH 分流差異）。</div>`;
     if (a.auditTriggered) h += `<div class="ar-alert">⚠️ <b>罕見情況已人工審查</b>：請同時於 CMS 核對主診醫生及門診交接紀錄。</div>`;
     if (a.jtOverride) h += `<div class="ar-alert danger">⚠️ <b>人工覆核警告</b>：已強制確認由 JT 醫生收症，請再核對病房 Rota Remark 及上級指示。</div>`;
     if (a.selectedDoc && a.selectedDoc.nonPoolOverride) h += `<div class="ar-alert">⚠️ <b>非本組公海指定提示</b>：已於公海階段人工指定全院醫生，請核對相關指示。</div>`;
@@ -6821,7 +6947,7 @@ function runKpouSelfTestSuite() {
     });
 
     test("v2.5.1 修正驗收：手機不跳頂、QEH 承接補齊、門診免重問、兩年保養提示精準化與 SVG 橢圓零懸空", () => {
-      assertEq(ROSTER_META.version, "v2.5.1", "ROSTER_META.version 須升至 v2.5.1");
+      assert(ROSTER_META.version.startsWith("v2.5."), "ROSTER_META.version 須為 v2.5.x");
 
       // 1) render() only scrolls on explicit opts.scrollToTop (no scroll jump on pill tap)
       const renderSrc = String(render);
@@ -6873,6 +6999,156 @@ function runKpouSelfTestSuite() {
 
       // 6) Dead clinic token KCH_OPD removed cleanly
       assertEq(resolveClinicInfo("KCH_OPD"), null, "已清除未使用之 KCH_OPD token");
+    });
+
+    test("v2.5.2 批次 1 驗收：≥18 歲雙向承接彈窗防呆 (1B)、逾 28 日封鎖 14 日再入院 (2A) 與 <18 歲跨組維持 CAP 護士門檻 (L5)", () => {
+      assertEq(ROSTER_META.version, "v2.5.2", "ROSTER_META.version 須升至 v2.5.2");
+
+      // 1) L1: AE & IP >=18 emit age_18plus; <18 emits cap_*; PSY_OPD/SLPC/F12 do not emit age_18plus
+      const qehAdNew = evaluatePart1Admission({ source: "IP", isEmSpec: "NO", hospital: "QEH", ageGroup: "ADULT", hasHkid: "YES", mhsStatus: "NEW" });
+      assert(qehAdNew.ctxTags.includes("age_18plus") && !qehAdNew.ctxTags.includes("cap_under18"), "QEH 成人住院須寫入 age_18plus");
+      const aeAdKhpc = evaluatePart1Admission({ source: "AE", hospital: "QEH", ageGroup: "ADULT", hasHkid: "YES", mhsStatus: "KNOWN", within1Yr: "YES", clinic: "KHPC" });
+      assert(aeAdKhpc.ctxTags.includes("age_18plus"), "AE 成人門診舊症須寫入 age_18plus");
+      const bhAd = evaluatePart1Admission({ source: "IP", isEmSpec: "NO", hospital: "BH", ageGroup: "ADULT" });
+      assert(bhAd.ctxTags.includes("age_18plus"), "BH 成人住院須寫入 age_18plus");
+      const opdOnly = evaluatePart1Admission({ source: "PSY_OPD", clinic: "KHPC" });
+      assert(!opdOnly.ctxTags.includes("age_18plus"), "Psy OPD 未問年齡不應寫入 age_18plus");
+      const f12Only = evaluatePart1Admission({ source: "F12", f12Location: "KPOU" });
+      assert(!f12Only.ctxTags.includes("age_18plus"), "Form 12 未問年齡不應寫入 age_18plus");
+
+      // 2) L1 (1B): Clicking <18 CAP in historyCard or ageGroup when isAdultPreset triggers warning modal instead of silent selection
+      const origState = assignState, origSave = saveSessionProgress, origRender = renderAssign, origOpen = openAuditModal;
+      let modalCalls = 0, lastModalTitle = "", lastConfirmFn = null;
+      try {
+        saveSessionProgress = () => {};
+        renderAssign = () => {};
+        openAuditModal = (title, body, btns) => {
+          modalCalls++;
+          lastModalTitle = title;
+          lastConfirmFn = btns && btns[btns.length - 1] ? btns[btns.length - 1].onClick : null;
+        };
+        const adultCtx = detectAdmissionContextFromTags(new Set(["new_to_mhs", "age_18plus"]));
+        assert(adultCtx.isAdultPreset && !adultCtx.isCapPreset, "age_18plus 須解析為 isAdultPreset");
+        assignState = createInitialAssignState(adultCtx);
+        assignState.step = "historyCard";
+        setHistoryField("ageGroup", "cap");
+        assertEq(modalCalls, 1, "historyCard 點擊 <18 CAP 須彈出矛盾提醒視窗");
+        assert(lastModalTitle.includes("年齡組別矛盾提醒"), "彈窗標題須明確提示年齡矛盾");
+        assertEq(assignState.ans.ageGroup, undefined, "未確認前不可直接寫入 cap");
+        if (lastConfirmFn) lastConfirmFn();
+        assertEq(assignState.ans.ageGroup, "cap", "人工確認覆寫後應寫入 cap");
+        assertEq(assignState.ans.ageMismatchOverride, true, "人工覆寫須標記 ageMismatchOverride");
+
+        // Switching back to adult clears override flag
+        setHistoryField("ageGroup", "adult");
+        assertEq(assignState.ans.ageGroup, "adult");
+        assertEq(assignState.ans.ageMismatchOverride, false, "改選成人須清除覆寫標記");
+
+        // Independent ageGroup step also intercepts cap via 1B modal
+        assignState = createInitialAssignState(detectAdmissionContextFromTags(new Set(["age_18plus"])));
+        assignState.step = "ageGroup";
+        assignPick("cap", "18 歲以下", null);
+        assertEq(modalCalls, 2, "獨立 ageGroup 步驟點 <18 CAP 須彈出矛盾提醒視窗");
+      } finally {
+        assignState = origState; saveSessionProgress = origSave; renderAssign = origRender; openAuditModal = origOpen;
+      }
+
+      // 3) L2 (2A): default_over_1y disables yes_14 in meta, state reducer & rendered button
+      const defCtx = detectAdmissionContextFromTags(new Set(["default_over_1y", "age_18plus"]));
+      const defSt = createInitialAssignState(defCtx);
+      defSt.step = "historyCard";
+      const defMeta = getHistoryCardMeta(defSt.ans, defCtx);
+      assert(defMeta.disableWithin14, "default_over_1y 須標記 disableWithin14");
+      const origState2 = assignState, origSave2 = saveSessionProgress, origRender2 = renderAssign;
+      try {
+        saveSessionProgress = () => {}; renderAssign = () => {};
+        assignState = defSt;
+        setHistoryField("inpt", "yes_14");
+        assertEq(assignState.ans._histInpt, undefined, "default_over_1y 不可寫入 yes_14");
+        setHistoryField("inpt", "yes_over14");
+        assertEq(assignState.ans._histInpt, "yes_over14", "default_over_1y 應允許選 29 日–1 年內出院");
+      } finally {
+        assignState = origState2; saveSessionProgress = origSave2; renderAssign = origRender2;
+      }
+
+      // 4) L5: <18 CAP case assigned to non-pool Adult doctor still enforces CAP nurse rules (>=5y seniority)
+      const capCtx = detectAdmissionContextFromTags(new Set(["cap_kwh", "new_to_mhs"]));
+      const capSt = createInitialAssignState(capCtx);
+      Object.assign(capSt.ans, {
+        legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC",
+        selectedDoc: makeDocPayload(nonJtAdultDoc, null, false, true), leaveStatus: "on"
+      });
+      const nFlags = resolveNurseRuleFlags(capSt);
+      assertEq(nFlags.pool, "adult", "跨組醫生本身為成人組");
+      assertEq(nFlags.isCap, true, "因個案屬 CAP (<18 歲)，專責護士必須強制維持 isCap=true");
+      assertEq(nFlags.isPgt, false);
+      const refDate = hktDate(2026, 12, 9, 0, 0, 0);
+      const plan = getNursePriorityGroups({ isIcCd: nFlags.isIcCd, isCap: nFlags.isCap, isPgt: nFlags.isPgt }, refDate);
+      const allShown = plan.groups.reduce((acc, g) => acc.concat(g.nurses), []);
+      assert(allShown.every(n => isNurseSenior5Y(n, refDate)), "跨組指定成人醫生後，18 歲以下個案仍嚴禁出現未滿 5 年年資護士");
+    });
+
+    test("v2.5.2 批次 2 驗收：SLPC 精準承接（L3/L4）、方案 3B 地址策略與複合標籤安全疊加（L6）", () => {
+      // 1) L6: SLPC + New to MHS (KT_TKO) stacks F7 + Non-CD + no OPD/inpt + KEC address, while NEVER auto-locking SCS=CC
+      const rSlpcNewKec = evaluatePart1Admission({ source: "SLPC", hasHkid: "YES", mhsStatus: "NEW", slpcDistrict: "KT_TKO" });
+      assertEq(rSlpcNewKec.type, "KPOU");
+      assert(rSlpcNewKec.ctxTags.includes("slpc") && rSlpcNewKec.ctxTags.includes("new_to_mhs") && rSlpcNewKec.ctxTags.includes("addr_kec"), "SLPC New KT_TKO 標籤不完整");
+      const ctxSNK = detectAdmissionContextFromTags(new Set(rSlpcNewKec.ctxTags));
+      const stSNK = createInitialAssignState(ctxSNK);
+      assertEq(stSNK.ans.legalStatus, "F7", "SLPC + New 須鎖定 F7");
+      assertEq(stSNK.ans.cdStatus, "non_cd", "SLPC + New 須鎖定 Non-CD");
+      assertEq(stSNK.ans.scsStatus, undefined, "SLPC 實證病人絕不可自動鎖定 SCS=CC");
+      assertEq(stSNK.ans.address, "yfspc", "KT_TKO 須自動帶入 KEC 住址 (+1)");
+      const hmSNK = getHistoryCardMeta(stSNK.ans, ctxSNK);
+      assert(hmSNK.opdLocked && hmSNK.inptLocked && hmSNK.addrLocked && hmSNK.ready && hmSNK.isSlpcDeferPool, "SLPC New KT_TKO historyCard 應全鎖並直進 SLPC 公海預約");
+      // Verify arrived today skips address step!
+      let aSNK = applyAssignAction(stSNK, { type: "COMMIT_STEP", val: "done", label: "F7｜Non-CD｜IC", qText: "case", extra: { legalStatus: "F7", cdStatus: "non_cd", scsStatus: "IC" } });
+      let bSNK = applyAssignAction(aSNK.state, { type: "COMMIT_STEP", val: "done", label: "new", qText: "hist", extra: { opdFu: "none", khpc2y: "no", kpou1y: "no", address: "yfspc" } });
+      assertEq(bSNK.effect, "SLPC_POOL_MODAL");
+      let cDef = applyAssignAction(bSNK.state, { type: "SLPC_CONFIRM_DEFER_POOL" });
+      assert(computeAssignResultFromState(cDef.state).teamDisplay.includes("KEC +1"), "SLPC New KT_TKO 延後公海應保留 KEC +1 標註");
+      let cArr = applyAssignAction(bSNK.state, { type: "SLPC_ARRIVED_TODAY", mode: "pool" });
+      assertEq(cArr.state.step, "ageGroup");
+      let dArr = applyAssignAction(cArr.state, { type: "COMMIT_STEP", val: "adult", label: "成人", qText: "age" });
+      assertEq(dArr.state.step, "rotaDoc", "已承接 KT_TKO 住址，今日抵達選完年齡後應跳過 address 直進 rotaDoc");
+
+      // 2) 3B: SLPC New KLC -> addr_non_kec (outside); SLPC New SK (西貢區) -> NO addr tag (manual confirm in Part 3)
+      const rKlc = evaluatePart1Admission({ source: "SLPC", hasHkid: "YES", mhsStatus: "NEW", slpcDistrict: "KLC" });
+      assert(rKlc.ctxTags.includes("addr_non_kec") && !rKlc.ctxTags.includes("addr_kec"), "KLC 須寫入 addr_non_kec");
+      const stKlc = createInitialAssignState(detectAdmissionContextFromTags(new Set(rKlc.ctxTags)));
+      assertEq(stKlc.ans.address, "outside");
+
+      const rSk = evaluatePart1Admission({ source: "SLPC", hasHkid: "YES", mhsStatus: "NEW", slpcDistrict: "SK" });
+      assert(!rSk.ctxTags.includes("addr_kec") && !rSk.ctxTags.includes("addr_non_kec"), "方案 3B：西貢區不可自動寫入 addr_kec / addr_non_kec");
+      const ctxSk = detectAdmissionContextFromTags(new Set(rSk.ctxTags));
+      const stSk = createInitialAssignState(ctxSk);
+      assertEq(stSk.ans.address, undefined, "西貢區不預設 address");
+      const hmSk = getHistoryCardMeta(stSk.ans, ctxSk);
+      assert(!hmSk.addrLocked && !hmSk.needAddr && hmSk.ready, "SLPC New 西貢區未抵達前應延後住址，待抵達當天詢問");
+
+      // 3) L3: SLPC Known >2y no OPD (within2Yrs=NO) locks opdMode="none" so user cannot pick KHPC 1y/1-2y
+      const rSlpc2yNo = evaluatePart1Admission({ source: "SLPC", hasHkid: "YES", mhsStatus: "KNOWN", within2Yrs: "NO", slpcDistrict: "KT_TKO" });
+      assert(rSlpc2yNo.ctxTags.includes("slpc_no_opd_2y") && rSlpc2yNo.ctxTags.includes("addr_kec"), "SLPC >2y 無門診須寫入 slpc_no_opd_2y 與 addr_kec");
+      const ctxNo2 = detectAdmissionContextFromTags(new Set(rSlpc2yNo.ctxTags));
+      const stNo2 = createInitialAssignState(ctxNo2);
+      const hmNo2 = getHistoryCardMeta(stNo2.ans, ctxNo2);
+      assert(hmNo2.opdLocked && hmNo2.opdMode === "none" && hmNo2.needInpt && hmNo2.addrLocked, "SLPC >2y 應鎖定無門診並保留詢問 1 年內 KPOU 留院史");
+
+      // 4) L4: SLPC Known 24m KHPC locks KHPC & skips inpatient -> ready to khpcTeam; SLPC 24m YFSPC locks KEC +1
+      const rSlpcKhpc = evaluatePart1Admission({ source: "SLPC", hasHkid: "YES", mhsStatus: "KNOWN", within2Yrs: "YES", clinic: "KHPC" });
+      assert(rSlpcKhpc.ctxTags.includes("slpc_opd_khpc_2y"), "SLPC 24m KHPC 須寫入 slpc_opd_khpc_2y");
+      const ctxSKh = detectAdmissionContextFromTags(new Set(rSlpcKhpc.ctxTags));
+      const stSKh = createInitialAssignState(ctxSKh);
+      const hmSKh = getHistoryCardMeta(stSKh.ans, ctxSKh);
+      assert(hmSKh.opdLocked && hmSKh.opdMode === "khpc_1y" && !hmSKh.needInpt && hmSKh.ready, "SLPC 24m KHPC 應免問門診與留院史直進 khpcTeam");
+      assertEq(resolveNextAssignStep("historyCard", stSKh.ans, ctxSKh), "khpcTeam");
+
+      const rSlpcKec = evaluatePart1Admission({ source: "SLPC", hasHkid: "YES", mhsStatus: "KNOWN", within2Yrs: "YES", clinic: "YFSPC" });
+      assert(rSlpcKec.ctxTags.includes("slpc_opd_kec_2y"), "SLPC 24m YFSPC 須寫入 slpc_opd_kec_2y");
+      const ctxSKec = detectAdmissionContextFromTags(new Set(rSlpcKec.ctxTags));
+      const stSKec = createInitialAssignState(ctxSKec);
+      const hmSKec = getHistoryCardMeta(stSKec.ans, ctxSKec);
+      assert(hmSKec.opdLocked && hmSKec.opdMode === "kec" && hmSKec.needInpt && !hmSKec.needAddr, "SLPC 24m YFSPC 應鎖定九龍東門診 (+1) 並問 1 年內留院史");
     });
   });
 
