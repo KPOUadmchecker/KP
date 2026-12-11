@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" id="metaThemeColor" content="#0b0d10">
+<meta name="theme-color" id="metaThemeColor" content="#12151a">
 <!-- VERSIONING POLICY: 每次小更新只改 vX.Y.Z 第 3 個位（0–9）直至 9 再進位至第 2 個位；除非大更新事先向用家確認，否則不可直接跳動第 2 個位 -->
-<title>KPOU_Checker_core v0.8.4</title>
+<title>KPOU_Checker_core v0.8.5</title>
 <style>
 :root{--bg:#0b1120;--card:#111827;--p:#22d3ee;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;--t:#e2e8f0;--d:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -1844,6 +1844,155 @@ html[data-theme="light"] .modal-card,html[data-theme="light"] .tree-modal-card,h
 html[data-theme="light"] .theme-pref-toast{background:rgba(255,255,255,.94);color:#111318;border-color:rgba(15,23,42,.14);box-shadow:0 10px 28px rgba(15,23,42,.14),inset 0 1px 0 #ffffff}
 html[data-theme="light"] .theme-pref-toast .bc-ico{color:#059669}
 @media (prefers-reduced-motion: reduce){.theme-pref-toast{transition:none}}
+
+/* =====================================================================
+   v0.8.5 SCHEME 1: MATTE GRAPHITE DARK GREY x CHAMPAGNE GOLD AUDIT FRAME
+   3-Tier Matte Graphite (#12151a -> #1b1f27 -> #232832) | Zero White Fog
+   Champagne-Gold .ar-reason (#d4af37) | Warm-Orange .ar-alert (#fb923c)
+   Subtly Elevated Cool-Slate .path | Crisp Button No-Wrap Alignment
+   ===================================================================== */
+:root{
+  --fg-canvas:#12151a;
+  --fg-glass-main:linear-gradient(162deg,rgba(32,37,47,.88) 0%,rgba(26,30,38,.92) 56%,rgba(22,26,33,.95) 100%);
+  --fg-glass-elev:linear-gradient(162deg,rgba(41,47,59,.88) 0%,rgba(32,37,46,.93) 100%);
+  --fg-glass-soft:rgba(31,36,45,.82);
+  --fg-rim:rgba(255,255,255,.14);
+  --fg-rim-soft:rgba(255,255,255,.095);
+  --fg-rim-strong:rgba(255,255,255,.30);
+  --fg-spec-top:rgba(255,255,255,.24);
+  --fg-gold:#d4af37;
+  --fg-gold-bright:#f2d272;
+  --fg-gold-rim:rgba(212,175,55,.64);
+  --fg-alert-orange:#fb923c;
+  --fg-text:#f3f5f8;
+  --fg-muted:#a9b2c0;
+  --fg-dim:#7c8696
+}
+
+/* Tier 1: Matte Graphite Dark Grey Canvas (Lighter than #0b0d10, Zero Washed-Out Fog) */
+html,body{background-color:var(--fg-canvas);color:var(--fg-text)}
+body{background-image:radial-gradient(900px 420px at 50% -14%,rgba(226,232,240,.075),transparent 62%),radial-gradient(580px 360px at 88% 34%,rgba(56,189,248,.06),transparent 60%),radial-gradient(560px 340px at 14% 78%,rgba(52,211,153,.05),transparent 60%),linear-gradient(180deg,#151920 0%,#12151a 55%,#0f1217 100%)}
+.amb-orb{opacity:.24 !important;filter:blur(86px)}
+
+/* Tier 2: Matte Graphite Primary Shell (.hero-header, .card, .assign-wrap, Modals) */
+.hero-header,.card,.assign-wrap{background:var(--fg-glass-main);border-color:var(--fg-rim);backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);box-shadow:0 20px 54px rgba(0,0,0,.48),inset 0 1px 0 var(--fg-spec-top),inset 0 -1px 0 rgba(255,255,255,.04)}
+.assign-wrap{border-color:rgba(52,211,153,.32)}
+.hero-duty-pill{background:rgba(18,22,28,.72);border-color:var(--fg-rim-soft)}
+.hero-duty-pill.duty-10e{background:linear-gradient(90deg,rgba(16,185,129,.15),rgba(20,24,31,.82) 54%)}
+.hero-duty-pill.duty-10d{background:linear-gradient(90deg,rgba(56,189,248,.15),rgba(20,24,31,.82) 54%)}
+.modal-card,.tree-modal-card,.st-modal-card{background:linear-gradient(160deg,rgba(33,38,48,.94) 0%,rgba(21,25,32,.97) 100%);border-color:rgba(255,255,255,.17)}
+.theme-pref-toast{background:rgba(30,35,44,.94);border-color:rgba(255,255,255,.20)}
+
+/* Tier 3: Clearly Separated Inner Cards & Controls (#232832 Matte Graphite Elevation) */
+.detail,.done,.cs-area-note{background:var(--fg-glass-soft);border:1px solid var(--fg-rim-soft);color:var(--fg-muted);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.done b{color:#f3f5f8}
+.ctx-badge{background:rgba(38,44,56,.86);border:1px solid rgba(255,255,255,.16);color:#e2e8f0}
+.p1-ex-bar{background:rgba(24,28,36,.80);border-color:var(--fg-rim-soft)}
+.p1-ex-chip{background:rgba(37,43,54,.88);border-color:var(--fg-rim);color:#d5dce6}
+.cs-locked{background:rgba(32,37,47,.88);border-color:var(--fg-rim);color:#eef2f6}
+.cs-select,.qs-input,.leave-field input{background:rgba(20,24,31,.92);border-color:var(--fg-rim);color:#f3f5f8}
+.cs-select option{background:#1b1f27;color:#f3f5f8}
+.p1-src-card,.cs-pill,.btn,.doc-pick-btn,.opd-pick-btn{background:var(--fg-glass-elev);border-color:var(--fg-rim);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 14px rgba(0,0,0,.28);color:var(--fg-text)}
+@media (hover:hover) and (pointer:fine){.p1-src-card:hover,.cs-pill:hover:not(:disabled),.btn:hover,.doc-pick-btn:hover,.opd-pick-btn:hover{border-color:var(--fg-rim-strong);background:linear-gradient(162deg,rgba(52,59,74,.90),rgba(37,42,53,.95));box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 8px 20px rgba(0,0,0,.34)}}
+.ai-trace{background:linear-gradient(160deg,rgba(36,42,53,.90),rgba(27,31,40,.94));border-color:var(--fg-rim)}
+.p1-why-box,.tree-explain-box{background:linear-gradient(160deg,rgba(34,40,51,.92),rgba(25,29,38,.95));border-color:var(--fg-rim)}
+.p1-why-box.win,.tree-explain-box{background:linear-gradient(155deg,rgba(16,185,129,.14),rgba(26,31,39,.94) 55%);border-color:rgba(52,211,153,.38)}
+.p1-why-box.bad{background:linear-gradient(155deg,rgba(239,68,68,.14),rgba(26,31,39,.94) 55%);border-color:rgba(248,113,113,.40)}
+.rh{background:linear-gradient(162deg,rgba(37,43,54,.92),rgba(24,28,36,.96));border-color:var(--fg-rim)}
+.rh.KPOU{background:linear-gradient(162deg,rgba(16,185,129,.15),rgba(25,30,38,.96) 56%);border-color:rgba(52,211,153,.38)}
+.rh.KCH{background:linear-gradient(162deg,rgba(56,189,248,.15),rgba(25,30,38,.96) 56%);border-color:rgba(56,189,248,.38)}
+.rh.Refer{background:linear-gradient(162deg,rgba(239,68,68,.15),rgba(25,30,38,.96) 56%);border-color:rgba(248,113,113,.40)}
+.ar-box,.tc-card{background:linear-gradient(160deg,rgba(39,45,56,.90),rgba(28,33,42,.95));border-color:var(--fg-rim)}
+.ar-box.team-box,.tc-card.tc-team{background:linear-gradient(145deg,rgba(16,185,129,.20),rgba(28,33,42,.95) 58%)}
+.ar-box.stat-ok,.tc-card.tc-ok{background:linear-gradient(145deg,rgba(16,185,129,.15),rgba(28,33,42,.95) 58%)}
+.tc-card.tc-doc{background:linear-gradient(145deg,rgba(56,189,248,.16),rgba(28,33,42,.95) 58%)}
+.ar-box.nurse-box,.ar-box.stat-warn,.tc-card.tc-nurse,.tc-card.tc-warn{background:linear-gradient(145deg,rgba(245,158,11,.16),rgba(28,33,42,.95) 58%)}
+.ar-box.stat-bad,.tc-card.tc-bad{background:linear-gradient(145deg,rgba(239,68,68,.18),rgba(28,33,42,.95) 58%)}
+.quick-search-box,.roster-banner{background:rgba(27,31,40,.88);border-color:var(--fg-rim)}
+.copy-summary-btn,.back,.assign-mini,.ttool,.qs-clear{background:rgba(38,44,55,.86);border-color:var(--fg-rim);color:#e2e8f0}
+@media (hover:hover) and (pointer:fine){.copy-summary-btn:hover,.back:hover:not(:disabled),.assign-mini:hover,.ttool:hover{border-color:var(--fg-rim-strong);background:rgba(52,60,74,.94);color:#ffffff}}
+
+/* Warm Alert Orange for Warnings (.ar-alert) — Distinct from Champagne Gold Audit Card */
+.ar-alert{background:linear-gradient(145deg,rgba(251,146,60,.14),rgba(36,28,23,.90) 64%);border:1px solid rgba(251,146,60,.46);border-left:3px solid var(--fg-alert-orange);color:#ffedd5;box-shadow:inset 0 1px 0 rgba(254,215,170,.16)}
+.ar-alert .bc-ico{color:var(--fg-alert-orange)}
+.ar-alert b{color:#fed7aa}
+.ar-alert.danger{background:linear-gradient(145deg,rgba(248,113,113,.16),rgba(36,23,25,.92) 64%);border:1px solid rgba(248,113,113,.48);border-left:3px solid #f87171;color:#fecaca}
+.ar-alert.danger .bc-ico{color:#f87171}
+.ar-alert.danger b{color:#fecaca}
+
+/* Champagne-Gold Certified Clinical Audit Frame for 判定依據 (.ar-reason) */
+.ar-reason{
+  position:relative;
+  background:linear-gradient(158deg,rgba(212,175,55,.11) 0%,rgba(31,36,46,.94) 44%,rgba(24,28,36,.96) 100%);
+  border:1.25px solid var(--fg-gold-rim);
+  border-left:3.5px solid var(--fg-gold);
+  border-radius:12px;
+  padding:12px 14px;
+  margin:10px 0;
+  color:#eef2f6;
+  line-height:1.62;
+  box-shadow:0 10px 26px rgba(0,0,0,.32),0 0 18px rgba(212,175,55,.10),inset 0 1px 0 rgba(247,227,156,.34)
+}
+.ar-reason b{
+  color:var(--fg-gold-bright);
+  font-size:.84rem;
+  letter-spacing:.4px;
+  padding-bottom:6px;
+  margin-bottom:7px;
+  border-bottom:1px solid rgba(212,175,55,.26)
+}
+
+/* Subtly Elevated Cool-Slate Frame for 決策路徑 (.path) — No Gold, Clear Readability */
+.path{
+  background:linear-gradient(160deg,rgba(40,46,58,.88) 0%,rgba(28,33,42,.93) 100%);
+  border:1px solid rgba(148,163,184,.28);
+  border-left:3px solid rgba(125,211,252,.64);
+  border-radius:12px;
+  padding:12px 14px;
+  margin:10px 0;
+  color:#cbd5e1;
+  box-shadow:0 8px 22px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.16)
+}
+.path b{
+  color:#e0f2fe;
+  font-size:.82rem;
+  letter-spacing:.35px;
+  padding-bottom:5px;
+  margin-bottom:7px;
+  border-bottom:1px solid rgba(148,163,184,.20)
+}
+.path-steps .pq{color:#aeb8c7}
+.path-steps .pa{color:#f8fafc}
+.path-sum{border-top-color:rgba(148,163,184,.24);color:#7dd3fc;font-weight:700}
+
+/* Crisp Button Layout Polish (No Awkward 2-Line / 3-Line Wrapping in Assign Panel) */
+.assign-head{align-items:center}
+.assign-title{min-width:0;flex:1;line-height:1.35}
+.assign-mini{white-space:nowrap;flex-shrink:0;padding:6px 11px;line-height:1.2}
+.assign-foot-nav{align-items:stretch}
+.assign-foot-nav .back{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.3;padding:10px 12px}
+
+/* Light Theme Harmonization for v0.8.5 */
+html[data-theme="light"],html[data-theme="light"] body{background-color:#eef0f3;color:#111318}
+html[data-theme="light"] .hero-header,html[data-theme="light"] .card,html[data-theme="light"] .assign-wrap{background:var(--mb-glass-main);border-color:rgba(15,23,42,.10);box-shadow:0 12px 32px rgba(15,23,42,.06),inset 0 1px 0 #ffffff}
+html[data-theme="light"] .detail,html[data-theme="light"] .done,html[data-theme="light"] .cs-area-note{background:rgba(255,255,255,.78);border-color:rgba(15,23,42,.10);color:#4b525e}
+html[data-theme="light"] .done b{color:#111318}
+html[data-theme="light"] .ctx-badge{background:rgba(15,23,42,.05);border-color:rgba(15,23,42,.14);color:#1f2937}
+html[data-theme="light"] .p1-src-card,html[data-theme="light"] .cs-pill,html[data-theme="light"] .btn,html[data-theme="light"] .doc-pick-btn,html[data-theme="light"] .opd-pick-btn{background:var(--mb-glass-elev);border-color:rgba(15,23,42,.12);color:#111318;box-shadow:inset 0 1px 0 #ffffff,0 2px 8px rgba(15,23,42,.04)}
+@media (hover:hover) and (pointer:fine){html[data-theme="light"] .p1-src-card:hover,html[data-theme="light"] .cs-pill:hover:not(:disabled),html[data-theme="light"] .btn:hover,html[data-theme="light"] .doc-pick-btn:hover,html[data-theme="light"] .opd-pick-btn:hover{border-color:rgba(15,23,42,.26);background:#ffffff;box-shadow:0 6px 16px rgba(15,23,42,.08),inset 0 1px 0 #ffffff}}
+html[data-theme="light"] .copy-summary-btn,html[data-theme="light"] .back,html[data-theme="light"] .assign-mini,html[data-theme="light"] .ttool,html[data-theme="light"] .qs-clear{background:rgba(255,255,255,.88);border-color:rgba(15,23,42,.14);color:#374151}
+@media (hover:hover) and (pointer:fine){html[data-theme="light"] .copy-summary-btn:hover,html[data-theme="light"] .back:hover:not(:disabled),html[data-theme="light"] .assign-mini:hover,html[data-theme="light"] .ttool:hover{border-color:rgba(15,23,42,.30);background:#ffffff;color:#111318}}
+html[data-theme="light"] .ar-alert{background:#fff7ed;border-color:#fdba74;border-left:3px solid #ea580c;color:#9a3412;box-shadow:none}
+html[data-theme="light"] .ar-alert .bc-ico,html[data-theme="light"] .ar-alert b{color:#c2410c}
+html[data-theme="light"] .ar-alert.danger{background:#fef2f2;border-color:#fca5a5;border-left:3px solid #dc2626;color:#991b1b}
+html[data-theme="light"] .ar-alert.danger .bc-ico,html[data-theme="light"] .ar-alert.danger b{color:#dc2626}
+html[data-theme="light"] .ar-reason{background:linear-gradient(158deg,#fefce8 0%,#ffffff 56%);border:1.25px solid rgba(180,138,24,.55);border-left:3.5px solid #b8860b;color:#1f2937;box-shadow:0 6px 18px rgba(180,138,24,.09),inset 0 1px 0 #ffffff}
+html[data-theme="light"] .ar-reason b{color:#92680a;border-bottom-color:rgba(180,138,24,.24)}
+html[data-theme="light"] .path{background:linear-gradient(160deg,#ffffff 0%,#f4f7fb 100%);border:1px solid rgba(15,23,42,.14);border-left:3px solid #0284c7;color:#334155;box-shadow:0 4px 14px rgba(15,23,42,.06),inset 0 1px 0 #ffffff}
+html[data-theme="light"] .path b{color:#0f172a;border-bottom-color:rgba(15,23,42,.10)}
+html[data-theme="light"] .path-steps .pq{color:#64748b}
+html[data-theme="light"] .path-steps .pa{color:#0f172a}
+html[data-theme="light"] .path-sum{border-top-color:rgba(15,23,42,.12);color:#0369a1}
 </style>
 <!-- 早期錯誤守衛：攔截執行期異常並顯示於頁頂紅框，確保主程式永不靜默失效 -->
 <script>
@@ -1861,7 +2010,7 @@ html[data-theme="light"] .theme-pref-toast .bc-ico{color:#059669}
   var th = (saved === "light" || saved === "dark") ? saved : "dark";
   document.documentElement.setAttribute("data-theme", th);
   var metaTc = document.getElementById("metaThemeColor");
-  if (metaTc) metaTc.setAttribute("content", th === "light" ? "#eef0f3" : "#0b0d10");
+  if (metaTc) metaTc.setAttribute("content", th === "light" ? "#eef0f3" : "#12151a");
 })();
 window.__KPOU_EARLY_ERRORS = [];
 function __kpouFlushEarlyErrors() {
@@ -1932,7 +2081,7 @@ window.onerror = function(msg, src, line) {
     <div class="hero-top-row">
       <div class="hero-brand-stack">
         <div class="logo">KPOU admission checker</div>
-        <h1 id="appTitle" class="hero-title">Admission 簡易覆檢工具 v0.8.4</h1>
+        <h1 id="appTitle" class="hero-title">Admission 簡易覆檢工具 v0.8.5</h1>
       </div>
       <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleColorTheme()" aria-label="切換日間／夜間主題"><svg class="bc-ico" aria-hidden="true"><use href="#ico-sun"></use></svg><span>日間</span></button>
     </div>
@@ -2171,7 +2320,7 @@ function getPathStartPoint(d) {
 
 function syncThemeMetaColor(theme) {
   const metaTc = document.getElementById("metaThemeColor");
-  if (metaTc) metaTc.setAttribute("content", theme === "light" ? "#eef0f3" : "#0b0d10");
+  if (metaTc) metaTc.setAttribute("content", theme === "light" ? "#eef0f3" : "#12151a");
 }
 
 function showThemePrefToast(theme) {
@@ -4242,14 +4391,14 @@ function reset() {
    ========================================================= */
 /* =========================================================
    VERSIONING POLICY (MANDATORY):
-   - 格式：vX.Y.Z（目前基準：v0.8.4）
+   - 格式：vX.Y.Z（目前基準：v0.8.5）
    - 每次小更新只遞增第 3 個位（0→9）；第 3 個位達 9 再更新時進位至第 2 個位（例：v0.8.9 → v0.9.0；v0.9.9 → v1.0.0）。
    - 除非屬於大更新並已向用家確認，否則不可直接跳動第 2 個位。
    ========================================================= */
 const ROSTER_META = {
   moTableDate: "2026-07",
   rotaListDate: "10/8/2026",
-  version: "v0.8.4",
+  version: "v0.8.5",
   versionPolicy: {
     format: "vX.Y.Z",
     minorUpdateIncrements: "patch",
@@ -9045,7 +9194,7 @@ function renderAssign() {
     if (a.selectedDoc && a.selectedDoc.nonPoolOverride) h += `<div class="ar-alert">${bcIcon("ico-warn")}<span><b>非本組公海指定提示</b>：已於公海階段人工指定全院醫生，請核對相關指示。</span></div>`;
     if (r.capPgtWarn) h += `<div class="ar-alert">${bcIcon("ico-warn")}<span><b>提示</b>：CAP／PGT 暫未有 IC／CD 收症資格對照表，如屬 IC／CD case 請人工核對。</span></div>`;
     h += `<div class="ar-reason"><b>判定依據</b>${r.reasons.map((x, i) => `${i + 1}. ${escapeHtml(x)}`).join("<br>")}</div>`;
-    h += `<div class="navrow"><button type="button" class="back aback" onclick="assignBack()" ${assignState.hist.length ? "" : "disabled"}>上一步</button><button type="button" class="back back-warn" onclick="openLeaveModal('result')"><span class="bc-btn-lbl">${bcIcon("ico-cal")}<span>醫生放假檢查器</span></span></button><button type="button" class="back back-accent" onclick="resetAssign()" style="flex:1">重新編症（保留收症樹）</button></div>`;
+    h += `<div class="navrow assign-foot-nav"><button type="button" class="back aback" onclick="assignBack()" ${assignState.hist.length ? "" : "disabled"}>上一步</button><button type="button" class="back back-warn" onclick="openLeaveModal('result')"><span class="bc-btn-lbl">${bcIcon("ico-cal")}<span>醫生放假檢查器</span></span></button><button type="button" class="back back-accent" onclick="resetAssign()" style="flex:1 1 170px">重新編症（保留收症樹）</button></div>`;
     panel.innerHTML = h; return;
   }
 
@@ -12055,7 +12204,7 @@ function runKpouSelfTestSuite() {
     });
 
     test("v0.8.4 日夜模式喜好持久化驗收：無紀錄預設夜更（dark）、記住上次選擇（localStorage＋Cookie 雙重備援）、重開沿用與狀態列色同步", () => {
-      assertEq(ROSTER_META.version, "v0.8.4", "小更新須依規則只遞增第 3 位至 v0.8.4");
+      assert(/^v\d+\.\d+\.\d+$/.test(ROSTER_META.version), "ROSTER_META.version 須符合 vX.Y.Z 語意版號格式");
       const origTheme = getCurrentColorTheme();
       const origSaved = readSavedColorTheme();
       const clearAllThemeStore = () => {
@@ -12086,12 +12235,27 @@ function runKpouSelfTestSuite() {
         applyColorTheme("dark", true);
         assertEq(readSavedColorTheme(), "dark", "切換回夜更模式後須持久化儲存為 dark");
         assertEq(resolvePreferredColorTheme(), "dark", "下次使用須沿用夜更模式（dark）");
-        if (metaTc) assertEq(metaTc.getAttribute("content"), "#0b0d10", "夜更模式須同步更新 meta[name=theme-color]");
+        if (metaTc) assertEq(metaTc.getAttribute("content"), "#12151a", "夜更模式須同步更新 meta[name=theme-color]");
       } finally {
         clearAllThemeStore();
         if (origSaved) saveColorThemePreference(origSaved);
         applyColorTheme(origTheme, false);
       }
+    });
+
+    test("v0.8.5 驗收（方案 1 石墨磨砂深灰 × 香檳金判定依據框 × 暖橘警示區隔 × 輕提亮決策路徑）：明度分層、撞色防護、按鈕不折行與零未保護 :hover", () => {
+      assertEq(ROSTER_META.version, "v0.8.5", "小更新須依規則只遞增第 3 位至 v0.8.5");
+      const cssText = Array.from(document.querySelectorAll("style")).map(s => s.textContent || "").join("\n");
+      assert(cssText.includes("--fg-canvas:#12151a") && cssText.includes("rgba(32,37,47,.88)") && cssText.includes("rgba(41,47,59,.88)"), "須套用三階石墨磨砂深灰系統（#12151a → #1b1f27 → #232832）");
+      assert(cssText.includes("--fg-gold:#d4af37") && cssText.includes("border-left:3.5px solid var(--fg-gold)"), "判定依據（.ar-reason）須套用香檳金認證邊框");
+      assert(cssText.includes("--fg-alert-orange:#fb923c") && cssText.includes("border-left:3px solid var(--fg-alert-orange)"), "警示框（.ar-alert）須區隔為暖橘色避免與香檳金撞色");
+      assert(cssText.includes("border-left:3px solid rgba(125,211,252,.64)"), "決策路徑（.path）須維持非金色並適度提亮凸顯");
+      assert(cssText.includes(".assign-mini{white-space:nowrap;flex-shrink:0"), "重設編症按鈕須設定 white-space:nowrap 防止折行");
+      const ungated = cssText.split("\n").filter(ln => ln.includes(":hover") && !ln.includes("@media (hover:hover)"));
+      assertEq(ungated.length, 0, "v0.8.5 全站 CSS 不可有任何未封裝於 @media (hover:hover) 之 :hover 規則");
+      assert(!cssText.includes("16px 16px") && !cssText.includes("1px,transparent 1px"), "v0.8.5 全站 CSS 須維持零點陣底紋規範");
+      const sprite = document.getElementById("bcIconSprite");
+      assert(!!sprite && sprite.querySelectorAll('symbol[id^="ico-"]').length >= 29, "須完整保留全站 29 枚幾何雙色 SVG 圖標");
     });
   });
 
