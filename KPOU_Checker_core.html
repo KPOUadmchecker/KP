@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KPOU_Checker_core v0.9.3</title>
+<title>KPOU_Checker_core v0.9.4</title>
 <style>
 :root{--bg:#0b1120;--card:#111827;--p:#22d3ee;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;--t:#e2e8f0;--d:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -892,17 +892,10 @@ html[data-theme="light"] .p1-why-box.ai-ignited,html[data-theme="light"] .tree-e
 @media (prefers-reduced-motion: reduce){.ai-trace-bar-fill,.ai-trace.ai-trace-flash,.p1-why-box.ai-ignited,.tree-explain-box.ai-ignited,.p1-why-box.ai-ignited::after,.tree-explain-box.ai-ignited::after{animation:none !important}.tree-cards-wrap.tc-stage-pending .tc-card{opacity:1 !important;transform:none !important}}
 
 /* =====================================================================
-   v0.9.3 SCHEME 2: DUAL-CAMERA MACRO NODE TRACKING (Part 1 Admission Tree)
-   Smooth 1.24x Node Tracking -> 1.0x Pull-Back -> Settled Result Card Lock-In
+   v0.9.4 SCHEME 1 UNIFIED: TOP-DOWN NARRATIVE FLOW (Part 1 & Part 3 Aligned)
+   AI Ignition -> Smooth 1.0x Tree Draw -> Single-Direction Pan -> Result Lock-In
    ===================================================================== */
 @keyframes rhLockIn{0%{opacity:0;transform:translateY(12px) scale(.975)}65%{opacity:1;transform:translateY(-1px) scale(1.008)}100%{opacity:1;transform:none}}
-.svgcam.cam-tracking{transition:transform .52s cubic-bezier(.22,1,.36,1)}
-.svgbox.cam-active{border-color:rgba(56,189,248,.46);box-shadow:inset 0 1px 0 rgba(125,211,252,.22),0 0 28px rgba(56,189,248,.16)}
-html[data-theme="light"] .svgbox.cam-active{border-color:rgba(2,132,199,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.98),0 10px 28px rgba(2,132,199,.12)}
-.cam-hud-badge{position:absolute;top:12px;right:14px;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:99px;background:rgba(7,14,28,.76);border:1px solid rgba(56,189,248,.38);color:#7dd3fc;font-size:.64rem;font-weight:700;letter-spacing:.6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transform:translateY(-3px);transition:opacity .24s ease,transform .24s var(--bc-ease);pointer-events:none}
-.svgbox.cam-active .cam-hud-badge{opacity:1;transform:none}
-.cam-hud-dot{width:6px;height:6px;border-radius:50%;background:#38bdf8;box-shadow:0 0 8px #38bdf8;animation:livePulseBlue 1.4s ease-in-out infinite}
-html[data-theme="light"] .cam-hud-badge{background:rgba(255,255,255,.88);border-color:rgba(2,132,199,.36);color:#0369a1}
 .rh.rh-below-tree{margin:10px 0 10px}
 .rh.rh-stage-pending{opacity:0;transform:translateY(12px) scale(.975);pointer-events:none;animation:none !important}
 .rh.rh-stage-pending::before{animation:none !important;opacity:0 !important}
@@ -911,7 +904,7 @@ html[data-theme="light"] .cam-hud-badge{background:rgba(255,255,255,.88);border-
 .rh.rh-stage-instant{opacity:1;transform:none;animation:none !important;pointer-events:auto}
 .rh.rh-stage-instant::before{animation:none !important;opacity:.48}
 .a-halo.halo-draw{stroke-dasharray:100;stroke-dashoffset:100;animation:draw .45s ease forwards}
-@media (prefers-reduced-motion: reduce){.svgcam.cam-tracking{transition:none !important}.cam-hud-badge,.cam-hud-dot,.rh.rh-stage-reveal,.rh.rh-stage-reveal::before,.a-halo.halo-draw{animation:none !important}.rh.rh-stage-pending{opacity:1 !important;transform:none !important;pointer-events:auto !important}.a-halo.halo-draw{stroke-dashoffset:0 !important}}
+@media (prefers-reduced-motion: reduce){.rh.rh-stage-reveal,.rh.rh-stage-reveal::before,.a-halo.halo-draw{animation:none !important}.rh.rh-stage-pending{opacity:1 !important;transform:none !important;pointer-events:auto !important}.a-halo.halo-draw{stroke-dashoffset:0 !important}}
 </style>
 <!-- 早期錯誤守衛：攔截執行期異常並顯示於頁頂紅框，確保主程式永不靜默失效 -->
 <script>
@@ -982,7 +975,7 @@ window.onerror = function(msg, src, line) {
       <div class="logo">KPOU admission checker</div>
       <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleColorTheme()" aria-label="切換日間／夜間主題"><svg class="bc-ico" aria-hidden="true"><use href="#ico-sun"></use></svg><span>日間</span></button>
     </div>
-    <h1 id="appTitle" class="hero-title">Admission 簡易覆檢工具 v0.9.3</h1>
+    <h1 id="appTitle" class="hero-title">Admission 簡易覆檢工具 v0.9.4</h1>
     <div id="wardDutyBanner" class="ward-duty-bar hero-duty-pill"></div>
   </header>
   <div class="warn"><svg class="bc-ico" aria-hidden="true"><use href="#ico-info"></use></svg><span>僅供輔助覆檢，臨床決定請參照相關 Guidelines 及 CL notes</span></div>
@@ -1479,8 +1472,8 @@ function skipAiStream(boxEl) {
   if (boxEl.id === "treeModalExplainBox" && typeof revealTreeResultCardsNow === "function") {
     revealTreeResultCardsNow({ skipScroll: false });
   }
-  if (boxEl.id === "p1WhyBox" && typeof settlePart1CameraNow === "function") {
-    settlePart1CameraNow({ skipScroll: false, fastPullBack: true });
+  if (boxEl.id === "p1WhyBox" && typeof revealPart1ResultNow === "function") {
+    revealPart1ResultNow({ skipScroll: false });
   }
 }
 
@@ -2872,7 +2865,7 @@ function truncateSvgText(str, maxChars) {
   return s.slice(0, Math.max(4, maxChars - 1)) + "…";
 }
 
-/* Pure v0.9.3 Single-Source Vertical Mobile-First Rule Tree (Optical Fiber + Dual-Camera Keyframes) */
+/* Pure v0.9.4 Single-Source Vertical Mobile-First Rule Tree (Scheme 1 Top-Down Flow, Aligned w/ Part 3) */
 function buildPart1SourceTreeSvg(res, opts) {
   const instant = !!(opts && opts.instant);
   const startOffsetSec = (!instant && opts && typeof opts.startOffsetSec === "number" && opts.startOffsetSec > 0) ? opts.startOffsetSec : 0;
@@ -2888,15 +2881,13 @@ function buildPart1SourceTreeSvg(res, opts) {
     else if (s0 === "src_f12") srcKey = "F12";
   }
   const tree = PART1_SOURCE_TREES[srcKey] || PART1_SOURCE_TREES.AE;
-  const nodeById = {};
-  tree.nodes.forEach(n => { nodeById[n.id] = n; });
   const activeNodes = new Set(seq);
   const activeEdgePairs = new Set();
   for (let i = 0; i < seq.length - 1; i++) {
     activeEdgePairs.add(seq[i] + ":" + seq[i + 1]);
   }
 
-  const boxStep = 0.14, lineDraw = 0.44;
+  const boxStep = 0.12, lineDraw = 0.42;
   const nodeAt = {}, edgeAt = {};
   for (let i = 0; i < seq.length; i++) {
     if (i === 0) nodeAt[seq[i]] = startOffsetSec;
@@ -2909,13 +2900,6 @@ function buildPart1SourceTreeSvg(res, opts) {
   }
   const endId = seq.length ? seq[seq.length - 1] : "";
   const arriveAt = nodeAt[endId] != null ? nodeAt[endId] : startOffsetSec;
-  const keyframes = seq.map(id => {
-    const nd = nodeById[id];
-    if (!nd) return null;
-    const cx = nd.shape === "ellipse" ? nd.cx : (nd.x + nd.w / 2);
-    const cy = nd.shape === "ellipse" ? nd.cy : (nd.y + nd.h / 2);
-    return { id, cx, cy, atSec: nodeAt[id] != null ? nodeAt[id] : startOffsetSec, isEnd: !!nd.isEnd };
-  }).filter(Boolean);
 
   let activeEdgeIdx = 0;
   const portDots = [];
@@ -3015,25 +2999,10 @@ function buildPart1SourceTreeSvg(res, opts) {
     ${nodesHtml}
     ${portDots.join("")}
   </svg>`;
-  return { svg, arriveAt, sourceTitle: tree.title, treeW: tree.w, treeH: tree.h, keyframes };
+  return { svg, arriveAt, sourceTitle: tree.title };
 }
 
-/* Pure v0.9.3 Dual-Camera Macro Transform Calculator (Zero Void / Strictly Clamped Inside Stage) */
-function computeMacroCameraTransform(stageW, stageH, viewW, viewH, cx, cy, scale) {
-  const s = Math.max(1, Number(scale) || 1);
-  if (!(stageW > 0 && stageH > 0 && viewW > 0 && viewH > 0) || s <= 1) {
-    return { scale: 1, tx: 0, ty: 0 };
-  }
-  const px = (cx / viewW) * stageW;
-  const py = (cy / viewH) * stageH;
-  const rawTx = stageW / 2 - px * s;
-  const rawTy = stageH / 2 - py * s;
-  const tx = Math.min(0, Math.max(stageW * (1 - s), rawTx));
-  const ty = Math.min(0, Math.max(stageH * (1 - s), rawTy));
-  return { scale: s, tx: Math.round(tx * 10) / 10, ty: Math.round(ty * 10) / 10 };
-}
-
-function settlePart1CameraNow(opts) {
+function revealPart1ResultNow(opts) {
   if (typeof part1SettleFn === "function") {
     part1SettleFn(opts || {});
   }
@@ -3075,8 +3044,8 @@ function finishPart1Result(res, opts) {
     ? `<div class="p1-retention-note">★ 提示：${escapeHtml(ADMISSION_RULES.default2YrReminder)}</div>`
     : "";
 
-  /* Scheme 2 Timing: Tree & Dual-Camera Macro Tracking relay smoothly right after AI Trace ignition */
-  const treeStartSec = instant ? 0 : Math.max(1.05, (p1Trace.durationMs - 120) / 1000);
+  /* Scheme 1 Top-Down Flow (100% Aligned w/ Part 3): Tree overlaps AI completion by 0.20s at steady 1.0x */
+  const treeStartSec = instant ? 0 : Math.max(0.95, (p1Trace.durationMs - 200) / 1000);
   const builtSvg = buildPart1SourceTreeSvg(res, { instant, startOffsetSec: treeStartSec });
   const tbTitle = builtSvg.sourceTitle || "收症規則樹";
   const rhStageCls = instant ? "rh-stage-instant" : "rh-stage-pending";
@@ -3084,7 +3053,7 @@ function finishPart1Result(res, opts) {
   document.getElementById("app").innerHTML = `
   ${traceHtml}${whyBoxHtml}${retentionHtml}
   <div><span class="tree-hdr-pill" id="p1TreeTitle">${bcIcon("ico-tree")}<span>${escapeHtml(tbTitle)}</span></span></div>
-  <div class="svgbox" id="p1SvgBox"><span class="cam-hud-badge" aria-hidden="true"><span class="cam-hud-dot"></span><span>追焦掃描</span></span><div class="svgcam" id="svgcam">${builtSvg.svg}</div></div>
+  <div class="svgbox" id="p1SvgBox"><div class="svgcam" id="svgcam">${builtSvg.svg}</div></div>
   ${type === "KPOU" ? '<div class="kpou-hint" id="kpouHint">▲ 點擊 <b>KPOU</b> 進入編症檢查模式（支援滾輪／雙指縮放）</div>' : ""}
   <div class="rh rh-below-tree ${type} ${rhStageCls}" id="p1ResultCard"><div class="tag">RESULT</div><div class="rh-emblem">${bcIcon(emblemIco)}</div><div class="rt">${escapeHtml(title)}</div><div class="ts">${escapeHtml(ts)} HKT</div></div>
   <div id="assignPanel" class="assign-wrap" style="display:none"></div>
@@ -3116,7 +3085,7 @@ function finishPart1Result(res, opts) {
     app.scrollIntoView({ block: "start", behavior: "smooth" });
   }
 
-  let settled = false;
+  let revealed = false;
   let userTookControl = false;
 
   const isElComfortablyVisible = (el) => {
@@ -3126,108 +3095,74 @@ function finishPart1Result(res, opts) {
     return rect.top >= 18 && rect.bottom <= vh - 18;
   };
 
-  const applyMacroFocus = (cx, cy, scale) => {
-    if (!svgbox || !svgcam || settled || userTookControl) return;
-    const stageW = svgcam.clientWidth || (svgbox.clientWidth - 16);
-    const stageH = svgcam.clientHeight || (svgbox.clientHeight - 16);
-    const tf = computeMacroCameraTransform(stageW, stageH, builtSvg.treeW || 480, builtSvg.treeH || 480, cx, cy, scale);
-    svgbox.classList.add("cam-active");
-    svgcam.classList.add("cam-tracking");
-    svgcam.style.transformOrigin = "0 0";
-    svgcam.style.transform = `translate(${tf.tx}px,${tf.ty}px) scale(${tf.scale})`;
-  };
-
-  const settleNow = (sOpts) => {
-    if (settled) return;
-    settled = true;
-    const skipScroll = !!(sOpts && sOpts.skipScroll) || userTookControl;
-    const fastPullBack = !!(sOpts && sOpts.fastPullBack);
+  const revealResult = (rOpts) => {
+    if (revealed) return;
+    revealed = true;
+    const skipScroll = !!(rOpts && rOpts.skipScroll) || userTookControl;
     clearPart1CameraTracking();
 
-    if (svgbox) svgbox.classList.remove("cam-active");
-    if (svgcam) {
-      if (fastPullBack) {
-        svgcam.classList.remove("cam-tracking");
-        mapPanZoom.reset();
-        mapPanZoom.setEnabled(true);
-      } else {
-        svgcam.classList.add("cam-tracking");
-        svgcam.style.transform = "translate(0px,0px) scale(1)";
-        mapZoomUnlockTimer = setTimeout(() => {
-          mapZoomUnlockTimer = null;
-          if (svgcam) svgcam.classList.remove("cam-tracking");
-          mapPanZoom.reset();
-          mapPanZoom.setEnabled(true);
-        }, 440);
-      }
-    } else {
-      mapPanZoom.setEnabled(true);
-    }
-
+    mapPanZoom.setEnabled(true);
     if (type === "KPOU" && typeof activateKpouTrigger === "function") {
       activateKpouTrigger();
     }
 
-    if (rhCard && document.contains(rhCard) && rhCard.classList.contains("rh-stage-pending")) {
+    const releaseCard = () => {
+      if (!rhCard || !document.contains(rhCard) || !rhCard.classList.contains("rh-stage-pending")) return;
       rhCard.classList.remove("rh-stage-pending");
       void rhCard.offsetWidth;
       rhCard.classList.add("rh-stage-reveal");
-    }
+    };
 
     if (!skipScroll && rhCard && document.contains(rhCard) && !isElComfortablyVisible(rhCard)) {
-      const tScroll = setTimeout(() => {
-        if (!userTookControl && document.contains(rhCard) && !isElComfortablyVisible(rhCard)) {
-          try { rhCard.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
-        }
-      }, fastPullBack ? 40 : 180);
-      part1CamTimers.push(tScroll);
+      try { rhCard.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
+      const tRel = setTimeout(releaseCard, 180);
+      part1CamTimers.push(tRel);
+    } else {
+      releaseCard();
     }
   };
 
-  part1SettleFn = settleNow;
+  part1SettleFn = revealResult;
 
-  const onUserInterrupt = () => {
+  const onUserControl = () => {
     userTookControl = true;
-    settleNow({ skipScroll: true, fastPullBack: true });
+    mapPanZoom.setEnabled(true);
   };
-  window.addEventListener("touchstart", onUserInterrupt, { passive: true });
-  window.addEventListener("wheel", onUserInterrupt, { passive: true });
-  if (svgbox) svgbox.addEventListener("pointerdown", onUserInterrupt, { passive: true });
+  const onUserScroll = () => {
+    if (!userTookControl || revealed || !rhCard || !document.contains(rhCard)) return;
+    const rect = rhCard.getBoundingClientRect();
+    const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    if (rect.top <= vh + 40) {
+      revealResult({ skipScroll: true });
+    }
+  };
+  window.addEventListener("touchstart", onUserControl, { passive: true });
+  window.addEventListener("wheel", onUserControl, { passive: true });
+  window.addEventListener("scroll", onUserScroll, { passive: true });
   part1CamCleanup = () => {
-    window.removeEventListener("touchstart", onUserInterrupt);
-    window.removeEventListener("wheel", onUserInterrupt);
-    if (svgbox) svgbox.removeEventListener("pointerdown", onUserInterrupt);
+    window.removeEventListener("touchstart", onUserControl);
+    window.removeEventListener("wheel", onUserControl);
+    window.removeEventListener("scroll", onUserScroll);
   };
 
-  /* Act 2: Outer Camera frames .svgbox + Inner #svgcam tracks each active node at 1.24x macro zoom */
-  const kfs = Array.isArray(builtSvg.keyframes) ? builtSvg.keyframes : [];
-  const camStartMs = Math.max(0, Math.round(treeStartSec * 1000));
-  const tFrameTree = setTimeout(() => {
-    if (settled || userTookControl || !svgbox || !document.contains(svgbox)) return;
+  /* Act 2: Smooth single-direction pan to frame the 1.0x rule tree as it begins drawing */
+  const treePanMs = Math.max(0, Math.round(treeStartSec * 1000));
+  const tPanTree = setTimeout(() => {
+    if (revealed || userTookControl || !svgbox || !document.contains(svgbox)) return;
     if (!isElComfortablyVisible(svgbox)) {
       try { svgbox.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
     }
-    if (kfs.length) applyMacroFocus(kfs[0].cx, kfs[0].cy, 1.22);
-  }, camStartMs);
-  part1CamTimers.push(tFrameTree);
+  }, treePanMs);
+  part1CamTimers.push(tPanTree);
 
-  kfs.forEach((kf, idx) => {
-    if (idx === 0) return;
-    const ms = Math.max(camStartMs + 80, Math.round(kf.atSec * 1000) - 90);
-    const tKf = setTimeout(() => {
-      if (settled || userTookControl || !document.contains(svgbox)) return;
-      applyMacroFocus(kf.cx, kf.cy, kf.isEnd ? 1.26 : 1.22);
-    }, ms);
-    part1CamTimers.push(tKf);
-  });
-
-  /* Act 3: Hold briefly on terminal node, then pull back to 1.0x and lock in Result Card */
-  const arriveAt = builtSvg.arriveAt || treeStartSec;
-  const settleDelayMs = Math.max(camStartMs + 420, Math.round((arriveAt + 0.30) * 1000));
+  /* Act 3: Once AI Trace + Rule Tree finish, smoothly frame terminal node & lock in Result Card */
+  const aiDoneMs = p1Trace.durationMs + 260;
+  const treeDoneMs = Math.round((builtSvg.arriveAt || treeStartSec) * 1000) + 280;
+  const revealAtMs = Math.max(aiDoneMs, treeDoneMs);
   kpouUnlockTimer = setTimeout(() => {
     kpouUnlockTimer = null;
-    settleNow({ skipScroll: false, fastPullBack: false });
-  }, settleDelayMs);
+    revealResult({ skipScroll: userTookControl });
+  }, revealAtMs);
 
   saveSessionProgress();
 }
@@ -3265,7 +3200,7 @@ function reset() {
 const ROSTER_META = {
   moTableDate: "2026-07",
   rotaListDate: "10/8/2026",
-  version: "v0.9.3",
+  version: "v0.9.4",
   staleMonths: 6
 };
 
@@ -7419,11 +7354,12 @@ function buildTreeResultCards(r, startSecOrOpts) {
   </div>`;
 }
 
-/* Pure v0.7.0 Single Vertical 3-Tier Assign Rule Tree (Magic UI Animated Beam + Specular Nodes) */
+/* Pure v0.9.4 Single Vertical 3-Tier Assign Rule Tree (Scheme 1 Top-Down Flow, Aligned w/ Part 1) */
 function buildAssignTierTreeSvg(r, opts) {
   const instant = !!(opts && opts.instant);
+  const startOffsetSec = (!instant && opts && typeof opts.startOffsetSec === "number" && opts.startOffsetSec > 0) ? opts.startOffsetSec : 0;
   const a = (assignState && assignState.ans) || {};
-  const BOX_STEP = 0.06, LINE_DRAW = 0.26;
+  const BOX_STEP = 0.06, LINE_DRAW = 0.24;
   const seqNodes = ["a_stat"], seqEdges = [];
   if (r.tier === 1) {
     seqNodes.push("t1_hd", "t1_doc", "a_plus1", "a_leave", "a_nurse", "a_end");
@@ -7436,13 +7372,13 @@ function buildAssignTierTreeSvg(r, opts) {
     seqEdges.push("e_stat_t3", "e_t3_doc", "e_t3_p1", "e_p1_lv", "e_lv_nurse", "e_nurse_end");
   }
   const active = new Set(seqNodes), nodeAt = {}, edgeAt = {};
-  nodeAt[seqNodes[0]] = 0;
+  nodeAt[seqNodes[0]] = startOffsetSec;
   for (let i = 0; i < seqEdges.length; i++) {
-    const st = (nodeAt[seqNodes[i]] || 0) + BOX_STEP;
+    const st = (nodeAt[seqNodes[i]] != null ? nodeAt[seqNodes[i]] : startOffsetSec) + BOX_STEP;
     edgeAt[seqEdges[i]] = st;
     nodeAt[seqNodes[i + 1]] = st + LINE_DRAW;
   }
-  const endArrive = nodeAt["a_end"] || 0;
+  const endArrive = nodeAt["a_end"] != null ? nodeAt["a_end"] : startOffsetSec;
   const nc = id => active.has(id) ? "on" : "dim";
   const ns = id => (!instant && active.has(id)) ? `style="animation-delay:${(nodeAt[id] || 0).toFixed(2)}s;animation-fill-mode:both"` : "";
 
@@ -7508,11 +7444,18 @@ function buildAssignTierTreeSvg(r, opts) {
     const style = instant
       ? 'style="animation:none;stroke-dashoffset:0"'
       : `style="animation-delay:${st.toFixed(2)}s;animation-duration:${LINE_DRAW}s;animation-fill-mode:both"`;
+    const haloCls = instant ? `a-halo ${clsName}` : `a-halo ${clsName} halo-draw`;
+    const haloStyle = instant
+      ? ""
+      : ` style="animation-delay:${st.toFixed(2)}s;animation-duration:${LINE_DRAW}s;animation-fill-mode:both"`;
     const beamDelay = (instant ? 0.15 : (endArrive + 0.2)) + activeEdgeIdx * 0.24;
     const pt = getPathStartPoint(e.d);
-    if (pt) p3PortDots.push(`<circle class="n-port ${clsName}" cx="${pt.x}" cy="${pt.y}" r="2.7"/>`);
+    if (pt) {
+      const pStyle = instant ? "" : ` style="opacity:0;animation:pop .2s ease ${st.toFixed(2)}s forwards"`;
+      p3PortDots.push(`<circle class="n-port ${clsName}" cx="${pt.x}" cy="${pt.y}" r="2.7"${pStyle}/>`);
+    }
     activeEdgeIdx++;
-    return `<path class="a-halo ${clsName}" d="${rd}"/>`
+    return `<path class="${haloCls}" pathLength="100" d="${rd}"${haloStyle}/>`
       + `<path class="a ${clsName}" pathLength="100" d="${rd}" marker-end="url(#${e.win ? "at2AhWin" : "at2AhOn"})" ${style}/>`
       + `<path class="a-beam ${clsName}" pathLength="100" d="${rd}" style="animation-delay:${beamDelay.toFixed(2)}s"/>`;
   }).join("");
@@ -7579,8 +7522,9 @@ function renderTreeModalContent(opts) {
   const reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const instant = !!(opts && opts.instant) || reducedMotion;
   const r = computeAssignResult();
-  const built = buildAssignTierTreeSvg(r, { instant });
   const aTrace = buildAssignReasoningTrace(assignState, r);
+  const treeStartSec = instant ? 0 : Math.max(0.75, (aTrace.durationMs - 360) / 1000);
+  const built = buildAssignTierTreeSvg(r, { instant, startOffsetSec: treeStartSec });
   const modalBg = document.getElementById("treeModalBg");
   const modalCard = modalBg ? modalBg.querySelector(".tree-modal-card") : null;
 
@@ -7632,6 +7576,18 @@ function renderTreeModalContent(opts) {
       modalCard.removeEventListener("scroll", onUserScroll);
     };
   }
+
+  const stageEl = document.getElementById("treeStage");
+  const treePanMs = Math.max(0, Math.round(treeStartSec * 1000));
+  const tPanStage = setTimeout(() => {
+    if (userTookControl || !modalCard || !stageEl || !document.contains(stageEl)) return;
+    const stageBottom = stageEl.offsetTop + stageEl.offsetHeight;
+    if (stageBottom > modalCard.scrollTop + modalCard.clientHeight) {
+      const targetTop = Math.max(0, stageEl.offsetTop - 16);
+      try { modalCard.scrollTo({ top: targetTop, behavior: "smooth" }); } catch (e) { modalCard.scrollTop = targetTop; }
+    }
+  }, treePanMs);
+  aiTraceTimers.push(tPanStage);
 
   const aiDoneMs = aTrace.durationMs + 260;
   const treeDoneMs = Math.round((built.endArrive || 0) * 1000) + 280;
@@ -10822,28 +10778,35 @@ function runKpouSelfTestSuite() {
       }
     });
 
-    test("v0.9.3 驗收（收症樹方案 2 電影級微距追焦）：雙鏡頭座標防留白夾緊、關鍵影格時序接力、樹下結果卡待機與一鍵定格", () => {
-      assertEq(ROSTER_META.version, "v0.9.3", "ROSTER_META.version 須升至 v0.9.3");
-      assertEq(typeof computeMacroCameraTransform, "function", "computeMacroCameraTransform 必須存在");
-      assertEq(typeof settlePart1CameraNow, "function", "settlePart1CameraNow 必須存在");
+    test("v0.9.4 驗收（方案 1 全站對齊順流分鏡）：收症樹與編症樹統一 1.0x 順流帶鏡、零微距縮放、延遲光暈繪線與樹下結果定格", () => {
+      assertEq(ROSTER_META.version, "v0.9.4", "ROSTER_META.version 須升至 v0.9.4");
+      assertEq(typeof revealPart1ResultNow, "function", "revealPart1ResultNow 必須存在");
+      assertEq(typeof revealTreeResultCardsNow, "function", "revealTreeResultCardsNow 必須存在");
+      assertEq(typeof computeMacroCameraTransform, "undefined", "方案 1 須徹底移除微距縮放追焦函式，確保收症樹維持純淨 1.0x");
 
-      // 1) Macro camera transform strictly clamps inside stage bounds (zero black void on extreme corners)
-      const tfTopLeft = computeMacroCameraTransform(400, 440, 480, 520, 10, 10, 1.24);
-      assert(tfTopLeft.tx <= 0 && tfTopLeft.tx >= 400 * (1 - 1.24) - 0.2, "左上角追焦 X 座標須嚴格夾緊於畫布內");
-      assert(tfTopLeft.ty <= 0 && tfTopLeft.ty >= 440 * (1 - 1.24) - 0.2, "左上角追焦 Y 座標須嚴格夾緊於畫布內");
-      const tfBotRight = computeMacroCameraTransform(400, 440, 480, 520, 470, 510, 1.26);
-      assert(tfBotRight.tx <= 0 && tfBotRight.tx >= 400 * (1 - 1.26) - 0.2, "右下角追焦 X 座標須嚴格夾緊於畫布內");
-      assert(tfBotRight.ty <= 0 && tfBotRight.ty >= 440 * (1 - 1.26) - 0.2, "右下角追焦 Y 座標須嚴格夾緊於畫布內");
-
-      // 2) Delayed startOffsetSec shifts keyframes & arriveAt cleanly for AI-to-Tree relay
+      // 1) Both Part 1 & Part 3 trees support startOffsetSec & non-spoiling halo-draw
       const rP1 = evaluatePart1Admission({ source: "AE", hospital: "QEH", ageGroup: "ADULT", hasHkid: "YES", mhsStatus: "KNOWN", within1Yr: "YES", clinic: "KHPC" });
-      const delayed = buildPart1SourceTreeSvg(rP1, { instant: false, startOffsetSec: 1.35 });
-      assert(Array.isArray(delayed.keyframes) && delayed.keyframes.length === rP1.svgPath.length, "收症樹須輸出與活躍路徑等長的追焦關鍵影格");
-      assert(Math.abs(delayed.keyframes[0].atSec - 1.35) < 0.02, "首個關鍵影格須對齊 startOffsetSec 起跑");
-      assert(delayed.keyframes[delayed.keyframes.length - 1].isEnd === true, "最終關鍵影格須鎖定於終端節點");
-      assert(delayed.arriveAt > 1.35 && delayed.svg.includes("halo-draw"), "非即時模式之光暈軌道須套用延遲繪線 (.halo-draw) 避免提前劇透");
+      const p1Delayed = buildPart1SourceTreeSvg(rP1, { instant: false, startOffsetSec: 1.25 });
+      assert(p1Delayed.arriveAt > 1.25 && p1Delayed.svg.includes("halo-draw"), "Part 1 收症樹須支援 startOffsetSec 接力與延遲光暈繪線 (.halo-draw)");
 
-      // 3) Layout puts .rh result card below #p1SvgBox (strictly sandbox-restored, zero session/scroll leak)
+      const origSt = assignState;
+      try {
+        const st = createInitialAssignState(detectAdmissionContextFromTags(new Set(["kcc_kec_opd"])));
+        Object.assign(st.ans, {
+          legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC",
+          opdFu: "khpc", within14: "yes", kpou1y: "yes",
+          khpcTeam: plainKhpcDoc.team, khpcDocInpt: "yes",
+          fixedDoc: makeDocPayload(plainKhpcDoc), leaveStatus: "khpc_skip",
+          selectedNurseId: apnpNurses[0].id, nurseDutyStatus: "on_48h"
+        });
+        assignState = st;
+        const p3Delayed = buildAssignTierTreeSvg(computeAssignResultFromState(st), { instant: false, startOffsetSec: 1.05 });
+        assert(p3Delayed.endArrive > 1.05 && p3Delayed.svg.includes("halo-draw"), "Part 3 編症樹須與 Part 1 對齊支援 startOffsetSec 與延遲光暈繪線 (.halo-draw)");
+      } finally {
+        assignState = origSt;
+      }
+
+      // 2) Part 1 Layout aligns top-down with Part 3 (AI -> 1.0x Tree -> Below-Tree Result Card) without macro zoom badge
       const appEl = document.getElementById("app");
       const pBarEl = document.getElementById("p");
       const snapApp = appEl ? appEl.innerHTML : "";
@@ -10860,13 +10823,14 @@ function runKpouSelfTestSuite() {
         const appHtml = appEl ? appEl.innerHTML : "";
         const svgIdx = appHtml.indexOf('id="p1SvgBox"');
         const rhIdx = appHtml.indexOf('id="p1ResultCard"');
-        assert(svgIdx > 0 && rhIdx > svgIdx, "方案 2 結果卡 (#p1ResultCard) 須位於收症規則樹 (#p1SvgBox) 正下方");
+        assert(svgIdx > 0 && rhIdx > svgIdx, "方案 1 結果卡 (#p1ResultCard) 須位於收症規則樹 (#p1SvgBox) 正下方");
+        assert(!appHtml.includes("cam-hud-badge"), "方案 1 不得殘留方案 2 之追焦掃描標籤");
         const rhEl = document.getElementById("p1ResultCard");
         const reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
         if (!reduced && rhEl) {
-          assert(rhEl.classList.contains("rh-stage-pending"), "追焦完成前結果卡須維持待機態 (.rh-stage-pending)");
-          settlePart1CameraNow({ skipScroll: true, fastPullBack: true });
-          assert(rhEl.classList.contains("rh-stage-reveal") && !rhEl.classList.contains("rh-stage-pending"), "定格函式須立即拉遠並亮出結果卡 (.rh-stage-reveal)");
+          assert(rhEl.classList.contains("rh-stage-pending"), "規則樹繪製完成前結果卡須維持待機態 (.rh-stage-pending)");
+          revealPart1ResultNow({ skipScroll: true });
+          assert(rhEl.classList.contains("rh-stage-reveal") && !rhEl.classList.contains("rh-stage-pending"), "完結帶鏡觸發後須亮出結果卡 (.rh-stage-reveal)");
           assertEq(mapPanZoom.getState().enabled, true, "定格後須立即交還雙指／滾輪縮放權限");
         }
       } finally {
