@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" id="metaThemeColor" content="#0c0e13">
+<meta name="theme-color" id="metaThemeColor" content="#0b111c">
 <!-- VERSIONING POLICY: 每次小更新只改 vX.Y.Z 第 3 個位（0–9）直至 9 再進位至第 2 個位；除非大更新事先向用家確認，否則不可直接跳動第 2 個位 -->
-<title>KPOU_Checker_core v0.9.2</title>
+<title>KPOU_Checker_core v0.9.4</title>
 <!-- 早期錯誤守衛：攔截執行期異常並顯示於頁頂紅框，確保主程式永不靜默失效 -->
 <script>
 (function(){
@@ -22,7 +22,7 @@
   var th = (saved === "light" || saved === "dark") ? saved : "dark";
   document.documentElement.setAttribute("data-theme", th);
   var metaTc = document.getElementById("metaThemeColor");
-  if (metaTc) metaTc.setAttribute("content", th === "light" ? "#eef0f3" : "#0c0e13");
+  if (metaTc) metaTc.setAttribute("content", th === "light" ? "#eef0f3" : "#0b111c");
 })();
 window.__KPOU_EARLY_ERRORS = [];
 function __kpouFlushEarlyErrors() {
@@ -70,7 +70,7 @@ window.addEventListener("unhandledrejection", function(e) {
   "ROSTER_META": {
     "moTableDate": "2026-07",
     "rotaListDate": "10/8/2026",
-    "version": "v0.9.2",
+    "version": "v0.9.4",
     "versionPolicy": {"format": "vX.Y.Z", "minorUpdateIncrements": "patch", "patchRolloverMax": 9, "minorRolloverMax": 9, "requireConfirmationForMinorJump": true, "rule": "每次小更新只改第3個位直至9再跳轉第2個位；除非大更新事先向用家確認，否則不可直接跳動第2個位。"},
     "staleMonths": 6
   },
@@ -650,11 +650,11 @@ window.addEventListener("unhandledrejection", function(e) {
 </script>
 <style>
 /* =====================================================================
-   KPOU_Checker_core v0.9.0 — UNIFIED SEMANTIC TOKEN DESIGN SYSTEM
-   Single Token Layer (Dark Deep Satin #0c0e13 / Light #eef0f3)
-   Scheme A Role Cards | Champagne-Gold Audit | Cyan Holographic Trees
+   KPOU_Checker_core v0.9.4 — SCHEME 1: COOL SLATE TONAL ELEVATION
+   Radix Slate x Material 3 Tonal Elevation (#0b111c -> #131d2e -> #1d2b44)
+   Cyan Step Badges | Semantic Micro-Dots | Scheme A Role Cards | Gold Audit
    ===================================================================== */
-:root{--surface-canvas:#0c0e13;--surface-shell:linear-gradient(164deg,rgba(22,25,34,.95) 0%,rgba(17,20,27,.97) 58%,rgba(14,17,23,.98) 100%);--surface-card:linear-gradient(164deg,rgba(28,32,43,.95) 0%,rgba(22,26,35,.97) 100%);--surface-recess:rgba(19,22,30,.92);--rim:rgba(255,255,255,.11);--rim-soft:rgba(255,255,255,.075);--rim-strong:rgba(255,255,255,.24);--spec-top:rgba(255,255,255,.13);--spot:rgba(255,255,255,.11);--text-primary:#f8fafc;--text-muted:#9aa5b6;--text-dim:#7c8696;--r-xl:20px;--r-lg:14px;--r-md:10px;--r-pill:999px;--ease:cubic-bezier(.22,1,.36,1);--accent-cyan:#38bdf8;--accent-ok:#34d399;--accent-violet:#a78bfa;--accent-violet-rim:rgba(167,139,250,.50);--accent-warn:#fb923c;--accent-amber:#fbbf24;--accent-bad:#f87171;--gold:#d4af37;--gold-bright:#f2d272;--gold-rim:rgba(212,175,55,.64);--hud-tick:rgba(203,213,225,.38);--hud-win:rgba(52,211,153,.66);--hud-bad:rgba(248,113,113,.66)}
+:root{--surface-canvas:#0b111c;--surface-shell:linear-gradient(164deg,rgba(19,29,46,.95) 0%,rgba(14,22,36,.97) 58%,rgba(11,17,28,.98) 100%);--surface-card:linear-gradient(166deg,rgba(29,43,68,.95) 0%,rgba(21,32,52,.97) 100%);--surface-recess:rgba(13,21,36,.92);--rim:rgba(148,184,224,.18);--rim-soft:rgba(148,184,224,.12);--rim-strong:rgba(125,211,252,.42);--spec-top:rgba(186,230,253,.16);--spot:rgba(56,189,248,.14);--text-primary:#f8fafc;--text-muted:#9eb3cc;--text-dim:#7890ad;--r-xl:20px;--r-lg:14px;--r-md:10px;--r-pill:999px;--ease:cubic-bezier(.22,1,.36,1);--accent-cyan:#38bdf8;--accent-ok:#34d399;--accent-violet:#a78bfa;--accent-violet-rim:rgba(167,139,250,.50);--accent-warn:#fb923c;--accent-amber:#fbbf24;--accent-bad:#f87171;--gold:#d4af37;--gold-bright:#f2d272;--gold-rim:rgba(212,175,55,.64);--hud-tick:rgba(125,211,252,.44);--hud-win:rgba(52,211,153,.66);--hud-bad:rgba(248,113,113,.66)}
 html[data-theme="light"]{--surface-canvas:#eef0f3;--surface-shell:linear-gradient(162deg,rgba(255,255,255,.88) 0%,rgba(247,248,250,.80) 100%);--surface-card:linear-gradient(162deg,rgba(255,255,255,.94) 0%,rgba(249,250,252,.86) 100%);--surface-recess:rgba(255,255,255,.82);--rim:rgba(15,23,42,.10);--rim-soft:rgba(15,23,42,.07);--rim-strong:rgba(15,23,42,.24);--spec-top:#ffffff;--spot:rgba(15,23,42,.06);--text-primary:#111318;--text-muted:#475569;--text-dim:#64748b;--accent-cyan:#0284c7;--accent-ok:#059669;--accent-violet:#7c3aed;--accent-violet-rim:#c4b5fd;--accent-warn:#ea580c;--accent-amber:#d97706;--accent-bad:#dc2626;--gold:#b8860b;--gold-bright:#92680a;--gold-rim:rgba(180,138,24,.55);--hud-tick:rgba(71,80,94,.36);--hud-win:rgba(5,150,105,.56);--hud-bad:rgba(220,38,38,.52)}
 /* --- Motion Properties & Keyframes --- */
 @property --beam-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
@@ -835,7 +835,7 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 .cs-pill:active:not(:disabled){transform:scale(.98)}
 .cs-pill.sel small,.cs-pill.sel-ok small,.cs-pill.sel-warn small,.cs-pill.sel-bad small{color:inherit;opacity:.88}
 .cs-pill:disabled{opacity:.36;cursor:not-allowed}
-.cs-submit:disabled{background:rgba(30,41,59,.9);color:#64748b;border:1px solid rgba(148,163,184,.22);cursor:not-allowed}
+.cs-submit:disabled{background:linear-gradient(164deg,rgba(25,38,60,.90),rgba(17,27,44,.94));color:#829cb9;border:1px solid rgba(148,184,224,.22);cursor:not-allowed;box-shadow:none}
 .cs-pill.span-all{grid-column:1 / -1}
 .doc-pick-btn.picked-now{border-color:#22d3ee !important;background:rgba(34,211,238,.2) !important;box-shadow:0 0 0 1.5px rgba(34,211,238,.65),0 0 14px rgba(34,211,238,.22);opacity:1 !important}
 .icb-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px}
@@ -858,7 +858,7 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 .p1-done-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .cs-submit.sub-bad{background:linear-gradient(135deg,#ef4444,#b91c1c)}
 .cs-submit.sub-kch{background:linear-gradient(135deg,#0284c7,#0369a1)}
-.p1-ex-lbl{font-size:.69rem;color:#94a3b8;font-weight:700;letter-spacing:.3px;margin-right:2px}
+.p1-ex-lbl{font-size:.69rem;color:#fcd34d;font-weight:700;letter-spacing:.3px;margin-right:2px}
 .p1-ex-chip:active:not(:disabled){transform:scale(.97)}
 .p1-ex-chip:disabled{opacity:.38;cursor:not-allowed;border-style:dashed;color:#64748b}
 .p1-ex-note{width:100%;font-size:.71rem;color:#fde68a;line-height:1.4;margin-top:2px}
@@ -996,9 +996,9 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 .modal-body b{color:#f3f4f6}
 .tree-modal-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-bottom:8px;border-bottom:1px solid rgba(34,211,238,.22);margin-bottom:8px;flex-shrink:0;border-bottom-color:rgba(255,255,255,.14)}
 .hero-header::before{content:"";position:absolute;top:0;pointer-events:none;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.52),rgba(125,211,252,.42),rgba(255,255,255,.46),transparent)}
-.hero-header .logo{font-size:.60rem;letter-spacing:2.4px;opacity:1;color:#9ca4b2;text-shadow:none}
-.hero-title{font-size:1.14rem;font-weight:750;letter-spacing:-.01em;margin:0;animation:titleShimmer 9.5s ease-in-out infinite;background:linear-gradient(110deg,#ffffff 14%,#e2e8f0 48%,#ffffff 74%,#cbd5e1 96%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 8px rgba(255,255,255,.10))}
-.theme-toggle-btn{position:absolute;top:2px;right:0;display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-family:inherit;transition:border-color .16s ease,background-color .16s ease,color .16s ease,transform .1s ease;padding:5px 10px;min-height:30px;border-radius:var(--r-pill);font-size:.70rem;font-weight:650;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(255,255,255,.06);border:1px solid var(--rim);color:#d1d5db;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 10px rgba(0,0,0,.32)}
+.hero-header .logo{font-size:.60rem;letter-spacing:2.4px;opacity:1;color:#7dd3fc;text-shadow:none}
+.hero-title{font-size:1.14rem;font-weight:750;letter-spacing:-.01em;margin:0;animation:titleShimmer 9.5s ease-in-out infinite;background:linear-gradient(110deg,#f8fafc 12%,#bae6fd 48%,#f1f5f9 74%,#a7f3d0 96%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 10px rgba(56,189,248,.16))}
+.theme-toggle-btn{position:absolute;top:2px;right:0;display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-family:inherit;transition:border-color .16s ease,background-color .16s ease,color .16s ease,transform .1s ease;padding:5px 10px;min-height:30px;border-radius:var(--r-pill);font-size:.70rem;font-weight:650;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(29,43,68,.78);border:1px solid var(--rim);color:#dbeafe;box-shadow:inset 0 1px 0 var(--spec-top),0 2px 10px rgba(2,8,20,.34)}
 .hero-duty-pill.duty-10d .wd-tag{color:#7dd3fc}
 .ward-duty-bar.duty-10d .live-dot{animation-name:livePulseBlue;background:#38bdf8;box-shadow:0 0 8px rgba(56,189,248,.65)}
 .hero-duty-sub{font-size:.69rem;opacity:1;line-height:1.38;color:#a8b1be}
@@ -1008,8 +1008,8 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 .bar>div{height:100%;width:8%;border-radius:99px;transition:width .28s cubic-bezier(.22,1,.36,1);position:relative;background:linear-gradient(90deg,#0ea5e9 0%,#38bdf8 52%,#34d399 100%);box-shadow:0 0 12px rgba(56,189,248,.48)}
 .bar>div::after{content:"";position:absolute;right:0;top:50%;border-radius:50%;transform:translate(40%,-50%);display:block;width:9px;height:9px;background:#ffffff;box-shadow:0 0 10px #7dd3fc,0 0 18px rgba(56,189,248,.82)}
 .card::before{content:"";position:absolute;top:0;pointer-events:none;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.46),rgba(125,211,252,.34),rgba(255,255,255,.42),transparent)}
-.tag{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;animation:rise .22s ease;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;font-size:.62rem;font-weight:700;padding:2px 8px;border-radius:var(--r-pill);letter-spacing:1.1px;color:#d1d5db;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
-.cs-group{margin:0;padding:12px 2px;border-radius:0;background:transparent;border:0;box-shadow:none;border-top:1px solid rgba(255,255,255,.075)}
+.tag{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;animation:rise .22s ease;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;font-size:.62rem;font-weight:700;padding:2px 9px;border-radius:var(--r-pill);letter-spacing:1.1px;color:#7dd3fc;background:rgba(56,189,248,.13);border:1px solid rgba(56,189,248,.32);box-shadow:inset 0 1px 0 rgba(186,230,253,.20)}
+.cs-group{margin:0;padding:12px 2px;border-radius:0;background:transparent;border:0;box-shadow:none;border-top:1px solid rgba(148,184,224,.14)}
 .p1-src-card::before,.doc-pick-btn::before,.opd-pick-btn::before{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .22s ease;pointer-events:none;background:radial-gradient(230px circle at var(--mx,-200px) var(--my,-200px),var(--spot),transparent 70%)}
 .p1-src-ico{display:inline-flex;align-items:center;justify-content:center;font-size:1.08rem;flex-shrink:0;width:32px;height:32px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 4px 12px rgba(0,0,0,.32)}
 .p1-src-ico.src-ip{color:#7dd3fc}
@@ -1059,16 +1059,16 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 .btn-code{float:right;font-size:.78rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;opacity:.9;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;background:rgba(56,189,248,.14);color:#bae6fd;border-color:rgba(56,189,248,.34)}
 .rtag.tm,.rtag.opd{border:1px solid rgba(56,189,248,.34);background:rgba(56,189,248,.14);color:#bae6fd}
 .opd-code-big{font-size:.86rem;font-weight:800;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;background:rgba(56,189,248,.14);color:#bae6fd;border-color:rgba(56,189,248,.34)}
-.qs-tab{padding:4px 9px;border-radius:7px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:inherit;border:1px solid var(--rim-soft);background:rgba(26,30,37,.84);color:#9ca4b2}
+.qs-tab{padding:4px 9px;border-radius:7px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:inherit;border:1px solid var(--rim-soft);background:rgba(21,33,53,.90);color:#9eb3cc}
 .qs-tab.active{background:rgba(56,189,248,.18);border-color:rgba(56,189,248,.58);color:#f0f9ff}
 .inline-confirm-bar{margin:8px 0 10px;padding:11px 12px;animation:rise .16s ease;border-radius:var(--r-lg);border:1px solid rgba(52,211,153,.50);background:linear-gradient(145deg,rgba(16,185,129,.18),rgba(15,18,23,.94));box-shadow:0 12px 30px rgba(0,0,0,.48),inset 0 1px 0 rgba(167,243,208,.22)}
 .theme-pref-toast.show{opacity:1;transform:translate(-50%,0)}
 .theme-pref-toast .bc-ico{width:14px;height:14px;color:#34d399}
-.hero-duty-pill{margin:0;display:flex;flex-direction:column;gap:2px;padding:6px 10px;border-radius:var(--r-md);border:1px solid var(--rim-soft);border-left:2.5px solid #34d399;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);background:rgba(18,22,28,.72);border-color:var(--rim-soft)}
-.hero-duty-pill.duty-10e{border-color:rgba(52,211,153,.28);border-left-color:#34d399;background:linear-gradient(90deg,rgba(16,185,129,.15),rgba(20,24,31,.82) 54%)}
-.hero-duty-pill.duty-10d{border-color:rgba(56,189,248,.30);border-left-color:#38bdf8;background:linear-gradient(90deg,rgba(56,189,248,.15),rgba(20,24,31,.82) 54%)}
-.ar-box{border-radius:var(--r-md);padding:10px 12px;border:1px solid var(--rim);border-left:2.5px solid #38bdf8;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 16px rgba(0,0,0,.36);background:linear-gradient(160deg,rgba(39,45,56,.90),rgba(28,33,42,.95));border-color:var(--rim)}
-.tc-card{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:2px;opacity:0;transform:translateY(8px) scale(.97);animation:tcPop .38s cubic-bezier(.2,.8,.2,1) forwards;border-radius:var(--r-md);padding:8px 12px;min-height:54px;border:1px solid var(--rim);border-left:2.5px solid #38bdf8;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 16px rgba(0,0,0,.36);background:linear-gradient(160deg,rgba(39,45,56,.90),rgba(28,33,42,.95));border-color:var(--rim)}
+.hero-duty-pill{margin:0;display:flex;flex-direction:column;gap:2px;padding:6px 10px;border-radius:var(--r-md);border:1px solid var(--rim-soft);border-left:2.5px solid #34d399;box-shadow:inset 0 1px 0 rgba(186,230,253,.10);background:rgba(13,22,37,.80)}
+.hero-duty-pill.duty-10e{border-color:rgba(52,211,153,.32);border-left-color:#34d399;background:linear-gradient(90deg,rgba(16,185,129,.16),rgba(15,25,42,.86) 56%)}
+.hero-duty-pill.duty-10d{border-color:rgba(56,189,248,.34);border-left-color:#38bdf8;background:linear-gradient(90deg,rgba(56,189,248,.16),rgba(15,25,42,.86) 56%)}
+.ar-box{border-radius:var(--r-md);padding:10px 12px;border:1px solid var(--rim);border-left:2.5px solid #38bdf8;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 16px rgba(0,0,0,.36);background:linear-gradient(160deg,rgba(39,45,56,.90),rgba(28,33,42,.95))}
+.tc-card{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:2px;opacity:0;transform:translateY(8px) scale(.97);animation:tcPop .38s cubic-bezier(.2,.8,.2,1) forwards;border-radius:var(--r-md);padding:8px 12px;min-height:54px;border:1px solid var(--rim);border-left:2.5px solid #38bdf8;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 16px rgba(0,0,0,.36);background:linear-gradient(160deg,rgba(39,45,56,.90),rgba(28,33,42,.95))}
 .tc-card.tc-ok{border-color:rgba(52,211,153,.30);border-left-color:#34d399;background:linear-gradient(145deg,rgba(16,185,129,.15),rgba(28,33,42,.95) 58%)}
 .tc-card.tc-nurse{border-color:rgba(251,191,36,.36);border-left-color:#fbbf24;background:linear-gradient(145deg,rgba(245,158,11,.16),rgba(28,33,42,.95) 58%)}
 .ar-alert{margin:8px 0;line-height:1.5;display:flex;align-items:flex-start;gap:7px;border-radius:var(--r-md);font-size:.76rem;padding:9px 11px;background:linear-gradient(145deg,rgba(251,146,60,.14),rgba(36,28,23,.90) 64%);border:1px solid rgba(251,146,60,.46);border-left:3px solid var(--accent-warn);color:#ffedd5;box-shadow:inset 0 1px 0 rgba(254,215,170,.16)}
@@ -1088,8 +1088,8 @@ svg.has-trig #kpouTrigger.ready,svg.has-trig #kpouTrigger.ready *{pointer-events
 .assign-foot-nav .back{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.3;padding:10px 12px}
 .ctx-badge.warn-b{background:linear-gradient(155deg,rgba(242,210,114,.16) 0%,rgba(36,34,30,.92) 58%,rgba(28,27,25,.96) 100%);border-color:rgba(242,210,114,.76);border-left-color:var(--gold-bright);color:#fef3c7}
 html{min-height:100%;background:#070c17;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;transition:background-color .22s ease,color .22s ease;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;background-color:var(--surface-canvas);color:#f8fafc}
-body{min-height:100%;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;transition:background-color .22s ease,color .22s ease;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;padding:10px 12px 24px;background-color:var(--surface-canvas);color:#f8fafc;background-image:radial-gradient(760px 360px at 88% 24%,rgba(56,189,248,.045),transparent 62%),radial-gradient(640px 340px at 14% 78%,rgba(16,185,129,.04),transparent 62%),linear-gradient(180deg,#0e1016 0%,#0c0e13 55%,#090b0f 100%)}
-.amb-orb{position:absolute;border-radius:50%;will-change:transform,opacity;opacity:.14;filter:blur(90px)}
+body{min-height:100%;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;transition:background-color .22s ease,color .22s ease;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;padding:10px 12px 24px;background-color:var(--surface-canvas);color:#f8fafc;background-image:radial-gradient(840px 420px at 50% -10%,rgba(56,189,248,.11),transparent 64%),radial-gradient(640px 360px at 90% 24%,rgba(99,102,241,.08),transparent 62%),radial-gradient(620px 340px at 12% 80%,rgba(16,185,129,.06),transparent 62%),linear-gradient(180deg,#0f1727 0%,#0b111c 56%,#080d16 100%)}
+.amb-orb{position:absolute;border-radius:50%;will-change:transform,opacity;opacity:.18;filter:blur(92px)}
 .amb-orb.orb-1{width:460px;height:460px;top:-190px;left:-120px;animation:ambDrift1 22s ease-in-out infinite alternate;background:radial-gradient(circle,rgba(56,189,248,.22),transparent 72%)}
 .amb-orb.orb-2{width:460px;height:460px;top:-60px;right:-150px;animation:ambDrift2 26s ease-in-out infinite alternate;background:radial-gradient(circle,rgba(99,102,241,.18),transparent 72%)}
 .amb-orb.orb-3{width:420px;height:420px;bottom:-170px;left:22%;animation:ambDrift3 30s ease-in-out infinite alternate;background:radial-gradient(circle,rgba(16,185,129,.16),transparent 72%)}
@@ -1097,21 +1097,21 @@ body{min-height:100%;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHe
 .card{position:relative;overflow:hidden;border-radius:var(--r-xl);padding:16px;border:1px solid var(--rim);backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);background:var(--surface-shell);box-shadow:0 22px 58px rgba(0,0,0,.64),inset 0 1px 0 var(--spec-top)}
 .assign-wrap{margin:10px 0 12px;animation:rise .25s ease;position:relative;overflow:hidden;--hud-tick:var(--hud-win);border-radius:var(--r-lg);padding:14px;border:1px solid rgba(52,211,153,.30);backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);background:var(--surface-shell);box-shadow:0 22px 58px rgba(0,0,0,.64),inset 0 1px 0 var(--spec-top)}
 .modal-bg{display:none;position:fixed;inset:0;align-items:center;justify-content:center;padding:12px;z-index:9998;overflow-y:auto;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:rgba(4,6,10,.84)}
-.modal-card{width:100%;max-width:460px;padding:16px;border-radius:var(--r-xl);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%);background:linear-gradient(164deg,rgba(23,27,36,.97) 0%,rgba(14,17,24,.99) 100%);box-shadow:0 30px 84px rgba(0,0,0,.82),inset 0 1px 0 var(--spec-top)}
-.tree-modal-card{width:100%;max-width:860px;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;padding:12px;border-radius:var(--r-xl);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%);background:linear-gradient(164deg,rgba(23,27,36,.97) 0%,rgba(14,17,24,.99) 100%);box-shadow:0 30px 84px rgba(0,0,0,.82),inset 0 1px 0 var(--spec-top)}
-.st-modal-card{width:100%;max-width:760px;max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px;border-radius:var(--r-xl);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%);background:linear-gradient(164deg,rgba(23,27,36,.97) 0%,rgba(14,17,24,.99) 100%);box-shadow:0 30px 84px rgba(0,0,0,.82),inset 0 1px 0 var(--spec-top)}
-.theme-pref-toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,14px);opacity:0;pointer-events:none;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font-size:.75rem;font-weight:650;letter-spacing:.2px;color:#f3f5f8;border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 12px 32px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.22);transition:opacity .22s ease,transform .24s cubic-bezier(.22,1,.36,1);max-width:calc(100vw - 32px);white-space:nowrap;background:rgba(19,22,30,.96)}
+.modal-card{width:100%;max-width:460px;padding:16px;border-radius:var(--r-xl);border:1px solid var(--rim);backdrop-filter:blur(26px) saturate(155%);-webkit-backdrop-filter:blur(26px) saturate(155%);background:linear-gradient(164deg,rgba(22,34,54,.97) 0%,rgba(13,21,35,.99) 100%);box-shadow:0 30px 84px rgba(2,8,20,.82),inset 0 1px 0 var(--spec-top)}
+.tree-modal-card{width:100%;max-width:860px;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;padding:12px;border-radius:var(--r-xl);border:1px solid var(--rim);backdrop-filter:blur(26px) saturate(155%);-webkit-backdrop-filter:blur(26px) saturate(155%);background:linear-gradient(164deg,rgba(22,34,54,.97) 0%,rgba(13,21,35,.99) 100%);box-shadow:0 30px 84px rgba(2,8,20,.82),inset 0 1px 0 var(--spec-top)}
+.st-modal-card{width:100%;max-width:760px;max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px;border-radius:var(--r-xl);border:1px solid var(--rim);backdrop-filter:blur(26px) saturate(155%);-webkit-backdrop-filter:blur(26px) saturate(155%);background:linear-gradient(164deg,rgba(22,34,54,.97) 0%,rgba(13,21,35,.99) 100%);box-shadow:0 30px 84px rgba(2,8,20,.82),inset 0 1px 0 var(--spec-top)}
+.theme-pref-toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,14px);opacity:0;pointer-events:none;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font-size:.75rem;font-weight:650;letter-spacing:.2px;color:#f3f5f8;border:1px solid var(--rim);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 12px 32px rgba(2,8,20,.58),inset 0 1px 0 var(--spec-top);transition:opacity .22s ease,transform .24s cubic-bezier(.22,1,.36,1);max-width:calc(100vw - 32px);white-space:nowrap;background:rgba(19,30,48,.96)}
 .detail{line-height:1.5;border-radius:var(--r-md);font-size:.82rem;padding:8px 11px;margin-bottom:10px;border:1px solid var(--rim-soft);background:var(--surface-recess);color:#b2bccb;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 .done{font-size:.76rem;margin:0 0 8px;border-radius:var(--r-md);padding:8px 11px;margin-bottom:10px;border:1px solid var(--rim-soft);background:var(--surface-recess);color:#b2bccb;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 .cs-area-note{font-size:.7rem;line-height:1.45;margin:0 0 7px;padding:6px 8px;border-radius:var(--r-md);border:1px solid var(--rim-soft);background:var(--surface-recess);color:#b2bccb;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 .done b{font-weight:650;color:#f8fafc}
-.p1-ex-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 6px;padding:8px 10px;border-radius:var(--r-md);border:1px solid var(--rim-soft);background:rgba(16,19,26,.88)}
-.p1-ex-chip{display:inline-flex;align-items:center;gap:5px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1.2;transition:border-color .12s ease,background .12s ease,color .12s ease,transform .1s ease;border-radius:var(--r-pill);font-size:.74rem;padding:6px 11px;min-height:34px;border:1px solid var(--rim);background:rgba(26,30,40,.94);color:#d7dfe9}
-.cs-locked{display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:var(--r-md);border:1px solid var(--rim);font-size:.79rem;font-weight:600;background:rgba(22,26,35,.94);color:#f1f5f9}
-.cs-select{width:100%;padding:10px 11px;margin-top:7px;min-height:42px;border-radius:9px;font-size:.84rem;font-family:inherit;cursor:pointer;border:1px solid var(--rim);background:rgba(13,16,22,.96);color:#f8fafc}
-.qs-input{flex:1;min-width:0;padding:9px 11px;border-radius:9px;font-size:.86rem;font-family:inherit;border:1px solid var(--rim);background:rgba(13,16,22,.96);color:#f8fafc}
-.leave-field input{width:100%;padding:9px 10px;border-radius:8px;font-size:.88rem;font-family:inherit;border:1px solid var(--rim);background:rgba(13,16,22,.96);color:#f8fafc}
-.cs-select option{background:#13161e;color:#f8fafc}
+.p1-ex-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 8px;padding:9px 10px;border-radius:var(--r-md);border:1px dashed rgba(251,191,36,.34);background:linear-gradient(155deg,rgba(245,158,11,.08),rgba(17,27,44,.90) 68%);box-shadow:inset 0 1px 0 rgba(253,230,138,.09)}
+.p1-ex-chip{display:inline-flex;align-items:center;gap:5px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1.2;transition:border-color .12s ease,background .12s ease,color .12s ease,transform .1s ease;border-radius:var(--r-pill);font-size:.74rem;padding:6px 11px;min-height:34px;border:1px solid rgba(251,191,36,.30);background:linear-gradient(164deg,rgba(32,45,69,.94),rgba(21,32,51,.96));color:#e2ecf8;box-shadow:inset 0 1px 0 rgba(253,230,138,.12)}
+.cs-locked{display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:var(--r-md);border:1px solid var(--rim);font-size:.79rem;font-weight:600;background:rgba(19,31,49,.94);color:#eef6ff;box-shadow:inset 0 1px 0 rgba(186,230,253,.10)}
+.cs-select{width:100%;padding:10px 11px;margin-top:7px;min-height:42px;border-radius:9px;font-size:.84rem;font-family:inherit;cursor:pointer;border:1px solid var(--rim);background:rgba(11,18,30,.96);color:#f8fafc}
+.qs-input{flex:1;min-width:0;padding:9px 11px;border-radius:9px;font-size:.86rem;font-family:inherit;border:1px solid var(--rim);background:rgba(11,18,30,.96);color:#f8fafc}
+.leave-field input{width:100%;padding:9px 10px;border-radius:8px;font-size:.88rem;font-family:inherit;border:1px solid var(--rim);background:rgba(11,18,30,.96);color:#f8fafc}
+.cs-select option{background:#121c2e;color:#f8fafc}
 .p1-src-card{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;cursor:pointer;font-family:inherit;position:relative;overflow:hidden;gap:7px;transition:transform .16s cubic-bezier(.22,1,.36,1),border-color .18s ease,box-shadow .18s ease,background .18s ease;border-radius:var(--r-lg);padding:12px 13px;min-height:68px;border:1px solid var(--rim);background:var(--surface-card);box-shadow:inset 0 1px 0 var(--spec-top),0 4px 16px rgba(0,0,0,.38);color:#f8fafc}
 .cs-pill{cursor:pointer;font-family:inherit;text-align:center;line-height:1.25;transition:border-color .12s ease,background .12s ease,transform .1s ease;position:relative;overflow:hidden;border-radius:var(--r-md);padding:9px 8px;min-height:44px;font-size:.82rem;font-weight:650;border:1px solid var(--rim);background:var(--surface-card);box-shadow:inset 0 1px 0 var(--spec-top),0 4px 16px rgba(0,0,0,.38);color:#f8fafc}
 .btn{display:block;width:100%;text-align:left;padding:14px 16px;margin:7px 0;min-height:48px;font-size:.92rem;cursor:pointer;font-family:inherit;transition:transform .14s ease,border-color .14s ease,background .14s ease;position:relative;overflow:hidden;border-radius:var(--r-md);border:1px solid var(--rim);background:var(--surface-card);box-shadow:inset 0 1px 0 var(--spec-top),0 4px 16px rgba(0,0,0,.38);color:#f8fafc}
@@ -1121,25 +1121,25 @@ body{min-height:100%;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHe
 .cs-pill small{display:block;font-weight:500;margin-top:2px;font-size:.66rem;color:var(--text-muted)}
 .cs-lbl .cs-hint{font-size:.68rem;font-weight:500;color:var(--text-muted)}
 .ar-sub{font-size:.76rem;margin-top:4px;line-height:1.45;color:var(--text-muted)}
-.ai-trace{margin:0 0 7px;overflow:hidden;transition:border-color .22s ease,background-color .22s ease;position:relative;border-radius:var(--r-md);border:1px solid var(--rim);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 16px rgba(0,0,0,.36);background:linear-gradient(164deg,rgba(25,29,39,.95),rgba(18,21,29,.97))}
-.p1-why-box{margin:0 0 8px;padding:10px 12px;font-size:.82rem;line-height:1.55;position:relative;overflow:hidden;border-radius:var(--r-md);border:1px solid var(--rim);border-left:3px solid #38bdf8;color:#eef2f6;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 20px rgba(0,0,0,.36);--ignite-border:rgba(56,189,248,.34);--ignite-ring:rgba(56,189,248,.86);--ignite-halo:rgba(56,189,248,.28);--ignite-inner:rgba(56,189,248,.12);background:linear-gradient(164deg,rgba(23,27,36,.96),rgba(17,20,27,.98));border-color:var(--rim)}
-.p1-why-box.win{--ignite-border:rgba(52,211,153,.38);--ignite-ring:rgba(52,211,153,.90);--ignite-halo:rgba(52,211,153,.32);--ignite-inner:rgba(52,211,153,.14);background:linear-gradient(155deg,rgba(16,185,129,.14),rgba(17,21,28,.97) 55%);border-color:rgba(52,211,153,.38)}
-.tree-explain-box{padding:10px 12px;font-size:.8rem;line-height:1.55;animation:rise .34s ease .08s both;position:relative;overflow:hidden;border-radius:var(--r-md);border:1px solid var(--rim);border-left:3px solid #38bdf8;color:#eef2f6;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 20px rgba(0,0,0,.36);--ignite-border:rgba(52,211,153,.38);--ignite-ring:rgba(52,211,153,.90);--ignite-halo:rgba(52,211,153,.32);--ignite-inner:rgba(52,211,153,.14);background:linear-gradient(155deg,rgba(16,185,129,.14),rgba(17,21,28,.97) 55%);border-color:rgba(52,211,153,.38)}
-.p1-why-box.bad{--ignite-border:rgba(248,113,113,.40);--ignite-ring:rgba(248,113,113,.90);--ignite-halo:rgba(248,113,113,.30);--ignite-inner:rgba(248,113,113,.14);background:linear-gradient(155deg,rgba(239,68,68,.15),rgba(20,17,22,.97) 55%);border-color:rgba(248,113,113,.42)}
-.rh{text-align:center;margin-bottom:10px;animation:rise .28s ease,auraSweep .72s ease-out;overflow:hidden;position:relative;border-radius:var(--r-lg);padding:14px 14px;border:1px solid var(--rim);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 18px 46px rgba(0,0,0,.56),inset 0 1px 0 var(--spec-top);background:linear-gradient(164deg,rgba(25,29,39,.96),rgba(15,18,24,.98))}
+.ai-trace{margin:0 0 7px;overflow:hidden;transition:border-color .22s ease,background-color .22s ease;position:relative;border-radius:var(--r-md);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--spec-top),0 4px 16px rgba(2,8,20,.38);background:linear-gradient(164deg,rgba(24,36,58,.95),rgba(16,25,41,.97))}
+.p1-why-box{margin:0 0 8px;padding:10px 12px;font-size:.82rem;line-height:1.55;position:relative;overflow:hidden;border-radius:var(--r-md);border:1px solid var(--rim);border-left:3px solid #38bdf8;color:#eef2f6;box-shadow:inset 0 1px 0 var(--spec-top),0 6px 20px rgba(2,8,20,.38);--ignite-border:rgba(56,189,248,.34);--ignite-ring:rgba(56,189,248,.86);--ignite-halo:rgba(56,189,248,.28);--ignite-inner:rgba(56,189,248,.12);background:linear-gradient(164deg,rgba(24,36,58,.96),rgba(16,25,41,.98))}
+.p1-why-box.win{--ignite-border:rgba(52,211,153,.38);--ignite-ring:rgba(52,211,153,.90);--ignite-halo:rgba(52,211,153,.32);--ignite-inner:rgba(52,211,153,.14);background:linear-gradient(155deg,rgba(16,185,129,.14),rgba(17,21,28,.97) 55%);border-color:rgba(52,211,153,.38);border-left-color:#34d399}
+.tree-explain-box{padding:10px 12px;font-size:.8rem;line-height:1.55;animation:rise .34s ease .08s both;position:relative;overflow:hidden;border-radius:var(--r-md);border:1px solid rgba(52,211,153,.38);border-left:3px solid #34d399;color:#eef2f6;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 20px rgba(0,0,0,.36);--ignite-border:rgba(52,211,153,.38);--ignite-ring:rgba(52,211,153,.90);--ignite-halo:rgba(52,211,153,.32);--ignite-inner:rgba(52,211,153,.14);background:linear-gradient(155deg,rgba(16,185,129,.14),rgba(17,21,28,.97) 55%)}
+.p1-why-box.bad{--ignite-border:rgba(248,113,113,.40);--ignite-ring:rgba(248,113,113,.90);--ignite-halo:rgba(248,113,113,.30);--ignite-inner:rgba(248,113,113,.14);background:linear-gradient(155deg,rgba(239,68,68,.15),rgba(20,17,22,.97) 55%);border-color:rgba(248,113,113,.42);border-left-color:#f87171}
+.rh{text-align:center;margin-bottom:10px;animation:rise .28s ease,auraSweep .72s ease-out;overflow:hidden;position:relative;border-radius:var(--r-lg);padding:14px 14px;border:1px solid var(--rim);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 18px 46px rgba(2,8,20,.56),inset 0 1px 0 var(--spec-top);background:linear-gradient(164deg,rgba(24,36,58,.96),rgba(15,24,39,.98))}
 .rh.KPOU{--hud-tick:var(--hud-win);box-shadow:0 18px 46px rgba(0,0,0,.56),0 0 28px rgba(16,185,129,.14),inset 0 1px 0 rgba(167,243,208,.24);background:linear-gradient(164deg,rgba(16,185,129,.15),rgba(16,20,27,.98) 56%);border-color:rgba(52,211,153,.38)}
 .rh.KCH{box-shadow:0 18px 46px rgba(0,0,0,.56),0 0 26px rgba(56,189,248,.14),inset 0 1px 0 rgba(186,230,253,.24);background:linear-gradient(164deg,rgba(56,189,248,.15),rgba(16,20,27,.98) 56%);border-color:rgba(56,189,248,.38)}
 .rh.Refer{--hud-tick:var(--hud-bad);box-shadow:0 18px 46px rgba(0,0,0,.56),0 0 26px rgba(239,68,68,.14),inset 0 1px 0 rgba(254,202,202,.22);background:linear-gradient(164deg,rgba(239,68,68,.15),rgba(20,17,21,.98) 56%);border-color:rgba(248,113,113,.42)}
-.quick-search-box{margin:8px 0 10px;padding:10px 11px;border-radius:var(--r-lg);border:1px solid var(--rim);box-shadow:inset 0 1px 0 rgba(255,255,255,.10);background:rgba(18,21,29,.94)}
-.roster-banner{margin:8px 0 10px;padding:10px 12px;color:#fde68a;font-size:.78rem;line-height:1.5;border-radius:var(--r-lg);border:1px solid var(--rim);box-shadow:inset 0 1px 0 rgba(255,255,255,.10);background:rgba(18,21,29,.94)}
-.copy-summary-btn{width:100%;padding:12px 14px;min-height:46px;margin:8px 0 6px;font-weight:700;font-size:.9rem;cursor:pointer;font-family:inherit;transition:background .16s ease,border-color .16s ease;border-radius:var(--r-md);border:1px solid var(--rim);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);background:rgba(27,31,41,.94);color:#e5ebf3}
-.back{flex:0 0 auto;padding:12px 14px;min-height:46px;min-width:86px;font-size:.86rem;cursor:pointer;font-family:inherit;border-radius:var(--r-md);border:1px solid var(--rim);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);background:rgba(27,31,41,.94);color:#e5ebf3}
-.assign-mini{font-size:.74rem;border-radius:8px;cursor:pointer;font-family:inherit;border:1px solid var(--rim);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);white-space:nowrap;flex-shrink:0;padding:6px 11px;line-height:1.2;background:rgba(27,31,41,.94);color:#e5ebf3}
-.ttool{padding:6px 10px;border-radius:8px;font-size:.76rem;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rim);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);background:rgba(27,31,41,.94);color:#e5ebf3}
-.qs-clear{padding:8px 10px;border-radius:8px;font-size:.76rem;cursor:pointer;font-family:inherit;border:1px solid var(--rim);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);background:rgba(27,31,41,.94);color:#e5ebf3}
+.quick-search-box{margin:8px 0 10px;padding:10px 11px;border-radius:var(--r-lg);border:1px solid var(--rim);box-shadow:inset 0 1px 0 rgba(186,230,253,.10);background:rgba(15,24,40,.94)}
+.roster-banner{margin:8px 0 10px;padding:10px 12px;color:#fde68a;font-size:.78rem;line-height:1.5;border-radius:var(--r-lg);border:1px solid rgba(251,191,36,.32);box-shadow:inset 0 1px 0 rgba(253,230,138,.10);background:rgba(18,28,45,.94)}
+.copy-summary-btn{width:100%;padding:12px 14px;min-height:46px;margin:8px 0 6px;font-weight:700;font-size:.9rem;cursor:pointer;font-family:inherit;transition:background .16s ease,border-color .16s ease;border-radius:var(--r-md);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--spec-top);background:var(--surface-card);color:#e8f2ff}
+.back{flex:0 0 auto;padding:12px 14px;min-height:46px;min-width:86px;font-size:.86rem;cursor:pointer;font-family:inherit;border-radius:var(--r-md);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--spec-top);background:var(--surface-card);color:#dce9f8}
+.assign-mini{font-size:.74rem;border-radius:8px;cursor:pointer;font-family:inherit;border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--spec-top);white-space:nowrap;flex-shrink:0;padding:6px 11px;line-height:1.2;background:var(--surface-card);color:#dce9f8}
+.ttool{padding:6px 10px;border-radius:8px;font-size:.76rem;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--spec-top);background:var(--surface-card);color:#dce9f8}
+.qs-clear{padding:8px 10px;border-radius:8px;font-size:.76rem;cursor:pointer;font-family:inherit;border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--spec-top);background:var(--surface-card);color:#dce9f8}
 .ar-reason{font-size:.78rem;position:relative;border:1.25px solid var(--gold-rim);border-left:3.5px solid var(--gold);border-radius:12px;padding:12px 14px;margin:10px 0;color:#eef2f6;line-height:1.62;box-shadow:0 10px 26px rgba(0,0,0,.32),0 0 18px rgba(212,175,55,.10),inset 0 1px 0 rgba(247,227,156,.34);background:linear-gradient(158deg,rgba(212,175,55,.12) 0%,rgba(22,26,35,.96) 46%,rgba(16,19,26,.98) 100%)}
 .ctx-badge{font-size:.74rem;line-height:1.35;border:1.25px solid var(--gold-rim);border-left:3px solid var(--gold);border-radius:10px;padding:6px 10px;color:#f3f5f8;box-shadow:0 4px 14px rgba(0,0,0,.24),0 0 12px rgba(212,175,55,.08),inset 0 1px 0 rgba(247,227,156,.28);background:linear-gradient(155deg,rgba(212,175,55,.12) 0%,rgba(23,27,36,.95) 56%,rgba(17,20,28,.98) 100%)}
-.path{font-size:.76rem;border:1px solid rgba(148,163,184,.24);border-radius:12px;padding:12px 14px;margin:10px 0;color:#cbd5e1;box-shadow:0 8px 22px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.16);background:linear-gradient(164deg,rgba(26,31,42,.95) 0%,rgba(18,22,30,.98) 100%);border-left:3px solid rgba(125,211,252,.68)}
+.path{font-size:.76rem;border:1px solid rgba(125,211,252,.22);border-radius:12px;padding:12px 14px;margin:10px 0;color:#cbd5e1;box-shadow:0 8px 22px rgba(2,8,20,.34),inset 0 1px 0 rgba(186,230,253,.14);background:linear-gradient(164deg,rgba(24,36,58,.95) 0%,rgba(15,24,40,.98) 100%);border-left:3px solid rgba(125,211,252,.68)}
 .ar-lbl{text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:.64rem;letter-spacing:.75px;color:var(--text-muted);font-weight:650}
 .tc-lbl{text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.62rem;letter-spacing:.7px;color:var(--text-muted);font-weight:650}
 .ar-box.team-box,.tc-card.tc-team{background:linear-gradient(148deg,rgba(16,185,129,.18) 0%,rgba(20,25,33,.97) 58%);border:1px solid rgba(52,211,153,.46);border-left:3.5px solid #34d399;box-shadow:inset 0 1px 0 rgba(167,243,208,.18),0 6px 18px rgba(0,0,0,.38)}
@@ -1319,7 +1319,7 @@ html[data-theme="light"] .amb-orb.orb-2{background:radial-gradient(circle,rgba(2
 html[data-theme="light"] .amb-orb.orb-3{background:radial-gradient(circle,rgba(255,255,255,.88),rgba(210,216,224,.34) 50%,transparent 72%)}
 html[data-theme="light"] .hero-header .logo{color:#525965}
 html[data-theme="light"] .theme-toggle-btn{background:rgba(255,255,255,.88);border-color:rgba(15,23,42,.12);color:#374151;box-shadow:inset 0 1px 0 #ffffff,0 2px 8px rgba(15,23,42,.05)}
-html[data-theme="light"] .hero-duty-pill.duty-10e{background:linear-gradient(90deg,rgba(16,185,129,.11),rgba(255,255,255,.76) 56%);border-color:rgba(16,185,129,.26)}
+html[data-theme="light"] .hero-duty-pill.duty-10e{background:linear-gradient(90deg,rgba(16,185,129,.11),rgba(255,255,255,.76) 56%);border-color:rgba(16,185,129,.26);border-left-color:#059669}
 html[data-theme="light"] .hero-duty-sub{color:#4b525e}
 html[data-theme="light"] .warn{color:#6b7280}
 html[data-theme="light"] .warn .bc-ico{color:#4b5563}
@@ -1348,7 +1348,7 @@ html[data-theme="light"] .modal-bg{background:rgba(15,23,42,.42)}
 html[data-theme="light"] .modal-hd,html[data-theme="light"] .modal-body b{color:#111318}
 html[data-theme="light"] .amb-orb{opacity:.52;filter:blur(80px)}
 html[data-theme="light"] .hero-header::before{background:linear-gradient(90deg,transparent,rgba(2,132,199,.32),rgba(15,23,42,.10),transparent)}
-html[data-theme="light"] .hero-title{filter:none;background:linear-gradient(110deg,#111318 12%,#374151 54%,#111318 88%);background-size:200% auto;background-clip:text}
+html[data-theme="light"] .hero-title{filter:none;background:linear-gradient(110deg,#111318 12%,#374151 54%,#111318 88%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 html[data-theme="light"] .hero-duty-pill.duty-10d{background:linear-gradient(90deg,rgba(2,132,199,.10),rgba(255,255,255,.82) 56%);border-color:rgba(2,132,199,.24);border-left-color:#0284c7}
 html[data-theme="light"] .hero-duty-pill.duty-10d .wd-tag{color:#0369a1}
 html[data-theme="light"] .ward-duty-bar.duty-10d .live-dot{background:#0284c7;box-shadow:none}
@@ -1366,7 +1366,7 @@ html[data-theme="light"] .a-beam.on{stroke:#0284c7;filter:drop-shadow(0 0 4px rg
 html[data-theme="light"] .n-port.on{fill:#ffffff;stroke:#0284c7}
 html[data-theme="light"] #stAhOn polygon,html[data-theme="light"] #at2AhOn polygon{fill:#0284c7}
 html[data-theme="light"] .kpou-hint{color:#0369a1}
-html[data-theme="light"] .p1-why-box{--ignite-ring:rgba(2,132,199,.64);--ignite-halo:rgba(2,132,199,.18);background:var(--surface-card);border-color:rgba(15,23,42,.12);color:#1f2937;box-shadow:inset 0 1px 0 #ffffff,0 4px 12px rgba(15,23,42,.05)}
+html[data-theme="light"] .p1-why-box{--ignite-ring:rgba(2,132,199,.64);--ignite-halo:rgba(2,132,199,.18);background:var(--surface-card);border-color:rgba(15,23,42,.12);border-left-color:#0284c7;color:#1f2937;box-shadow:inset 0 1px 0 #ffffff,0 4px 12px rgba(15,23,42,.05)}
 html[data-theme="light"] .ai-trace{background:var(--surface-card);border-color:rgba(15,23,42,.12);color:#1f2937;box-shadow:inset 0 1px 0 #ffffff,0 4px 12px rgba(15,23,42,.05)}
 html[data-theme="light"] .p1-why-box.win{--ignite-ring:rgba(5,150,105,.66);--ignite-halo:rgba(5,150,105,.20);background:linear-gradient(155deg,#f0fdf4,#ffffff 58%);border-color:#a7f3d0;border-left-color:#059669}
 html[data-theme="light"] .tree-explain-box{--ignite-ring:rgba(5,150,105,.66);--ignite-halo:rgba(5,150,105,.20);color:#1f2937;box-shadow:inset 0 1px 0 #ffffff,0 4px 12px rgba(15,23,42,.05);background:linear-gradient(155deg,#f0fdf4,#ffffff 58%);border-color:#a7f3d0;border-left-color:#059669}
@@ -1381,8 +1381,8 @@ html[data-theme="light"] .rh.KPOU{background:linear-gradient(162deg,#ecfdf5,#fff
 html[data-theme="light"] .rh.KCH{background:linear-gradient(162deg,#f0f9ff,#ffffff 58%);border-color:#bae6fd}
 html[data-theme="light"] .rh.Refer{background:linear-gradient(162deg,#fef2f2,#ffffff 58%);border-color:#fecaca}
 html[data-theme="light"] .ar-box,html[data-theme="light"] .tc-card{background:var(--surface-card);box-shadow:inset 0 1px 0 #ffffff,0 4px 12px rgba(15,23,42,.04)}
-html[data-theme="light"] .tc-card.tc-ok{background:linear-gradient(145deg,#ecfdf5,#ffffff 58%);border-color:#a7f3d0}
-html[data-theme="light"] .tc-card.tc-nurse{background:linear-gradient(145deg,#fffbeb,#ffffff 58%);border-color:#fde68a}
+html[data-theme="light"] .tc-card.tc-ok{background:linear-gradient(145deg,#ecfdf5,#ffffff 58%);border-color:#a7f3d0;border-left-color:#059669}
+html[data-theme="light"] .tc-card.tc-nurse{background:linear-gradient(145deg,#fffbeb,#ffffff 58%);border-color:#fde68a;border-left-color:#d97706}
 html[data-theme="light"] .tc-pill,html[data-theme="light"] .tc-mocode,html[data-theme="light"] .doc-pick-code,html[data-theme="light"] .btn-code,html[data-theme="light"] .rtag.tm,html[data-theme="light"] .rtag.opd,html[data-theme="light"] .opd-code-big{background:#e0f2fe;color:#0369a1;border-color:#7dd3fc}
 html[data-theme="light"] .cs-pill.sel{background:linear-gradient(160deg,#e0f2fe,#f0f9ff);border-color:#0284c7;color:#0c4a6e;box-shadow:0 4px 12px rgba(2,132,199,.14),inset 0 1px 0 #ffffff}
 html[data-theme="light"] .cs-pill.sel small{color:#0369a1}
@@ -1391,7 +1391,7 @@ html[data-theme="light"] .modal-card,html[data-theme="light"] .tree-modal-card,h
 html[data-theme="light"] .theme-pref-toast{background:rgba(255,255,255,.94);color:#111318;border-color:rgba(15,23,42,.14);box-shadow:0 10px 28px rgba(15,23,42,.14),inset 0 1px 0 #ffffff}
 html[data-theme="light"] .theme-pref-toast .bc-ico{color:#059669}
 html[data-theme="light"] .copy-summary-btn,html[data-theme="light"] .back,html[data-theme="light"] .assign-mini,html[data-theme="light"] .ttool,html[data-theme="light"] .qs-clear{box-shadow:inset 0 1px 0 #ffffff;background:rgba(255,255,255,.88);border-color:rgba(15,23,42,.14);color:#374151}
-html[data-theme="light"] .ar-alert{background:#fff7ed;border-color:#fdba74;color:#9a3412;box-shadow:none}
+html[data-theme="light"] .ar-alert{background:#fff7ed;border-color:#fdba74;border-left:3px solid #ea580c;color:#9a3412;box-shadow:none}
 html[data-theme="light"] .ar-alert .bc-ico,html[data-theme="light"] .ar-alert b{color:#c2410c}
 html[data-theme="light"] .ar-alert.danger{background:#fef2f2;border-color:#fca5a5;border-left:3px solid #dc2626;color:#991b1b}
 html[data-theme="light"] .ar-alert.danger .bc-ico,html[data-theme="light"] .ar-alert.danger b{color:#dc2626}
@@ -1422,7 +1422,7 @@ html[data-theme="light"] .ar-box.rota-no-box{background:#ffffff;border-color:rgb
 html[data-theme="light"] .ar-box.rota-no-box .ar-val{color:#1f2937}
 html[data-theme="light"] .ar-box.doc-box,html[data-theme="light"] .tc-card.tc-doc{background:linear-gradient(148deg,#f0f9ff,#ffffff 62%);border-color:#7dd3fc;border-left:3.5px solid #0284c7;box-shadow:0 3px 10px rgba(2,132,199,.08)}
 html[data-theme="light"] .ar-box.doc-box .ar-val,html[data-theme="light"] .tc-card.tc-doc .tc-val{color:#0f172a}
-html[data-theme="light"] .ar-box.nurse-role-box,html[data-theme="light"] .tc-card.tc-nurse-role{background:linear-gradient(148deg,#f5f3ff,#ffffff 62%);border-color:#c4b5fd;box-shadow:0 3px 10px rgba(124,58,237,.08)}
+html[data-theme="light"] .ar-box.nurse-role-box,html[data-theme="light"] .tc-card.tc-nurse-role{background:linear-gradient(148deg,#f5f3ff,#ffffff 62%);border-color:#c4b5fd;border-left:3.5px solid #7c3aed;box-shadow:0 3px 10px rgba(124,58,237,.08)}
 html[data-theme="light"] .ar-box.nurse-role-box .ar-val,html[data-theme="light"] .tc-card.tc-nurse-role .tc-val{color:#1e1b4b}
 html[data-theme="light"] .ar-box.nurse-10d-box,html[data-theme="light"] .tc-card.tc-nurse-10d{background:linear-gradient(148deg,#f5f3ff,#ffffff 68%);border-color:#ddd6fe;border-left:3.5px solid #8b5cf6}
 html[data-theme="light"] .ar-box.nurse-10d-box .ar-val,html[data-theme="light"] .tc-card.tc-nurse-10d .tc-val{color:#4c1d95}
@@ -1436,8 +1436,29 @@ html[data-theme="light"] .ar-box.stat-bad .ar-val,html[data-theme="light"] .tc-c
 html[data-theme="light"] .ar-reason{color:#1f2937;box-shadow:0 6px 18px rgba(180,138,24,.09),inset 0 1px 0 #ffffff;background:linear-gradient(158deg,#fefce8 0%,#ffffff 56%)}
 html[data-theme="light"] .ctx-badge{color:#1f2937;box-shadow:0 3px 10px rgba(180,138,24,.08),inset 0 1px 0 #ffffff;background:linear-gradient(158deg,#fefce8 0%,#ffffff 62%)}
 html[data-theme="light"] .path{border:1px solid rgba(15,23,42,.14);color:#334155;box-shadow:0 4px 14px rgba(15,23,42,.06),inset 0 1px 0 #ffffff;background:linear-gradient(160deg,#ffffff 0%,#f4f7fb 100%);border-left:3px solid #0284c7}
+/* --- v0.9.4 Scheme 1: Cyan Question Number Badges & Semantic Micro-Dots --- */
+.cs-lbl-main{display:inline-flex;align-items:center;gap:6px;line-height:1.35}
+.q-num{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:6px;font-size:.67rem;font-weight:800;font-variant-numeric:tabular-nums;background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.38);flex-shrink:0}
+.cs-group.warn-grp .q-num{background:rgba(251,191,36,.18);color:#fde68a;border-color:rgba(251,191,36,.44)}
+.pill-hd{display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:100%}
+.s-dot{width:6.5px;height:6.5px;border-radius:50%;flex-shrink:0;display:inline-block}
+.s-dot.dot-ok{background:#34d399;box-shadow:0 0 6px rgba(52,211,153,.55)}
+.s-dot.dot-cyan{background:#38bdf8;box-shadow:0 0 6px rgba(56,189,248,.55)}
+.s-dot.dot-warn{background:#fbbf24;box-shadow:0 0 6px rgba(251,191,36,.52)}
+.s-dot.dot-bad{background:#f87171;box-shadow:0 0 6px rgba(248,113,113,.55)}
+.s-dot.dot-ext{background:#94a3b8}
+html[data-theme="light"] .q-num{background:#e0f2fe;color:#0369a1;border-color:#7dd3fc}
+html[data-theme="light"] .cs-group.warn-grp .q-num{background:#fef3c7;color:#b45309;border-color:#fcd34d}
+html[data-theme="light"] .s-dot{box-shadow:none}
+html[data-theme="light"] .s-dot.dot-ok{background:#059669}
+html[data-theme="light"] .s-dot.dot-cyan{background:#0284c7}
+html[data-theme="light"] .s-dot.dot-warn{background:#d97706}
+html[data-theme="light"] .s-dot.dot-bad{background:#dc2626}
+html[data-theme="light"] .s-dot.dot-ext{background:#64748b}
+html[data-theme="light"] .p1-ex-bar{background:#fffbeb;border-color:#fcd34d;box-shadow:none}
+html[data-theme="light"] .p1-ex-lbl{color:#b45309}
 /* --- Responsive Breakpoints --- */
-@media (max-width:460px){header{padding:2px 58px}.doc-grid,.icb-row2,.p1-src-grid{grid-template-columns:1fr}.p1-hosp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cs-pills.stack-sm{grid-template-columns:1fr}.cs-pills.stack-sm .cs-pill{text-align:left;padding:11px 12px}.hero-title{font-size:1.22rem}}
+@media (max-width:460px){header{padding:2px 58px}.doc-grid,.icb-row2,.p1-src-grid{grid-template-columns:1fr}.p1-hosp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cs-pills.stack-sm{grid-template-columns:1fr}.cs-pills.stack-sm .cs-pill{text-align:left;padding:11px 12px}.cs-pills.stack-sm .pill-hd{justify-content:flex-start}.hero-title{font-size:1.22rem}}
 @media (max-width:520px){.assign-res-grid{grid-template-columns:1fr}}
 @media (hover:none) and (pointer:coarse){.kbd-hint{display:none}}
 /* --- Precision-Pointer Hover States (100% Touch-Safe Gated) --- */
@@ -1457,10 +1478,10 @@ html[data-theme="light"] .path{border:1px solid rgba(15,23,42,.14);color:#334155
 @media (hover:hover) and (pointer:fine){.theme-toggle-btn:hover{border-color:var(--rim-strong);background:rgba(255,255,255,.12);color:#ffffff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}}
 @media (hover:hover) and (pointer:fine){html[data-theme="light"] .p1-src-card:hover,html[data-theme="light"] .cs-pill:hover:not(:disabled),html[data-theme="light"] .btn:hover,html[data-theme="light"] .doc-pick-btn:hover,html[data-theme="light"] .opd-pick-btn:hover{border-color:rgba(15,23,42,.26);background:#ffffff;box-shadow:0 6px 16px rgba(15,23,42,.08),inset 0 1px 0 #ffffff}}
 @media (hover:hover) and (pointer:fine){html[data-theme="light"] .copy-summary-btn:hover,html[data-theme="light"] .back:hover:not(:disabled),html[data-theme="light"] .assign-mini:hover,html[data-theme="light"] .ttool:hover{border-color:rgba(15,23,42,.30);background:#ffffff;color:#111318}}
-@media (hover:hover) and (pointer:fine){.p1-src-card:hover{transform:translateY(-2px);border-color:var(--rim-strong);background:linear-gradient(164deg,rgba(36,41,54,.96),rgba(27,31,42,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 8px 22px rgba(0,0,0,.46)}}
-@media (hover:hover) and (pointer:fine){.cs-pill:hover:not(:disabled){border-color:var(--rim-strong);background:linear-gradient(164deg,rgba(36,41,54,.96),rgba(27,31,42,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 8px 22px rgba(0,0,0,.46)}}
-@media (hover:hover) and (pointer:fine){.btn:hover,.doc-pick-btn:hover,.opd-pick-btn:hover{border-color:var(--rim-strong);background:linear-gradient(164deg,rgba(36,41,54,.96),rgba(27,31,42,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 8px 22px rgba(0,0,0,.46)}}
-@media (hover:hover) and (pointer:fine){.copy-summary-btn:hover,.back:hover:not(:disabled),.assign-mini:hover,.ttool:hover{border-color:var(--rim-strong);background:rgba(38,44,57,.96);color:#ffffff}}
+@media (hover:hover) and (pointer:fine){.p1-src-card:hover{transform:translateY(-2px);border-color:var(--rim-strong);background:linear-gradient(164deg,rgba(38,56,88,.96),rgba(27,41,66,.98));box-shadow:inset 0 1px 0 rgba(186,230,253,.24),0 8px 24px rgba(2,8,24,.48)}}
+@media (hover:hover) and (pointer:fine){.cs-pill:hover:not(:disabled){border-color:var(--rim-strong);background:linear-gradient(164deg,rgba(38,56,88,.96),rgba(27,41,66,.98));box-shadow:inset 0 1px 0 rgba(186,230,253,.24),0 8px 22px rgba(2,8,24,.44)}}
+@media (hover:hover) and (pointer:fine){.btn:hover,.doc-pick-btn:hover,.opd-pick-btn:hover{border-color:var(--rim-strong);background:linear-gradient(164deg,rgba(38,56,88,.96),rgba(27,41,66,.98));box-shadow:inset 0 1px 0 rgba(186,230,253,.24),0 8px 22px rgba(2,8,24,.44)}}
+@media (hover:hover) and (pointer:fine){.copy-summary-btn:hover,.back:hover:not(:disabled),.assign-mini:hover,.ttool:hover{border-color:var(--rim-strong);background:rgba(38,56,88,.96);color:#ffffff}}
 /* --- Reduced Motion Accessibility --- */
 @media (prefers-reduced-motion: reduce){.ai-spark,.rh,.svgbox,.tc-card,.tree-explain-box,.live-dot,.p1-src-stagger,.cs-submit::after,.direct-assign-btn::after,.go::after,.tree-launch-btn::after{animation:none !important;opacity:1 !important;filter:none !important;transform:none !important}.rh::before,.ai-trace[data-thinking="1"]::before,.ai-trace.ai-trace-flash,.p1-why-box.ai-ignited,.tree-explain-box.ai-ignited,.p1-why-box.ai-ignited::after,.tree-explain-box.ai-ignited::after,.rh.rh-stage-reveal,.rh.rh-stage-reveal::before{animation:none !important}.bc-ico,.ai-chunk{animation:none !important;transform:none !important;opacity:1 !important}.ai-trace-bar-fill,.hero-title{opacity:1 !important;filter:none !important;transform:none !important;animation:none !important}.tree-cards-wrap.tc-stage-pending .tc-card{opacity:1 !important;transform:none !important}.rh.rh-stage-pending{opacity:1 !important;transform:none !important;pointer-events:auto !important}.a-halo.halo-draw{animation:none !important;stroke-dashoffset:0 !important}.amb-orb{opacity:1 !important}.a-beam{display:none;animation:none !important}.theme-pref-toast{transition:none}}
 </style>
@@ -1505,7 +1526,7 @@ html[data-theme="light"] .path{border:1px solid rgba(15,23,42,.14);color:#334155
     <div class="hero-top-row">
       <div class="hero-brand-stack">
         <div class="logo">KPOU admission checker</div>
-        <h1 id="appTitle" class="hero-title">Admission 簡易覆檢工具 v0.9.2</h1>
+        <h1 id="appTitle" class="hero-title">Admission 簡易覆檢工具 v0.9.4</h1>
       </div>
       <button type="button" class="theme-toggle-btn" id="themeToggleBtn" data-action="toggleColorTheme" aria-label="切換日間／夜間主題"><svg class="bc-ico" aria-hidden="true"><use href="#ico-sun"></use></svg><span>日間</span></button>
     </div>
@@ -1835,6 +1856,14 @@ function bcIcon(id, cls) {
   return `<svg class="bc-ico${cls ? " " + cls : ""}" aria-hidden="true"><use href="#${escapeHtml(id)}"></use></svg>`;
 }
 
+function qNumBadge(n) {
+  return `<span class="q-num" aria-hidden="true">${escapeHtml(n)}</span>`;
+}
+
+function sDot(tone) {
+  return `<span class="s-dot dot-${escapeHtml(tone || "cyan")}" aria-hidden="true"></span>`;
+}
+
 function roundOrthoPath(d, radius) {
   const rMax = radius || 8;
   const toks = String(d || "").trim().match(/[ML]\s*-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?/gi);
@@ -1893,7 +1922,7 @@ function getPathStartPoint(d) {
 
 function syncThemeMetaColor(theme) {
   const metaTc = document.getElementById("metaThemeColor");
-  if (metaTc) metaTc.setAttribute("content", theme === "light" ? "#eef0f3" : "#0c0e13");
+  if (metaTc) metaTc.setAttribute("content", theme === "light" ? "#eef0f3" : "#0b111c");
 }
 
 function showThemePrefToast(theme) {
@@ -3403,23 +3432,24 @@ function renderPart1FormCard() {
     const otherHosps = ADMISSION_RULES.hospitals.filter(x => !x.quickGrid && (m.effectiveSource !== "AE" || x.hasAe) && !m.disabledHospitals.has(x.code));
     const isOtherSelected = f.hospital === "OTHER" || (!!f.hospital && !quickHosps.some(x => x.code === f.hospital));
 
-    h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. ${escapeHtml(hospLbl)}</span><span class="cs-hint">${escapeHtml(hospHint)}</span></div>
+    h += `<div class="cs-group"><div class="cs-lbl"><span class="cs-lbl-main">${qNumBadge(rowNo++)}<span>${escapeHtml(hospLbl)}</span></span><span class="cs-hint">${escapeHtml(hospHint)}</span></div>
       <div class="p1-hosp-grid">`;
     quickHosps.forEach(item => {
       const dis = m.disabledHospitals.has(item.code);
       const sel = f.hospital === item.code;
       let sub = "";
-      if (dis) sub = "無急症室（已封鎖）";
-      else if (item.code === "KWH") sub = "≥18 葵涌｜<18 本院";
-      else if (item.code === "HKCH") sub = "自動鎖定 <18 歲";
-      else if (item.code === "QEH" && m.effectiveSource === "IP") sub = "≥18 須核葵涌成人門診";
+      let dotTone = "ok";
+      if (dis) { sub = "無急症室（已封鎖）"; dotTone = "ext"; }
+      else if (item.code === "KWH") { sub = "≥18 葵涌｜<18 本院"; dotTone = "warn"; }
+      else if (item.code === "HKCH") { sub = "自動鎖定 <18 歲"; dotTone = "warn"; }
+      else if (item.code === "QEH" && m.effectiveSource === "IP") { sub = "≥18 須核葵涌成人門診"; dotTone = "warn"; }
       else sub = "本院聯網";
-      h += `<button type="button" class="cs-pill${sel ? " sel-ok" : ""}" id="p1Hosp_${escapeHtml(item.code)}" data-action="setPart1Field" data-field="hospital" data-val="${escapeHtml(item.code)}" ${dis ? "disabled" : ""}>${escapeHtml(item.short)}<small>${escapeHtml(sub)}</small></button>`;
+      h += `<button type="button" class="cs-pill${sel ? " sel-ok" : ""}" id="p1Hosp_${escapeHtml(item.code)}" data-action="setPart1Field" data-field="hospital" data-val="${escapeHtml(item.code)}" ${dis ? "disabled" : ""}><span class="pill-hd">${sDot(dotTone)}<span>${escapeHtml(item.short)}</span></span><small>${escapeHtml(sub)}</small></button>`;
     });
     const otherSub = isOtherSelected && ADMISSION_HOSPITAL_BY_CODE[f.hospital]
       ? ADMISSION_HOSPITAL_BY_CODE[f.hospital].short
       : "瑪嘉烈 / 瑪麗 / 威院 / 屯門等";
-    h += `<button type="button" class="cs-pill${isOtherSelected ? " sel-warn" : ""}" id="p1Hosp_OTHER" data-action="setPart1Field" data-field="hospital" data-val="${escapeHtml(isOtherSelected ? f.hospital : "OTHER")}">其他聯網醫院<small>${escapeHtml(otherSub)}</small></button>`;
+    h += `<button type="button" class="cs-pill${isOtherSelected ? " sel-warn" : ""}" id="p1Hosp_OTHER" data-action="setPart1Field" data-field="hospital" data-val="${escapeHtml(isOtherSelected ? f.hospital : "OTHER")}"><span class="pill-hd">${sDot("ext")}<span>其他聯網醫院</span></span><small>${escapeHtml(otherSub)}</small></button>`;
     h += `</div>`;
 
     if (isOtherSelected) {
@@ -3438,11 +3468,11 @@ function renderPart1FormCard() {
     const ageHint = m.lockAgeAdult
       ? "HKCH 香港兒童醫院已自動鎖定 18 歲以下（封鎖成人及長者）"
       : "影響 KWH / QEH 分流；<18 歲優先顯示 CAP、≥65 歲優先顯示 PGT 醫生";
-    h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 病人年齡組別</span><span class="cs-hint">${escapeHtml(ageHint)}</span></div>
+    h += `<div class="cs-group"><div class="cs-lbl"><span class="cs-lbl-main">${qNumBadge(rowNo++)}<span>病人年齡組別</span></span><span class="cs-hint">${escapeHtml(ageHint)}</span></div>
       <div class="cs-pills stack-sm">
-        <button type="button" class="cs-pill${m.effectiveAge === "ADULT" ? " sel" : ""}" id="p1AgeAdultBtn" data-action="setPart1Field" data-field="ageGroup" data-val="ADULT" ${m.lockAgeAdult ? "disabled" : ""}>18–64 歲（成人）<small>${m.lockAgeAdult ? "HKCH 已封鎖" : "成人分區準則"}</small></button>
-        <button type="button" class="cs-pill${m.effectiveAge === "ELDERLY" ? " sel-warn" : ""}" id="p1AgeElderlyBtn" data-action="setPart1Field" data-field="ageGroup" data-val="ELDERLY" ${m.lockAgeAdult ? "disabled" : ""}>65 歲或以上（長者）<small>${m.lockAgeAdult ? "HKCH 已封鎖" : "編症優先顯示 PGT"}</small></button>
-        <button type="button" class="cs-pill${m.effectiveAge === "CHILD" ? " sel-ok" : ""}" id="p1AgeChildBtn" data-action="setPart1Field" data-field="ageGroup" data-val="CHILD">18 歲以下（兒童／青少年）<small>編症優先顯示 CAP</small></button>
+        <button type="button" class="cs-pill${m.effectiveAge === "ADULT" ? " sel" : ""}" id="p1AgeAdultBtn" data-action="setPart1Field" data-field="ageGroup" data-val="ADULT" ${m.lockAgeAdult ? "disabled" : ""}><span class="pill-hd">${sDot("cyan")}<span>18–64 歲（成人）</span></span><small>${m.lockAgeAdult ? "HKCH 已封鎖" : "成人分區準則"}</small></button>
+        <button type="button" class="cs-pill${m.effectiveAge === "ELDERLY" ? " sel-warn" : ""}" id="p1AgeElderlyBtn" data-action="setPart1Field" data-field="ageGroup" data-val="ELDERLY" ${m.lockAgeAdult ? "disabled" : ""}><span class="pill-hd">${sDot("warn")}<span>65 歲或以上（長者）</span></span><small>${m.lockAgeAdult ? "HKCH 已封鎖" : "編症優先顯示 PGT"}</small></button>
+        <button type="button" class="cs-pill${m.effectiveAge === "CHILD" ? " sel-ok" : ""}" id="p1AgeChildBtn" data-action="setPart1Field" data-field="ageGroup" data-val="CHILD"><span class="pill-hd">${sDot("ok")}<span>18 歲以下（兒童／青少年）</span></span><small>編症優先顯示 CAP</small></button>
       </div>
     </div>`;
   }
@@ -3454,21 +3484,21 @@ function renderPart1FormCard() {
 
   if (m.showIdMhs) {
     const uidSub = m.effectiveSource === "SLPC" ? "按居住地區分流" : "暫按新症分流";
-    h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 身份與精神科病歷（ID・MHS Status）</span><span class="cs-hint">單層 3 選 1 直選，可一鍵切換無須解鎖</span></div>
+    h += `<div class="cs-group"><div class="cs-lbl"><span class="cs-lbl-main">${qNumBadge(rowNo++)}<span>身份與精神科病歷（ID・MHS Status）</span></span><span class="cs-hint">單層 3 選 1 直選，可一鍵切換無須解鎖</span></div>
       <div class="cs-pills">
-        <button type="button" class="cs-pill${m.idMhsMode === "NEW" ? " sel-ok" : ""}" id="p1IdMhs_NEW" data-action="setPart1Field" data-field="idMhsMode" data-val="NEW">全新症<small>New to MHS（有 ID）</small></button>
-        <button type="button" class="cs-pill${m.idMhsMode === "KNOWN" ? " sel" : ""}" id="p1IdMhs_KNOWN" data-action="setPart1Field" data-field="idMhsMode" data-val="KNOWN">舊症<small>Known to MHS（有 ID）</small></button>
-        <button type="button" class="cs-pill${m.idMhsMode === "UID" ? " sel-warn" : ""}" id="p1IdMhs_UID" data-action="setPart1Field" data-field="idMhsMode" data-val="UID">無身份證 (UID)<small>${escapeHtml(uidSub)}</small></button>
+        <button type="button" class="cs-pill${m.idMhsMode === "NEW" ? " sel-ok" : ""}" id="p1IdMhs_NEW" data-action="setPart1Field" data-field="idMhsMode" data-val="NEW"><span class="pill-hd">${sDot("ok")}<span>全新症</span></span><small>New to MHS（有 ID）</small></button>
+        <button type="button" class="cs-pill${m.idMhsMode === "KNOWN" ? " sel" : ""}" id="p1IdMhs_KNOWN" data-action="setPart1Field" data-field="idMhsMode" data-val="KNOWN"><span class="pill-hd">${sDot("cyan")}<span>舊症</span></span><small>Known to MHS（有 ID）</small></button>
+        <button type="button" class="cs-pill${m.idMhsMode === "UID" ? " sel-warn" : ""}" id="p1IdMhs_UID" data-action="setPart1Field" data-field="idMhsMode" data-val="UID"><span class="pill-hd">${sDot("warn")}<span>無身份證 (UID)</span></span><small>${escapeHtml(uidSub)}</small></button>
       </div>
     </div>`;
   }
 
   if (m.showWithin1Yr) {
-    h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 近期跟進紀錄（先看 1 年門診，再看 28 日出院）</span><span class="cs-hint">優先次序：1 年內門診 → 28 日內出院 → 按新症分區</span></div>
+    h += `<div class="cs-group"><div class="cs-lbl"><span class="cs-lbl-main">${qNumBadge(rowNo++)}<span>近期跟進紀錄（先看 1 年門診，再看 28 日出院）</span></span><span class="cs-hint">優先次序：1 年內門診 → 28 日內出院 → 按新症分區</span></div>
       <div class="cs-pills stack-sm">
-        <button type="button" class="cs-pill${m.aeTrack === "OPD1Y" ? " sel" : ""}" id="p1AeTrack_OPD1Y" data-action="setPart1Field" data-field="aeTrack" data-val="OPD1Y">1 年內有門診覆診<small>依所屬精神科門診分流</small></button>
-        <button type="button" class="cs-pill${m.aeTrack === "DC28" ? " sel-warn" : ""}" id="p1AeTrack_DC28" data-action="setPart1Field" data-field="aeTrack" data-val="DC28">逾 1 年無門診・出院 ≤28 日<small>按 28 Days Rule 返回原出院醫院</small></button>
-        <button type="button" class="cs-pill${m.aeTrack === "NONE" ? " sel-ok" : ""}" id="p1AeTrack_NONE" data-action="setPart1Field" data-field="aeTrack" data-val="NONE">逾 1 年無門診・無近期出院<small>≥29 日・視作新症按急症室分區</small></button>
+        <button type="button" class="cs-pill${m.aeTrack === "OPD1Y" ? " sel" : ""}" id="p1AeTrack_OPD1Y" data-action="setPart1Field" data-field="aeTrack" data-val="OPD1Y"><span class="pill-hd">${sDot("cyan")}<span>1 年內有門診覆診</span></span><small>依所屬精神科門診分流</small></button>
+        <button type="button" class="cs-pill${m.aeTrack === "DC28" ? " sel-warn" : ""}" id="p1AeTrack_DC28" data-action="setPart1Field" data-field="aeTrack" data-val="DC28"><span class="pill-hd">${sDot("warn")}<span>逾 1 年無門診・出院 ≤28 日</span></span><small>按 28 Days Rule 返回原出院醫院</small></button>
+        <button type="button" class="cs-pill${m.aeTrack === "NONE" ? " sel-ok" : ""}" id="p1AeTrack_NONE" data-action="setPart1Field" data-field="aeTrack" data-val="NONE"><span class="pill-hd">${sDot("ok")}<span>逾 1 年無門診・無近期出院</span></span><small>≥29 日・視作新症按急症室分區</small></button>
       </div>
     </div>`;
   }
@@ -3476,10 +3506,10 @@ function renderPart1FormCard() {
   if (m.showDischarge28d) {
     const extDc = ADMISSION_RULES.dischargeHospitals.filter(d => !d.isOurs);
     const isExtDcSel = f.discharge28d === "OTHER_GAZ" || extDc.some(d => d.code === f.discharge28d);
-    h += `<div class="cs-group warn-grp"><div class="cs-lbl"><span class="bc-btn-lbl">${bcIcon("ico-warn")}<span>${rowNo++}. 28 Days Rule：請選擇上次出院之精神科醫院（第 1–28 日）</span></span><span class="cs-hint">出院 28 日內一律返回原出院精神科醫院</span></div>
+    h += `<div class="cs-group warn-grp"><div class="cs-lbl"><span class="cs-lbl-main">${qNumBadge(rowNo++)}${bcIcon("ico-warn")}<span>28 Days Rule：請選擇上次出院之精神科醫院（第 1–28 日）</span></span><span class="cs-hint">出院 28 日內一律返回原出院精神科醫院</span></div>
       <div class="cs-pills two">
-        <button type="button" class="cs-pill${f.discharge28d === "KH" ? " sel-ok" : ""}" id="p1DcKhBtn" data-action="setPart1Field" data-field="discharge28d" data-val="KH">九龍醫院精神科 ≤28 日<small>返回 KPOU 接收</small></button>
-        <button type="button" class="cs-pill${isExtDcSel ? " sel-bad" : ""}" id="p1DcOtherBtn" data-action="setPart1Field" data-field="discharge28d" data-val="${escapeHtml(isExtDcSel ? f.discharge28d : "OTHER_GAZ")}">其他精神科醫院 ≤28 日<small>返回原出院醫院（可選下方指定院）</small></button>
+        <button type="button" class="cs-pill${f.discharge28d === "KH" ? " sel-ok" : ""}" id="p1DcKhBtn" data-action="setPart1Field" data-field="discharge28d" data-val="KH"><span class="pill-hd">${sDot("ok")}<span>九龍醫院精神科 ≤28 日</span></span><small>返回 KPOU 接收</small></button>
+        <button type="button" class="cs-pill${isExtDcSel ? " sel-bad" : ""}" id="p1DcOtherBtn" data-action="setPart1Field" data-field="discharge28d" data-val="${escapeHtml(isExtDcSel ? f.discharge28d : "OTHER_GAZ")}"><span class="pill-hd">${sDot("bad")}<span>其他精神科醫院 ≤28 日</span></span><small>返回原出院醫院（可選下方指定院）</small></button>
       </div>`;
     if (isExtDcSel) {
       h += `<select id="p1DcOtherSelect" class="cs-select" data-change-action="setPart1SelectField" data-field="discharge28d" aria-label="指定上次出院精神科醫院">
@@ -3493,10 +3523,10 @@ function renderPart1FormCard() {
   }
 
   if (m.showWithin2Yrs) {
-    h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 過去「24 個月（2 年）」內有否在精神科門診覆診？</span><span class="cs-hint">2 年內跟門診（含 KCC＋KEC）；逾 2 年按地址</span></div>
+    h += `<div class="cs-group"><div class="cs-lbl"><span class="cs-lbl-main">${qNumBadge(rowNo++)}<span>過去「24 個月（2 年）」內有否在精神科門診覆診？</span></span><span class="cs-hint">2 年內跟門診（含 KCC＋KEC）；逾 2 年按地址</span></div>
       <div class="cs-pills two">
-        <button type="button" class="cs-pill${f.within2Yrs === "YES" ? " sel" : ""}" id="p1W2yYesBtn" data-action="setPart1Field" data-field="within2Yrs" data-val="YES">有（2 年內曾覆診）<small>依所屬精神科門診分流</small></button>
-        <button type="button" class="cs-pill${f.within2Yrs === "NO" ? " sel-warn" : ""}" id="p1W2yNoBtn" data-action="setPart1Field" data-field="within2Yrs" data-val="NO">冇（超過 2 年未覆診）<small>改按居住地區分流</small></button>
+        <button type="button" class="cs-pill${f.within2Yrs === "YES" ? " sel" : ""}" id="p1W2yYesBtn" data-action="setPart1Field" data-field="within2Yrs" data-val="YES"><span class="pill-hd">${sDot("cyan")}<span>有（2 年內曾覆診）</span></span><small>依所屬精神科門診分流</small></button>
+        <button type="button" class="cs-pill${f.within2Yrs === "NO" ? " sel-warn" : ""}" id="p1W2yNoBtn" data-action="setPart1Field" data-field="within2Yrs" data-val="NO"><span class="pill-hd">${sDot("warn")}<span>冇（超過 2 年未覆診）</span></span><small>改按居住地區分流</small></button>
       </div>
     </div>`;
   }
@@ -3506,10 +3536,10 @@ function renderPart1FormCard() {
       const cInfo = resolveClinicInfo(f.clinic);
       const isKchAdultSel = !!(cInfo && cInfo.isKchAdultPg);
       const isNonKchAdultSel = !!f.clinic && !isKchAdultSel;
-      h += `<div class="cs-group warn-grp"><div class="cs-lbl"><span class="bc-btn-lbl">${bcIcon("ico-warn")}<span>${rowNo++}. QEH 18 歲以上特別指引 — 是否覆診「葵涌成人／老齡門診」？</span></span><span class="cs-hint">僅限葵涌成人／老齡回葵涌；葵涌兒童及其他聯網仍歸 KPOU</span></div>
+      h += `<div class="cs-group warn-grp"><div class="cs-lbl"><span class="cs-lbl-main">${qNumBadge(rowNo++)}${bcIcon("ico-warn")}<span>QEH 18 歲以上特別指引 — 是否覆診「葵涌成人／老齡門診」？</span></span><span class="cs-hint">僅限葵涌成人／老齡回葵涌；葵涌兒童及其他聯網仍歸 KPOU</span></div>
         <div class="cs-pills two">
-          <button type="button" class="cs-pill${isKchAdultSel ? " sel-bad" : ""}" id="p1QehKchAdultBtn" data-action="setPart1Field" data-field="clinic" data-val="${escapeHtml(isKchAdultSel ? f.clinic : "KCH_ADULT_PG")}">是（葵涌成人／老齡門診）<small>WKPC / EKPC / KCH PG / CMC / NLTH → 葵涌</small></button>
-          <button type="button" class="cs-pill${isNonKchAdultSel ? " sel-ok" : ""}" id="p1QehNonKchBtn" data-action="setPart1Field" data-field="clinic" data-val="${escapeHtml(isNonKchAdultSel ? f.clinic : "NON_KCH_ADULT_PG")}">否（非葵涌成人／老齡）<small>含本院／葵涌兒童 KCH C&amp;A／瑪麗威院等 → KPOU</small></button>
+          <button type="button" class="cs-pill${isKchAdultSel ? " sel-bad" : ""}" id="p1QehKchAdultBtn" data-action="setPart1Field" data-field="clinic" data-val="${escapeHtml(isKchAdultSel ? f.clinic : "KCH_ADULT_PG")}"><span class="pill-hd">${sDot("bad")}<span>是（葵涌成人／老齡門診）</span></span><small>WKPC / EKPC / KCH PG / CMC / NLTH → 葵涌</small></button>
+          <button type="button" class="cs-pill${isNonKchAdultSel ? " sel-ok" : ""}" id="p1QehNonKchBtn" data-action="setPart1Field" data-field="clinic" data-val="${escapeHtml(isNonKchAdultSel ? f.clinic : "NON_KCH_ADULT_PG")}"><span class="pill-hd">${sDot("ok")}<span>否（非葵涌成人／老齡）</span></span><small>含本院／葵涌兒童 KCH C&amp;A／瑪麗威院等 → KPOU</small></button>
         </div>
         <select id="p1ClinicExactSelect" class="cs-select" data-change-action="setPart1SelectField" data-field="clinic" aria-label="從 19 間門診名單精細核對">
           <option value="">— 或從全港 19 間門診名單直接核對（選填）—</option>`;
@@ -3522,11 +3552,11 @@ function renderPart1FormCard() {
       const isOursSel = !!(cInfo && cInfo.isOurs);
       const isKchSel = !!(cInfo && cInfo.target === "KCH");
       const isOtherSel = !!f.clinic && !isOursSel && !isKchSel;
-      h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. HKCH 香港兒童醫院舊症 — 現時覆診邊間精神科門診？</span><span class="cs-hint">兒童醫院舊症一律返回所屬門診聯網醫院</span></div>
+      h += `<div class="cs-group"><div class="cs-lbl"><span class="cs-lbl-main">${qNumBadge(rowNo++)}<span>HKCH 香港兒童醫院舊症 — 現時覆診邊間精神科門診？</span></span><span class="cs-hint">兒童醫院舊症一律返回所屬門診聯網醫院</span></div>
         <div class="cs-pills">
-          <button type="button" class="cs-pill${isOursSel ? " sel-ok" : ""}" id="p1HkchOursBtn" data-action="setPart1Field" data-field="clinic" data-val="${escapeHtml(isOursSel ? f.clinic : "KPOU_OPD")}">本院聯網門診<small>KHPC / UCH / TKOH / YFSPC → KPOU</small></button>
-          <button type="button" class="cs-pill${isKchSel ? " sel-bad" : ""}" id="p1HkchKchBtn" data-action="setPart1Field" data-field="clinic" data-val="${escapeHtml(isKchSel ? f.clinic : "KCH_CA")}">葵涌兒童／門診<small>KCH C&amp;A 等 → 葵涌</small></button>
-          <button type="button" class="cs-pill${isOtherSel ? " sel-bad" : ""}" id="p1HkchOtherBtn" data-action="setPart1Field" data-field="clinic" data-val="${escapeHtml(isOtherSel ? f.clinic : "OTHER_OPD")}">其他聯網門診<small>瑪麗 / 威院 / 屯門等 → 原聯網</small></button>
+          <button type="button" class="cs-pill${isOursSel ? " sel-ok" : ""}" id="p1HkchOursBtn" data-action="setPart1Field" data-field="clinic" data-val="${escapeHtml(isOursSel ? f.clinic : "KPOU_OPD")}"><span class="pill-hd">${sDot("ok")}<span>本院聯網門診</span></span><small>KHPC / UCH / TKOH / YFSPC → KPOU</small></button>
+          <button type="button" class="cs-pill${isKchSel ? " sel-bad" : ""}" id="p1HkchKchBtn" data-action="setPart1Field" data-field="clinic" data-val="${escapeHtml(isKchSel ? f.clinic : "KCH_CA")}"><span class="pill-hd">${sDot("warn")}<span>葵涌兒童／門診</span></span><small>KCH C&amp;A 等 → 葵涌</small></button>
+          <button type="button" class="cs-pill${isOtherSel ? " sel-bad" : ""}" id="p1HkchOtherBtn" data-action="setPart1Field" data-field="clinic" data-val="${escapeHtml(isOtherSel ? f.clinic : "OTHER_OPD")}"><span class="pill-hd">${sDot("ext")}<span>其他聯網門診</span></span><small>瑪麗 / 威院 / 屯門等 → 原聯網</small></button>
         </div>
         <select id="p1ClinicExactSelect" class="cs-select" data-change-action="setPart1SelectField" data-field="clinic" aria-label="指定 19 間門診核對接收醫院">
           <option value="">— 或指定具體門診（19 選 1）顯示精確接收醫院 —</option>`;
@@ -3542,17 +3572,17 @@ function renderPart1FormCard() {
       const clinicTitle = m.clinicMode === "slpc_opd"
         ? "過去 24 個月覆診之精神科門診（含 KCC＋KEC 4 間）"
         : (m.clinicMode === "psy_opd" ? "轉介之精神科門診（Psy OPD）" : "過去 1 年內覆診之精神科門診");
-      h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. ${escapeHtml(clinicTitle)}</span><span class="cs-hint">本院聯網 4 間門診直收 KPOU</span></div>
+      h += `<div class="cs-group"><div class="cs-lbl"><span class="cs-lbl-main">${qNumBadge(rowNo++)}<span>${escapeHtml(clinicTitle)}</span></span><span class="cs-hint">本院聯網 4 間門診直收 KPOU</span></div>
         <div class="cs-pills two">`;
       ourClinics.forEach(cl => {
         const shortName = cl.label.split(" - ")[0];
         const subName = cl.code === "KHPC" ? "九龍醫院（KCC）" : (cl.code === "YFSPC" ? "容鳳書（KEC）" : (cl.code === "UCH_OPD" ? "聯合醫院（KEC）" : "將軍澳（KEC）"));
-        h += `<button type="button" class="cs-pill${f.clinic === cl.code ? " sel-ok" : ""}" id="p1Clin_${escapeHtml(cl.code)}" data-action="setPart1Field" data-field="clinic" data-val="${escapeHtml(cl.code)}">${escapeHtml(shortName)}<small>${escapeHtml(subName)}</small></button>`;
+        h += `<button type="button" class="cs-pill${f.clinic === cl.code ? " sel-ok" : ""}" id="p1Clin_${escapeHtml(cl.code)}" data-action="setPart1Field" data-field="clinic" data-val="${escapeHtml(cl.code)}"><span class="pill-hd">${sDot("ok")}<span>${escapeHtml(shortName)}</span></span><small>${escapeHtml(subName)}</small></button>`;
       });
       const extSub = isExtClinicSel && ADMISSION_CLINIC_BY_CODE[f.clinic]
         ? ADMISSION_CLINIC_BY_CODE[f.clinic].label.split(" - ")[0]
         : "WKPC / EKPC / QMH / LKS / TMMHC 等";
-      h += `<button type="button" class="cs-pill span-all${isExtClinicSel ? " sel-bad" : ""}" id="p1Clin_OTHER" data-action="setPart1Field" data-field="clinic" data-val="${escapeHtml(isExtClinicSel ? f.clinic : "OTHER_OPD")}">其他聯網精神科門診（非 KCC／KEC）<small>${escapeHtml(extSub)}</small></button>
+      h += `<button type="button" class="cs-pill span-all${isExtClinicSel ? " sel-bad" : ""}" id="p1Clin_OTHER" data-action="setPart1Field" data-field="clinic" data-val="${escapeHtml(isExtClinicSel ? f.clinic : "OTHER_OPD")}"><span class="pill-hd">${sDot("ext")}<span>其他聯網精神科門診（非 KCC／KEC）</span></span><small>${escapeHtml(extSub)}</small></button>
         </div>`;
       if (isExtClinicSel) {
         h += `<select id="p1ClinicExactSelect" class="cs-select" data-change-action="setPart1SelectField" data-field="clinic" aria-label="指定其他聯網門診">
@@ -3574,21 +3604,21 @@ function renderPart1FormCard() {
     const otherDists = ADMISSION_RULES.slpcDistricts.filter(d => !d.isOurs && !kchConfuseCodes.has(d.code));
     const isOtherDistSel = f.slpcDistrict === "OTHER_DIST" || otherDists.some(d => d.code === f.slpcDistrict);
 
-    h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 病人居住地區（SLPC 地址分流）</span><span class="cs-hint">KCC＋KEC 4 區歸本院；黃大仙／油尖旺北歸葵涌</span></div>
+    h += `<div class="cs-group"><div class="cs-lbl"><span class="cs-lbl-main">${qNumBadge(rowNo++)}<span>病人居住地區（SLPC 地址分流）</span></span><span class="cs-hint">KCC＋KEC 4 區歸本院；黃大仙／油尖旺北歸葵涌</span></div>
       <div class="cs-area-note"><span class="a-note-line">${bcIcon("ico-pin")}<span>本院接收 4 區：<b>九龍城區、油尖旺－窩打老道以南（油麻地／佐敦／尖沙咀）、觀塘區及將軍澳、西貢區</b>。</span></span><span class="a-note-line a-note-warn">${bcIcon("ico-warn")}<span>易混淆排除：<b>黃大仙區（含彩虹／鑽石山／慈雲山）</b>及<b>油尖旺－窩打老道以北（旺角／大角咀）</b>歸葵涌醫院。</span></span></div>
       <div class="cs-pills two">`;
     ourDists.forEach(d => {
       const sub = d.code === "KLC" ? "紅磡／土瓜灣／何文田／黃埔" : (d.code === "YTM_SOUTH" ? "油麻地／佐敦／尖沙咀" : (d.code === "KT_TKO" ? "觀塘／牛頭角／藍田／將軍澳" : "西貢市及周邊（將軍澳除外）"));
-      h += `<button type="button" class="cs-pill${f.slpcDistrict === d.code ? " sel-ok" : ""}" id="p1Dist_${escapeHtml(d.code)}" data-action="setPart1Field" data-field="slpcDistrict" data-val="${escapeHtml(d.code)}">${escapeHtml(d.short)}<small>${escapeHtml(sub)} → KPOU</small></button>`;
+      h += `<button type="button" class="cs-pill${f.slpcDistrict === d.code ? " sel-ok" : ""}" id="p1Dist_${escapeHtml(d.code)}" data-action="setPart1Field" data-field="slpcDistrict" data-val="${escapeHtml(d.code)}"><span class="pill-hd">${sDot("ok")}<span>${escapeHtml(d.short)}</span></span><small>${escapeHtml(sub)} → KPOU</small></button>`;
     });
     kchConfuseDists.forEach(d => {
       const sub = d.code === "WTS" ? "彩虹／鑽石山／慈雲山 → 葵涌" : "旺角／大角咀 → 葵涌";
-      h += `<button type="button" class="cs-pill${f.slpcDistrict === d.code ? " sel-bad" : ""}" id="p1Dist_${escapeHtml(d.code)}" data-action="setPart1Field" data-field="slpcDistrict" data-val="${escapeHtml(d.code)}">${escapeHtml(d.short)}<small>${escapeHtml(sub)}</small></button>`;
+      h += `<button type="button" class="cs-pill${f.slpcDistrict === d.code ? " sel-bad" : ""}" id="p1Dist_${escapeHtml(d.code)}" data-action="setPart1Field" data-field="slpcDistrict" data-val="${escapeHtml(d.code)}"><span class="pill-hd">${sDot("bad")}<span>${escapeHtml(d.short)}</span></span><small>${escapeHtml(sub)}</small></button>`;
     });
     const odSub = isOtherDistSel && ADMISSION_DISTRICT_BY_CODE[f.slpcDistrict]
       ? ADMISSION_DISTRICT_BY_CODE[f.slpcDistrict].short
       : "深水埗 / 荃葵青 / 港島 / 新界各區 → 轉介";
-    h += `<button type="button" class="cs-pill span-all${isOtherDistSel ? " sel-bad" : ""}" id="p1Dist_OTHER" data-action="setPart1Field" data-field="slpcDistrict" data-val="${escapeHtml(isOtherDistSel ? f.slpcDistrict : "OTHER_DIST")}">其他地區（全港 17 區選單）<small>${escapeHtml(odSub)}</small></button>
+    h += `<button type="button" class="cs-pill span-all${isOtherDistSel ? " sel-bad" : ""}" id="p1Dist_OTHER" data-action="setPart1Field" data-field="slpcDistrict" data-val="${escapeHtml(isOtherDistSel ? f.slpcDistrict : "OTHER_DIST")}"><span class="pill-hd">${sDot("ext")}<span>其他地區（全港 17 區選單）</span></span><small>${escapeHtml(odSub)}</small></button>
       </div>`;
     if (isOtherDistSel) {
       h += `<select id="p1DistExactSelect" class="cs-select" data-change-action="setPart1SelectField" data-field="slpcDistrict" aria-label="指定其他居住地區">
@@ -3603,10 +3633,10 @@ function renderPart1FormCard() {
   }
 
   if (m.showF12) {
-    h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. Form 12 / CD Form 指定收症地點是否 KPOU？</span><span class="cs-hint">僅適用於 28 天內發出之 Form 12</span></div>
+    h += `<div class="cs-group"><div class="cs-lbl"><span class="cs-lbl-main">${qNumBadge(rowNo++)}<span>Form 12 / CD Form 指定收症地點是否 KPOU？</span></span><span class="cs-hint">僅適用於 28 天內發出之 Form 12</span></div>
       <div class="cs-pills two">
-        <button type="button" class="cs-pill${f.f12Location === "KPOU" ? " sel-ok" : ""}" id="p1F12KpouBtn" data-action="setPart1Field" data-field="f12Location" data-val="KPOU">是 — KPOU（九龍醫院）<small>直收並自動鎖定 F12 / CD</small></button>
-        <button type="button" class="cs-pill${f.f12Location === "OTHER" ? " sel-bad" : ""}" id="p1F12OtherBtn" data-action="setPart1Field" data-field="f12Location" data-val="OTHER">否 — 其他指定醫院<small>轉介相關負責醫院</small></button>
+        <button type="button" class="cs-pill${f.f12Location === "KPOU" ? " sel-ok" : ""}" id="p1F12KpouBtn" data-action="setPart1Field" data-field="f12Location" data-val="KPOU"><span class="pill-hd">${sDot("ok")}<span>是 — KPOU（九龍醫院）</span></span><small>直收並自動鎖定 F12 / CD</small></button>
+        <button type="button" class="cs-pill${f.f12Location === "OTHER" ? " sel-bad" : ""}" id="p1F12OtherBtn" data-action="setPart1Field" data-field="f12Location" data-val="OTHER"><span class="pill-hd">${sDot("bad")}<span>否 — 其他指定醫院</span></span><small>轉介相關負責醫院</small></button>
       </div>
     </div>`;
   }
@@ -4058,7 +4088,7 @@ KPOU_APP.ui.bindDelegatedEvents();
    ========================================================= */
 /* =========================================================
    VERSIONING POLICY (MANDATORY):
-   - 格式：vX.Y.Z（目前基準：v0.9.2）
+   - 格式：vX.Y.Z（目前基準：v0.9.4）
    - 每次小更新只遞增第 3 個位（0→9）；第 3 個位達 9 再更新時進位至第 2 個位（例：v0.8.9 → v0.9.0；v0.9.9 → v1.0.0）。
    - 除非屬於大更新並已向用家確認，否則不可直接跳動第 2 個位。
    ========================================================= */
@@ -8270,50 +8300,50 @@ function renderAssignInner(panel) {
     h += `<span class="tag">ASSIGN STEP ${String(assignState.trail.length + 1).padStart(2, "0")}</span><div class="q">個案狀態確認（Legal・CD・SCS）：</div>`;
 
     /* Row 1: Legal Status */
-    h += `<div class="cs-group"><div class="cs-lbl"><span>1. Legal Status（法律入院類別）</span><span class="cs-hint">${singleRowNew ? "點選即自動下一步" : (ctx.isCD ? "Form 12 鎖定" : (ctx.isSLPC ? "SLPC 鎖定" : "選 F12 自動鎖 CD"))}</span></div>`;
+    h += `<div class="cs-group"><div class="cs-lbl"><span class="cs-lbl-main">${qNumBadge(1)}<span>Legal Status（法律入院類別）</span></span><span class="cs-hint">${singleRowNew ? "點選即自動下一步" : (ctx.isCD ? "Form 12 鎖定" : (ctx.isSLPC ? "SLPC 鎖定" : "選 F12 自動鎖 CD"))}</span></div>`;
     if (ctx.isCD) {
       h += `<div class="cs-locked bad">${bcIcon("ico-lock")}<span>F12（違反有條件出院令 — Form 12 已自動鎖定）</span></div>`;
     } else if (ctx.isSLPC) {
       h += `<div class="cs-locked">${bcIcon("ico-lock")}<span>F7（實證病人 — SLPC 已自動鎖定）</span></div>`;
     } else if (ctx.isNewToMHS) {
       h += `<div class="cs-pills two">
-        <button type="button" class="cs-pill${a.legalStatus === "Vol" ? " sel" : ""}" data-action="setCaseStatusField" data-field="legalStatus" data-val="Vol" data-auto="true">Vol<small>自願入院</small></button>
-        <button type="button" class="cs-pill${a.legalStatus === "F123" ? " sel" : ""}" data-action="setCaseStatusField" data-field="legalStatus" data-val="F123" data-auto="true">F123<small>強制入院</small></button>
+        <button type="button" class="cs-pill${a.legalStatus === "Vol" ? " sel" : ""}" data-action="setCaseStatusField" data-field="legalStatus" data-val="Vol" data-auto="true"><span class="pill-hd">${sDot("ok")}<span>Vol</span></span><small>自願入院</small></button>
+        <button type="button" class="cs-pill${a.legalStatus === "F123" ? " sel-warn" : ""}" data-action="setCaseStatusField" data-field="legalStatus" data-val="F123" data-auto="true"><span class="pill-hd">${sDot("warn")}<span>F123</span></span><small>強制入院</small></button>
       </div>`;
     } else {
       h += `<div class="cs-pills">
-        <button type="button" class="cs-pill${a.legalStatus === "Vol" ? " sel" : ""}" data-action="setCaseStatusField" data-field="legalStatus" data-val="Vol" data-auto="false">Vol<small>自願入院</small></button>
-        <button type="button" class="cs-pill${a.legalStatus === "F123" ? " sel" : ""}" data-action="setCaseStatusField" data-field="legalStatus" data-val="F123" data-auto="false">F123<small>強制入院</small></button>
-        <button type="button" class="cs-pill${a.legalStatus === "F12" ? " sel-bad" : ""}" data-action="setCaseStatusField" data-field="legalStatus" data-val="F12" data-auto="false">F12<small>違反 CD 令</small></button>
+        <button type="button" class="cs-pill${a.legalStatus === "Vol" ? " sel" : ""}" data-action="setCaseStatusField" data-field="legalStatus" data-val="Vol" data-auto="false"><span class="pill-hd">${sDot("ok")}<span>Vol</span></span><small>自願入院</small></button>
+        <button type="button" class="cs-pill${a.legalStatus === "F123" ? " sel-warn" : ""}" data-action="setCaseStatusField" data-field="legalStatus" data-val="F123" data-auto="false"><span class="pill-hd">${sDot("warn")}<span>F123</span></span><small>強制入院</small></button>
+        <button type="button" class="cs-pill${a.legalStatus === "F12" ? " sel-bad" : ""}" data-action="setCaseStatusField" data-field="legalStatus" data-val="F12" data-auto="false"><span class="pill-hd">${sDot("bad")}<span>F12</span></span><small>違反 CD 令</small></button>
       </div>`;
     }
     h += `</div>`;
 
     /* Row 2: CD Status */
-    h += `<div class="cs-group"><div class="cs-lbl"><span>2. CD Status（有條件出院）</span><span class="cs-hint">CD 個案部分 JT 醫生不應收治</span></div>`;
+    h += `<div class="cs-group"><div class="cs-lbl"><span class="cs-lbl-main">${qNumBadge(2)}<span>CD Status（有條件出院）</span></span><span class="cs-hint">CD 個案部分 JT 醫生不應收治</span></div>`;
     if (ctx.isNewToMHS) {
       h += `<div class="cs-locked ok">${bcIcon("ico-lock")}<span>Non-CD case（New to MHS 已自動鎖定）</span></div>`;
     } else if (isF12Locked) {
       h += `<div class="cs-locked bad">${bcIcon("ico-lock")}<span>CD case（F12 已自動鎖定為有條件出院個案）</span></div>`;
     } else {
       h += `<div class="cs-pills two">
-        <button type="button" class="cs-pill${a.cdStatus === "non_cd" ? " sel-ok" : ""}" data-action="setCaseStatusField" data-field="cdStatus" data-val="non_cd" data-auto="false">Non-CD case<small>非有條件出院</small></button>
-        <button type="button" class="cs-pill${a.cdStatus === "cd" ? " sel-bad" : ""}" data-action="setCaseStatusField" data-field="cdStatus" data-val="cd" data-auto="false">CD case<small>有條件出院（JT ✗）</small></button>
+        <button type="button" class="cs-pill${a.cdStatus === "non_cd" ? " sel-ok" : ""}" data-action="setCaseStatusField" data-field="cdStatus" data-val="non_cd" data-auto="false"><span class="pill-hd">${sDot("ok")}<span>Non-CD case</span></span><small>非有條件出院</small></button>
+        <button type="button" class="cs-pill${a.cdStatus === "cd" ? " sel-bad" : ""}" data-action="setCaseStatusField" data-field="cdStatus" data-val="cd" data-auto="false"><span class="pill-hd">${sDot("bad")}<span>CD case</span></span><small>有條件出院（JT ✗）</small></button>
       </div>`;
     }
     h += `</div>`;
 
     /* Row 3: SCS Status */
     const scsHint = singleRowScs ? (ctx.isSLPC ? "SLPC 實證病人須人工評估暴力風險・點選即自動下一步" : "點選即自動下一步") : "IC 個案部分 JT 醫生不可收治";
-    h += `<div class="cs-group"><div class="cs-lbl"><span>3. SCS Status（暴力傾向評估）</span><span class="cs-hint">${escapeHtml(scsHint)}</span></div>`;
+    h += `<div class="cs-group"><div class="cs-lbl"><span class="cs-lbl-main">${qNumBadge(3)}<span>SCS Status（暴力傾向評估）</span></span><span class="cs-hint">${escapeHtml(scsHint)}</span></div>`;
     if (lockScsCC) {
       h += `<div class="cs-locked ok">${bcIcon("ico-lock")}<span>CC — Conventional Care（New to MHS 已自動鎖定）</span></div>`;
     } else {
       const autoScs = singleRowScs ? "true" : "false";
       h += `<div class="cs-pills">
-        <button type="button" id="csScsCcBtn" class="cs-pill${a.scsStatus === "CC" ? " sel-ok" : ""}" data-action="setCaseStatusField" data-field="scsStatus" data-val="CC" data-auto="${autoScs}">CC<small>無暴力紀錄</small></button>
-        <button type="button" id="csScsScBtn" class="cs-pill${a.scsStatus === "SC" ? " sel-warn" : ""}" data-action="setCaseStatusField" data-field="scsStatus" data-val="SC" data-auto="${autoScs}">SC<small>有暴力紀錄</small></button>
-        <button type="button" id="csScsIcBtn" class="cs-pill${a.scsStatus === "IC" ? " sel-bad" : ""}" data-action="setCaseStatusField" data-field="scsStatus" data-val="IC" data-auto="${autoScs}">IC<small>嚴重暴力（JT ✗）</small></button>
+        <button type="button" id="csScsCcBtn" class="cs-pill${a.scsStatus === "CC" ? " sel-ok" : ""}" data-action="setCaseStatusField" data-field="scsStatus" data-val="CC" data-auto="${autoScs}"><span class="pill-hd">${sDot("ok")}<span>CC</span></span><small>無暴力紀錄</small></button>
+        <button type="button" id="csScsScBtn" class="cs-pill${a.scsStatus === "SC" ? " sel-warn" : ""}" data-action="setCaseStatusField" data-field="scsStatus" data-val="SC" data-auto="${autoScs}"><span class="pill-hd">${sDot("warn")}<span>SC</span></span><small>有暴力紀錄</small></button>
+        <button type="button" id="csScsIcBtn" class="cs-pill${a.scsStatus === "IC" ? " sel-bad" : ""}" data-action="setCaseStatusField" data-field="scsStatus" data-val="IC" data-auto="${autoScs}"><span class="pill-hd">${sDot("bad")}<span>IC</span></span><small>嚴重暴力（JT ✗）</small></button>
       </div>`;
     }
     h += `</div>`;
@@ -8341,7 +8371,7 @@ function renderAssignInner(panel) {
     h += `<span class="tag">ASSIGN STEP ${String(assignState.trail.length + 1).padStart(2, "0")}</span><div class="q">門診、留院史與聯網分組（同頁動態展開）：</div>`;
 
     /* Row 1: Outpatient Follow-up (KHPC 1y & 1-2y side-by-side!) */
-    h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 精神科門診覆診紀錄（FU OPD）</span><span class="cs-hint">${meta.opdLocked ? "已由收症路徑承接" : "KHPC 2 年內優先且不加 1"}</span></div>`;
+    h += `<div class="cs-group"><div class="cs-lbl"><span class="cs-lbl-main">${qNumBadge(rowNo++)}<span>精神科門診覆診紀錄（FU OPD）</span></span><span class="cs-hint">${meta.opdLocked ? "已由收症路徑承接" : "KHPC 2 年內優先且不加 1"}</span></div>`;
     if (ctx.isNewToMHS) {
       h += `<div class="cs-locked ok">${bcIcon("ico-lock")}<span>無門診覆診紀錄（New to MHS 全新症已鎖定）</span></div>`;
     } else if (ctx.isKH28d) {
@@ -8358,46 +8388,46 @@ function renderAssignInner(panel) {
       h += `<div class="cs-locked">${bcIcon("ico-lock")}<span>逾 2 年無門診覆診（已由 Part 1 SLPC 承接，無有效門診）</span></div>`;
     } else if (ctx.isKccKecOpd) {
       h += `<div class="cs-pills two">
-        <button type="button" class="cs-pill${meta.opdMode === "khpc_1y" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="khpc_1y">KHPC（1 年內）<small>KCC 優先・不加 1</small></button>
-        <button type="button" class="cs-pill${meta.opdMode === "kec" ? " sel-warn" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="kec">九龍東門診<small>YFSMC/UCHPC/TKOPC（+1）</small></button>
+        <button type="button" class="cs-pill${meta.opdMode === "khpc_1y" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="khpc_1y"><span class="pill-hd">${sDot("ok")}<span>KHPC（1 年內）</span></span><small>KCC 優先・不加 1</small></button>
+        <button type="button" class="cs-pill${meta.opdMode === "kec" ? " sel-warn" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="kec"><span class="pill-hd">${sDot("warn")}<span>九龍東門診</span></span><small>YFSMC/UCHPC/TKOPC（+1）</small></button>
       </div>`;
     } else if (ctx.isDefaultOver1y) {
       h += `<div class="cs-pills two">
-        <button type="button" class="cs-pill${meta.opdMode === "khpc_2y" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="khpc_2y">KHPC（1–2 年前）<small>仍優先編給原醫生・不加 1</small></button>
-        <button type="button" class="cs-pill${meta.opdMode === "none" ? " sel" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="none">無 KHPC 覆診<small>1–2 年前亦無 KHPC</small></button>
+        <button type="button" class="cs-pill${meta.opdMode === "khpc_2y" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="khpc_2y"><span class="pill-hd">${sDot("ok")}<span>KHPC（1–2 年前）</span></span><small>仍優先編給原醫生・不加 1</small></button>
+        <button type="button" class="cs-pill${meta.opdMode === "none" ? " sel" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="none"><span class="pill-hd">${sDot("ext")}<span>無 KHPC 覆診</span></span><small>1–2 年前亦無 KHPC</small></button>
       </div>`;
     } else {
       h += `<div class="cs-pills two">
-        <button type="button" class="cs-pill${meta.opdMode === "khpc_1y" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="khpc_1y">KHPC（1 年內）<small>KCC 優先・不加 1</small></button>
-        <button type="button" class="cs-pill${meta.opdMode === "khpc_2y" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="khpc_2y">KHPC（1–2 年前）<small>近 1 年無覆診但 2 年內有</small></button>
-        <button type="button" class="cs-pill${meta.opdMode === "kec" ? " sel-warn" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="kec">九龍東門診<small>YFSMC/UCHPC/TKOPC（+1）</small></button>
-        <button type="button" class="cs-pill${meta.opdMode === "other_opd" ? " sel" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="other_opd">其他聯網門診<small>Non-KC / Non-KE（不加 1）</small></button>
-        <button type="button" class="cs-pill span-all${meta.opdMode === "none" ? " sel" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="none">無任何門診覆診紀錄<small>2 年內無 KHPC・改按住址判 +1</small></button>
+        <button type="button" class="cs-pill${meta.opdMode === "khpc_1y" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="khpc_1y"><span class="pill-hd">${sDot("ok")}<span>KHPC（1 年內）</span></span><small>KCC 優先・不加 1</small></button>
+        <button type="button" class="cs-pill${meta.opdMode === "khpc_2y" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="khpc_2y"><span class="pill-hd">${sDot("ok")}<span>KHPC（1–2 年前）</span></span><small>近 1 年無覆診但 2 年內有</small></button>
+        <button type="button" class="cs-pill${meta.opdMode === "kec" ? " sel-warn" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="kec"><span class="pill-hd">${sDot("warn")}<span>九龍東門診</span></span><small>YFSMC/UCHPC/TKOPC（+1）</small></button>
+        <button type="button" class="cs-pill${meta.opdMode === "other_opd" ? " sel" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="other_opd"><span class="pill-hd">${sDot("cyan")}<span>其他聯網門診</span></span><small>Non-KC / Non-KE（不加 1）</small></button>
+        <button type="button" class="cs-pill span-all${meta.opdMode === "none" ? " sel" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="none"><span class="pill-hd">${sDot("ext")}<span>無任何門診覆診紀錄</span></span><small>2 年內無 KHPC・改按住址判 +1</small></button>
       </div>`;
     }
     h += `</div>`;
 
     /* Row 2: KPOU Inpatient History (Dynamic — hidden for SLPC KHPC) */
     if (meta.inptLocked) {
-      h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 過去 1 年 KPOU 留院史</span><span class="cs-hint">全新症直接入公海</span></div><div class="cs-locked ok">${bcIcon("ico-lock")}<span>一年內無 KPOU 留院（進入第 3 層公海 Rota）</span></div></div>`;
+      h += `<div class="cs-group"><div class="cs-lbl"><span class="cs-lbl-main">${qNumBadge(rowNo++)}<span>過去 1 年 KPOU 留院史</span></span><span class="cs-hint">全新症直接入公海</span></div><div class="cs-locked ok">${bcIcon("ico-lock")}<span>一年內無 KPOU 留院（進入第 3 層公海 Rota）</span></div></div>`;
     } else if (meta.needInpt) {
       const inptHint = ctx.isSLPC ? "SLPC 免問 14 日（佔 Rota）" : (meta.disableWithin14 ? "Part 1 已確認 ≥29 日無出院，已封鎖 14 日內選項" : "≤14 日不佔 Rota；>14 日／無留院佔 Rota");
-      h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 過去 1 年曾否於 KPOU 留院？</span><span class="cs-hint">${escapeHtml(inptHint)}</span></div>`;
+      h += `<div class="cs-group"><div class="cs-lbl"><span class="cs-lbl-main">${qNumBadge(rowNo++)}<span>過去 1 年曾否於 KPOU 留院？</span></span><span class="cs-hint">${escapeHtml(inptHint)}</span></div>`;
       if (ctx.isKH28d) {
         h += `<div class="cs-pills two">
-          <button type="button" class="cs-pill${meta.inptVal === "yes_14" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="inpt" data-val="yes_14">14 日內再入院<small>編回舊醫生・不佔 Rota</small></button>
-          <button type="button" class="cs-pill${meta.inptVal === "yes_over14" ? " sel" : ""}" data-action="setHistoryField" data-field="inpt" data-val="yes_over14">超過 14 日（15–28 日）<small>編回舊醫生・佔 Rota</small></button>
+          <button type="button" class="cs-pill${meta.inptVal === "yes_14" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="inpt" data-val="yes_14"><span class="pill-hd">${sDot("ok")}<span>14 日內再入院</span></span><small>編回舊醫生・不佔 Rota</small></button>
+          <button type="button" class="cs-pill${meta.inptVal === "yes_over14" ? " sel" : ""}" data-action="setHistoryField" data-field="inpt" data-val="yes_over14"><span class="pill-hd">${sDot("cyan")}<span>超過 14 日（15–28 日）</span></span><small>編回舊醫生・佔 Rota</small></button>
         </div>`;
       } else if (ctx.isSLPC) {
         h += `<div class="cs-pills two">
-          <button type="button" class="cs-pill${meta.inptVal === "yes_over14" ? " sel" : ""}" data-action="setHistoryField" data-field="inpt" data-val="yes_over14">1 年內曾住 KPOU<small>編回上次舊醫生・佔 Rota</small></button>
-          <button type="button" class="cs-pill${meta.inptVal === "no_kpou" ? " sel-warn" : ""}" data-action="setHistoryField" data-field="inpt" data-val="no_kpou">1 年內無 KPOU 留院<small>入公海（預約延至抵達當天）</small></button>
+          <button type="button" class="cs-pill${meta.inptVal === "yes_over14" ? " sel" : ""}" data-action="setHistoryField" data-field="inpt" data-val="yes_over14"><span class="pill-hd">${sDot("cyan")}<span>1 年內曾住 KPOU</span></span><small>編回上次舊醫生・佔 Rota</small></button>
+          <button type="button" class="cs-pill${meta.inptVal === "no_kpou" ? " sel-warn" : ""}" data-action="setHistoryField" data-field="inpt" data-val="no_kpou"><span class="pill-hd">${sDot("warn")}<span>1 年內無 KPOU 留院</span></span><small>入公海（預約延至抵達當天）</small></button>
         </div>`;
       } else {
         h += `<div class="cs-pills">
-          <button type="button" id="hcInpt14Btn" class="cs-pill${meta.inptVal === "yes_14" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="inpt" data-val="yes_14" ${meta.disableWithin14 ? "disabled" : ""}>14 日內出院<small>${meta.disableWithin14 ? "已過 28 日規則（封鎖）" : "不佔 Rota"}</small></button>
-          <button type="button" id="hcInptOver14Btn" class="cs-pill${meta.inptVal === "yes_over14" ? " sel" : ""}" data-action="setHistoryField" data-field="inpt" data-val="yes_over14">${meta.disableWithin14 ? "29 日–1 年內出院" : "1 年內 &gt;14 日"}<small>佔 Rota</small></button>
-          <button type="button" id="hcInptNoneBtn" class="cs-pill${meta.inptVal === "no_kpou" ? " sel-warn" : ""}" data-action="setHistoryField" data-field="inpt" data-val="no_kpou">無留院紀錄<small>佔 Rota</small></button>
+          <button type="button" id="hcInpt14Btn" class="cs-pill${meta.inptVal === "yes_14" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="inpt" data-val="yes_14" ${meta.disableWithin14 ? "disabled" : ""}><span class="pill-hd">${sDot("ok")}<span>14 日內出院</span></span><small>${meta.disableWithin14 ? "已過 28 日規則（封鎖）" : "不佔 Rota"}</small></button>
+          <button type="button" id="hcInptOver14Btn" class="cs-pill${meta.inptVal === "yes_over14" ? " sel" : ""}" data-action="setHistoryField" data-field="inpt" data-val="yes_over14"><span class="pill-hd">${sDot("cyan")}<span>${meta.disableWithin14 ? "29 日–1 年內出院" : "1 年內 &gt;14 日"}</span></span><small>佔 Rota</small></button>
+          <button type="button" id="hcInptNoneBtn" class="cs-pill${meta.inptVal === "no_kpou" ? " sel-warn" : ""}" data-action="setHistoryField" data-field="inpt" data-val="no_kpou"><span class="pill-hd">${sDot("warn")}<span>無留院紀錄</span></span><small>佔 Rota</small></button>
         </div>`;
       }
       if (meta.isCaseB) {
@@ -8408,7 +8438,7 @@ function renderAssignInner(panel) {
 
     /* Row 3: KEC Address +1 (Dynamically revealed ONLY when opdMode === "none" and needed) */
     if (meta.needAddr) {
-      h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 住址是否屬 KEC／九龍東聯網範圍？</span><span class="cs-hint">${meta.addrLocked ? "已由 Part 1 SLPC 居住地區承接" : "無有效門診時按住址判 +1"}</span></div>`;
+      h += `<div class="cs-group"><div class="cs-lbl"><span class="cs-lbl-main">${qNumBadge(rowNo++)}<span>住址是否屬 KEC／九龍東聯網範圍？</span></span><span class="cs-hint">${meta.addrLocked ? "已由 Part 1 SLPC 居住地區承接" : "無有效門診時按住址判 +1"}</span></div>`;
       if (ctx.isAddrKec) {
         h += `<div class="cs-locked">${bcIcon("ico-lock")}<span>觀塘區及將軍澳（KEC 範圍 — 已由 Part 1 SLPC 承接，Team Code +1）</span></div>`;
       } else if (ctx.isAddrNonKec) {
@@ -8416,9 +8446,9 @@ function renderAssignInner(panel) {
       } else {
         h += `<div class="cs-area-note"><span class="a-note-line">${bcIcon("ico-pin")}<span>KEC 範圍：${escapeHtml(YFSPC_AREAS)}</span></span></div>
         <div class="cs-pills">
-          <button type="button" class="cs-pill${a.address === "yfspc" ? " sel-warn" : ""}" data-action="setHistoryField" data-field="address" data-val="yfspc">是（KEC）<small>Team Code +1</small></button>
-          <button type="button" class="cs-pill${a.address === "outside" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="address" data-val="outside">否（非 KEC）<small>不加 1</small></button>
-          <button type="button" class="cs-pill${a.address === "unknown" ? " sel" : ""}" data-action="setHistoryField" data-field="address" data-val="unknown">暫未知／無固定<small>先不加 1</small></button>
+          <button type="button" class="cs-pill${a.address === "yfspc" ? " sel-warn" : ""}" data-action="setHistoryField" data-field="address" data-val="yfspc"><span class="pill-hd">${sDot("warn")}<span>是（KEC）</span></span><small>Team Code +1</small></button>
+          <button type="button" class="cs-pill${a.address === "outside" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="address" data-val="outside"><span class="pill-hd">${sDot("ok")}<span>否（非 KEC）</span></span><small>不加 1</small></button>
+          <button type="button" class="cs-pill${a.address === "unknown" ? " sel" : ""}" data-action="setHistoryField" data-field="address" data-val="unknown"><span class="pill-hd">${sDot("ext")}<span>暫未知／無固定</span></span><small>先不加 1</small></button>
         </div>`;
       }
       h += `</div>`;
@@ -8426,18 +8456,18 @@ function renderAssignInner(panel) {
 
     /* Row 4: Age Group (Dynamically revealed ONLY when entering Public Rota and not CAP-preset/SLPC-deferred) */
     if (meta.isPool && ctx.isCapPreset && !meta.isSlpcDeferPool) {
-      h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 年齡組別（公海 Rota）</span><span class="cs-hint">已由收症條件承接</span></div><div class="cs-locked">${bcIcon("ico-lock")}<span>18 歲以下（預設 ${escapeHtml(capTxt)} 公海 Rota）</span></div></div>`;
+      h += `<div class="cs-group"><div class="cs-lbl"><span class="cs-lbl-main">${qNumBadge(rowNo++)}<span>年齡組別（公海 Rota）</span></span><span class="cs-hint">已由收症條件承接</span></div><div class="cs-locked">${bcIcon("ico-lock")}<span>18 歲以下（預設 ${escapeHtml(capTxt)} 公海 Rota）</span></div></div>`;
     } else if (meta.isPool && ctx.isPgtPreset && !meta.isSlpcDeferPool) {
-      h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 年齡組別（公海 Rota）</span><span class="cs-hint">已由收症年齡承接</span></div><div class="cs-locked">${bcIcon("ico-lock")}<span>65 歲或以上（預設 ${escapeHtml(pgtTxt)} 公海 Rota）</span></div></div>`;
+      h += `<div class="cs-group"><div class="cs-lbl"><span class="cs-lbl-main">${qNumBadge(rowNo++)}<span>年齡組別（公海 Rota）</span></span><span class="cs-hint">已由收症年齡承接</span></div><div class="cs-locked">${bcIcon("ico-lock")}<span>65 歲或以上（預設 ${escapeHtml(pgtTxt)} 公海 Rota）</span></div></div>`;
     } else if (meta.needAge) {
       const ageRowHint = ctx.isAdultPreset ? "Part 1 已選 ≥18 歲（點 <18 歲將彈出確認提醒）" : "決定公海輪候組別";
       const capBtnCls = a.ageGroup === "cap" ? (ctx.isAdultPreset ? " sel-bad" : " sel") : "";
       const capBtnSub = ctx.isAdultPreset ? (a.ageGroup === "cap" ? `${capTxt}・已覆寫確認` : `${capTxt}（收症 ≥18 歲）`) : capTxt;
-      h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 病人年齡組別（公海 Rota 分組）</span><span class="cs-hint">${escapeHtml(ageRowHint)}</span></div>
+      h += `<div class="cs-group"><div class="cs-lbl"><span class="cs-lbl-main">${qNumBadge(rowNo++)}<span>病人年齡組別（公海 Rota 分組）</span></span><span class="cs-hint">${escapeHtml(ageRowHint)}</span></div>
         <div class="cs-pills">
-          <button type="button" id="hcAgeCapBtn" class="cs-pill${capBtnCls}" data-action="setHistoryField" data-field="ageGroup" data-val="cap">&lt; 18 歲<small>${escapeHtml(capBtnSub)}</small></button>
-          <button type="button" id="hcAgeAdultBtn" class="cs-pill${a.ageGroup === "adult" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="ageGroup" data-val="adult">18–64 歲<small>${escapeHtml(adTxt)} 成人</small></button>
-          <button type="button" id="hcAgePgtBtn" class="cs-pill${a.ageGroup === "pgt" ? " sel-warn" : ""}" data-action="setHistoryField" data-field="ageGroup" data-val="pgt">≥ 65 歲<small>${escapeHtml(pgtTxt)}</small></button>
+          <button type="button" id="hcAgeCapBtn" class="cs-pill${capBtnCls}" data-action="setHistoryField" data-field="ageGroup" data-val="cap"><span class="pill-hd">${sDot(ctx.isAdultPreset ? "bad" : "ok")}<span>&lt; 18 歲</span></span><small>${escapeHtml(capBtnSub)}</small></button>
+          <button type="button" id="hcAgeAdultBtn" class="cs-pill${a.ageGroup === "adult" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="ageGroup" data-val="adult"><span class="pill-hd">${sDot("cyan")}<span>18–64 歲</span></span><small>${escapeHtml(adTxt)} 成人</small></button>
+          <button type="button" id="hcAgePgtBtn" class="cs-pill${a.ageGroup === "pgt" ? " sel-warn" : ""}" data-action="setHistoryField" data-field="ageGroup" data-val="pgt"><span class="pill-hd">${sDot("warn")}<span>≥ 65 歲</span></span><small>${escapeHtml(pgtTxt)}</small></button>
         </div>
       </div>`;
     }
@@ -11562,7 +11592,7 @@ function runKpouSelfTestSuite() {
 
       // 4) Scheme A CSS design tokens, concentric radii, zero dot-matrix, zero ungated :hover
       const cssText = Array.from(document.querySelectorAll("style")).map(s => s.textContent || "").join("\n");
-      assert(cssText.includes("--r-xl:20px") && cssText.includes("--surface-canvas:#0c0e13") && cssText.includes("animation:beamFlow"), "CSS 須內建統一語意同心圓角、深鍛黑畫布與光束動畫規則");
+      assert(cssText.includes("--r-xl:20px") && cssText.includes("--surface-canvas:#0b111c") && cssText.includes("animation:beamFlow"), "CSS 須內建統一語意同心圓角、冷藍石板畫布與光束動畫規則");
       const ungated = cssText.split("\n").filter(ln => ln.includes(":hover") && !ln.includes("@media (hover:hover)"));
       assertEq(ungated.length, 0, "v1.0.0 全站 CSS 不可有任何未封裝於 @media (hover:hover) 之 :hover 規則");
       assert(!cssText.includes("16px 16px") && !cssText.includes("1px,transparent 1px"), "v1.0.0 全站 CSS 須維持零點陣底紋規範");
@@ -11605,8 +11635,8 @@ function runKpouSelfTestSuite() {
     test("v1.2.0 驗收（方案 3 液態銀・水銀流光玻璃）：去藍化冷岩銀灰畫布、雙層銀白折光厚毛玻璃、銀白光學規則樹與零未保護 :hover", () => {
       assert(/^v\d+\.\d+\.\d+$/.test(ROSTER_META.version), "ROSTER_META.version 須符合 vX.Y.Z 語意版號格式");
       const cssText = Array.from(document.querySelectorAll("style")).map(s => s.textContent || "").join("\n");
-      assert(cssText.includes("--surface-canvas:#0c0e13") && cssText.includes("--surface-canvas:#eef0f3"), "日夜雙主題畫布須統一由單層語意變數 --surface-canvas 驅動");
-      assert(cssText.includes("--spec-top:rgba(255,255,255,.13)") && cssText.includes("--spec-top:#ffffff"), "日夜雙主題頂部折光線須由統一 --spec-top 變數控制");
+      assert(cssText.includes("--surface-canvas:#0b111c") && cssText.includes("--surface-canvas:#eef0f3"), "日夜雙主題畫布須統一由單層語意變數 --surface-canvas 驅動");
+      assert(cssText.includes("--spec-top:rgba(186,230,253,.16)") && cssText.includes("--spec-top:#ffffff"), "日夜雙主題頂部折光線須由統一 --spec-top 變數控制");
       assert(cssText.includes("#stAhOn polygon,#at2AhOn polygon{fill:#38bdf8}"), "規則樹活躍箭頭須統一為醫療青藍光學語彙");
       const ungated = cssText.split("\n").filter(ln => ln.includes(":hover") && !ln.includes("@media (hover:hover)"));
       assertEq(ungated.length, 0, "v1.2.0 全站 CSS 不可有任何未封裝於 @media (hover:hover) 之 :hover 規則");
@@ -11618,7 +11648,7 @@ function runKpouSelfTestSuite() {
     test("v1.3.0 驗收（方案 3 磨砂黑工業機身 × 獨立青藍全息決策艙）：去反灰白霧、磨砂黑燻黑玻璃、兩幅規則樹獨立青藍光學訊號與零未保護 :hover", () => {
       assert(/^v\d+\.\d+\.\d+$/.test(ROSTER_META.version), "ROSTER_META.version 須符合 vX.Y.Z 語意版號格式");
       const cssText = Array.from(document.querySelectorAll("style")).map(s => s.textContent || "").join("\n");
-      assert(cssText.includes("--surface-canvas:#0c0e13") && cssText.includes("--surface-shell:linear-gradient(164deg,rgba(22,25,34,.95)"), "外殼須採用低白霧深鍛黑玻璃系統 (--surface-canvas:#0c0e13)");
+      assert(cssText.includes("--surface-canvas:#0b111c") && cssText.includes("--surface-shell:linear-gradient(164deg,rgba(19,29,46,.95)"), "外殼須採用冷藍石板色調海拔玻璃系統 (--surface-canvas:#0b111c)");
       assert(cssText.includes("background-color:#060b12") && cssText.includes("border:1px solid rgba(56,189,248,.34)"), "Part 1 與 Part 3 規則樹須獨立為青藍全息光學顯示艙");
       assert(cssText.includes("#stAhOn polygon,#at2AhOn polygon{fill:#38bdf8}") && cssText.includes("stroke:#38bdf8;stroke-width:2.4"), "兩幅規則樹之活躍路徑與箭頭須獨立回歸醫療青藍 (#38bdf8)");
       const ungated = cssText.split("\n").filter(ln => ln.includes(":hover") && !ln.includes("@media (hover:hover)"));
@@ -11674,7 +11704,7 @@ function runKpouSelfTestSuite() {
         applyColorTheme("dark", true);
         assertEq(readSavedColorTheme(), "dark", "切換回夜更模式後須持久化儲存為 dark");
         assertEq(resolvePreferredColorTheme(), "dark", "下次使用須沿用夜更模式（dark）");
-        if (metaTc) assertEq(metaTc.getAttribute("content"), "#0c0e13", "夜更模式須同步更新 meta[name=theme-color]");
+        if (metaTc) assertEq(metaTc.getAttribute("content"), "#0b111c", "夜更模式須同步更新 meta[name=theme-color]");
       } finally {
         clearAllThemeStore();
         if (origSaved) saveColorThemePreference(origSaved);
@@ -11685,7 +11715,7 @@ function runKpouSelfTestSuite() {
     test("v0.8.5 驗收（方案 1 石墨磨砂深灰 × 香檳金判定依據框 × 暖橘警示區隔 × 輕提亮決策路徑）：明度分層、撞色防護、按鈕不折行與零未保護 :hover", () => {
       assert(/^v\d+\.\d+\.\d+$/.test(ROSTER_META.version), "ROSTER_META.version 須符合 vX.Y.Z 語意版號格式");
       const cssText = Array.from(document.querySelectorAll("style")).map(s => s.textContent || "").join("\n");
-      assert(cssText.includes("--surface-canvas:#0c0e13") && cssText.includes("--surface-shell:") && cssText.includes("--surface-card:"), "須套用統一三階深鍛黑表面階梯（canvas → shell → card）");
+      assert(cssText.includes("--surface-canvas:#0b111c") && cssText.includes("--surface-shell:") && cssText.includes("--surface-card:"), "須套用統一三階冷藍石板表面階梯（canvas → shell → card）");
       assert(cssText.includes("--gold:#d4af37") && cssText.includes("border-left:3.5px solid var(--gold)"), "判定依據（.ar-reason）須套用香檳金認證邊框");
       assert(cssText.includes("--accent-warn:#fb923c") && cssText.includes("border-left:3px solid var(--accent-warn)"), "警示框（.ar-alert）須區隔為暖橘色避免與香檳金撞色");
       assert(cssText.includes("border-left:3px solid rgba(125,211,252,.68)"), "決策路徑（.path）須維持非金色並適度提亮凸顯");
@@ -11742,7 +11772,7 @@ function runKpouSelfTestSuite() {
 
       // 3) De-fogged contrast calibration & Scheme A CSS checks
       const cssText = Array.from(document.querySelectorAll("style")).map(s => s.textContent || "").join("\n");
-      assert(cssText.includes("--surface-canvas:#0c0e13") && cssText.includes("--accent-violet:#a78bfa"), "須套用去灰霧深鍛黑基底 (#0c0e13) 與專責護士柔靛紫 (#a78bfa)");
+      assert(cssText.includes("--surface-canvas:#0b111c") && cssText.includes("--accent-violet:#a78bfa"), "須套用冷藍石板基底 (#0b111c) 與專責護士柔靛紫 (#a78bfa)");
       const ungated = cssText.split("\n").filter(ln => ln.includes(":hover") && !ln.includes("@media (hover:hover)"));
       assertEq(ungated.length, 0, "v0.8.8 全站 CSS 不可有任何未封裝於 @media (hover:hover) 之 :hover 規則");
       assert(!cssText.includes("16px 16px") && !cssText.includes("1px,transparent 1px"), "v0.8.8 全站 CSS 須維持零點陣底紋規範");
@@ -11786,7 +11816,7 @@ function runKpouSelfTestSuite() {
         assert(!cssText.includes(legacyTok), `不可殘留舊代 CSS 變數定義：${legacyTok}`);
       });
       // 2) Unified semantic tokens for both dark & light themes
-      ["--surface-canvas:#0c0e13", "--surface-canvas:#eef0f3", "--surface-shell:", "--surface-card:", "--gold:#d4af37", "--gold:#b8860b", "--accent-violet:#a78bfa", "--accent-violet:#7c3aed"].forEach(tok => {
+      ["--surface-canvas:#0b111c", "--surface-canvas:#eef0f3", "--surface-shell:", "--surface-card:", "--gold:#d4af37", "--gold:#b8860b", "--accent-violet:#a78bfa", "--accent-violet:#7c3aed"].forEach(tok => {
         assert(cssText.includes(tok), `單一語意 Token 缺少：${tok}`);
       });
       // 3) Unified :where focus-visible & reduced non-motion !important count
@@ -11882,7 +11912,7 @@ function runKpouSelfTestSuite() {
     });
 
     test("v0.9.2 驗收（Batch 4：KPOU_APP 模組封裝＋全站零內聯事件委派＋重繪焦點保護＋微效能修補）", () => {
-      assertEq(ROSTER_META.version, "v0.9.2", "Batch 4 小更新須遞增第 3 位至 v0.9.2");
+      assert(/^v\d+\.\d+\.\d+$/.test(ROSTER_META.version), "ROSTER_META.version 須符合 vX.Y.Z 語意版號格式");
 
       // 1) KPOU_APP namespace, live state bridge & delegated event system
       assert(typeof KPOU_APP === "object" && KPOU_APP && typeof KPOU_APP.registerActions === "function", "須具備 KPOU_APP 模組命名空間與 registerActions()");
@@ -11984,6 +12014,48 @@ function runKpouSelfTestSuite() {
       assert(typeof isReducedMotionPreferred === "function", "須具備快取之 isReducedMotionPreferred() 輔助函式");
       const allS1 = Array.from(document.querySelectorAll("body > script"))[0].textContent || "";
       assert(allS1.includes('e.pointerType === "touch"') && allS1.includes("requestAnimationFrame(flushSpotlight)"), "聚光燈追蹤須跳過 touch 指標並以 requestAnimationFrame 節流");
+    });
+
+    test("v0.9.3 驗收（修復 CSS 合併退化：iOS 日間標題漸層裁切＋日夜雙主題左側實心色條防洗淡）", () => {
+      assert(/^v\d+\.\d+\.\d+$/.test(ROSTER_META.version), "ROSTER_META.version 須符合 vX.Y.Z 語意版號格式");
+      const cssText = Array.from(document.querySelectorAll("style")).map(s => s.textContent || "").join("\n");
+      const lightTitleLine = cssText.split("\n").find(ln => ln.startsWith('html[data-theme="light"] .hero-title{')) || "";
+      assert(lightTitleLine.includes("-webkit-background-clip:text") && lightTitleLine.includes("-webkit-text-fill-color:transparent"), "日間模式 .hero-title 須補齊 -webkit-background-clip:text 與 -webkit-text-fill-color:transparent 防止 iOS 顯示實心色條");
+      assert(cssText.includes(".p1-why-box.win{") && cssText.includes("border-left-color:#34d399}"), "夜間模式 .p1-why-box.win 須保留實心翡翠綠左側色條");
+      assert(cssText.includes(".tree-explain-box{") && cssText.includes("border-left:3px solid #34d399;"), "夜間模式 .tree-explain-box 須保留實心翡翠綠左側色條");
+      assert(cssText.includes(".p1-why-box.bad{") && cssText.includes("border-left-color:#f87171}"), "夜間模式 .p1-why-box.bad 須保留實心警戒紅左側色條");
+      assert(cssText.includes('html[data-theme="light"] .ar-alert{') && cssText.includes("border-left:3px solid #ea580c;"), "日間模式 .ar-alert 須保留實心暖橘左側色條");
+      assert(cssText.includes('html[data-theme="light"] .ar-box.nurse-role-box,html[data-theme="light"] .tc-card.tc-nurse-role{') && cssText.includes("border-left:3.5px solid #7c3aed;"), "日間模式專責護士卡須保留實心柔紫左側色條");
+      assert(cssText.includes('html[data-theme="light"] .hero-duty-pill.duty-10e{') && cssText.includes("border-left-color:#059669}"), "日間模式 10E 值日條須保留實心翡翠綠左側色條");
+      const clobbered = cssText.split("\n").filter(ln => ln.includes("border-left:") && ln.slice(ln.indexOf("border-left:")).includes("border-color:"));
+      assertEq(clobbered.length, 0, "全站 CSS 不可再有 border-left 被後方 border-color 洗淡的規則");
+      const ungated = cssText.split("\n").filter(ln => ln.includes(":hover") && !ln.includes("@media (hover:hover)"));
+      assertEq(ungated.length, 0, "v0.9.3 全站 CSS 不可有任何未封裝於 @media (hover:hover) 之 :hover 規則");
+    });
+
+    test("v0.9.4 驗收（方案 1 冷藍石板色調海拔：Radix Slate × M3 三階色溫＋亮青題號膠囊＋選項語意微色點＋暖琥珀特殊區）", () => {
+      assertEq(ROSTER_META.version, "v0.9.4", "小更新須依規則遞增第 3 位至 v0.9.4");
+      const cssText = Array.from(document.querySelectorAll("style")).map(s => s.textContent || "").join("\n");
+      assert(cssText.includes("--surface-canvas:#0b111c") && cssText.includes("--surface-shell:linear-gradient(164deg,rgba(19,29,46,.95)") && cssText.includes("--surface-card:linear-gradient(166deg,rgba(29,43,68,.95)"), "須套用方案 1 冷藍石板三階色調海拔變數 (#0b111c → #131d2e → #1d2b44)");
+      assert(cssText.includes(".q-num{") && cssText.includes(".s-dot.dot-ok{") && cssText.includes(".s-dot.dot-warn{") && cssText.includes(".s-dot.dot-bad{"), "CSS 須具備亮青題號膠囊 (.q-num) 與選項語意微色點 (.s-dot)");
+      assert(cssText.includes(".p1-ex-bar{") && cssText.includes("rgba(245,158,11,.08)"), "特殊情況列 (.p1-ex-bar) 須具備淡暖琥珀色視覺區隔");
+      assert(typeof qNumBadge === "function" && typeof sDot === "function", "須具備 qNumBadge() 與 sDot() 渲染輔助函式");
+
+      // Verify live Part 1 IP form renders numbered badges & semantic dots (QEH/KWH/HKCH warn vs UCH ok)
+      const origForm = part1Form;
+      try {
+        part1Form = createEmptyPart1Form("IP");
+        const p1Html = renderPart1FormCard();
+        assert(p1Html.includes('class="q-num"') && p1Html.includes('class="s-dot dot-ok"') && p1Html.includes('class="s-dot dot-warn"') && p1Html.includes('class="s-dot dot-ext"'), "Part 1 住院核對卡須同時渲染亮青題號膠囊與本院(綠)／條件例外(琥珀)／外聯網(灰藍)語意微色點");
+      } finally {
+        part1Form = origForm;
+      }
+
+      const clobbered = cssText.split("\n").filter(ln => ln.includes("border-left:") && ln.slice(ln.indexOf("border-left:")).includes("border-color:"));
+      assertEq(clobbered.length, 0, "v0.9.4 全站 CSS 不可有任何 border-left 被後方 border-color 洗淡");
+      const ungated = cssText.split("\n").filter(ln => ln.includes(":hover") && !ln.includes("@media (hover:hover)"));
+      assertEq(ungated.length, 0, "v0.9.4 全站 CSS 不可有任何未封裝於 @media (hover:hover) 之 :hover 規則");
+      assert(!cssText.includes("16px 16px") && !cssText.includes("1px,transparent 1px"), "v0.9.4 全站 CSS 須維持零點陣底紋規範");
     });
   });
 
