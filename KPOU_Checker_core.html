@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KPOU_Checker_core v1.3.0</title>
+<!-- VERSIONING POLICY: 每次小更新只改 vX.Y.Z 第 3 個位（0–9）直至 9 再進位至第 2 個位；除非大更新事先向用家確認，否則不可直接跳動第 2 個位 -->
+<title>KPOU_Checker_core v0.8.3</title>
 <style>
 :root{--bg:#0b1120;--card:#111827;--p:#22d3ee;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;--t:#e2e8f0;--d:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -1915,7 +1916,7 @@ window.onerror = function(msg, src, line) {
     <div class="hero-top-row">
       <div class="hero-brand-stack">
         <div class="logo">KPOU admission checker</div>
-        <h1 id="appTitle" class="hero-title">Admission 簡易覆檢工具 v1.3.0</h1>
+        <h1 id="appTitle" class="hero-title">Admission 簡易覆檢工具 v0.8.3</h1>
       </div>
       <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleColorTheme()" aria-label="切換日間／夜間主題"><svg class="bc-ico" aria-hidden="true"><use href="#ico-sun"></use></svg><span>日間</span></button>
     </div>
@@ -4142,10 +4143,24 @@ function reset() {
    + DYNAMIC TEAM ENGINE (2027-READY) + UNIFIED HKT ENGINE
    + DOCTOR/OPD SEARCH INDEX + DATA INTEGRITY VALIDATOR
    ========================================================= */
+/* =========================================================
+   VERSIONING POLICY (MANDATORY):
+   - 格式：vX.Y.Z（目前基準：v0.8.3）
+   - 每次小更新只遞增第 3 個位（0→9）；第 3 個位達 9 再更新時進位至第 2 個位（例：v0.8.9 → v0.9.0；v0.9.9 → v1.0.0）。
+   - 除非屬於大更新並已向用家確認，否則不可直接跳動第 2 個位。
+   ========================================================= */
 const ROSTER_META = {
   moTableDate: "2026-07",
   rotaListDate: "10/8/2026",
-  version: "v1.3.0",
+  version: "v0.8.3",
+  versionPolicy: {
+    format: "vX.Y.Z",
+    minorUpdateIncrements: "patch",
+    patchRolloverMax: 9,
+    minorRolloverMax: 9,
+    requireConfirmationForMinorJump: true,
+    rule: "每次小更新只改第3個位直至9再跳轉第2個位；除非大更新事先向用家確認，否則不可直接跳動第2個位。"
+  },
   staleMonths: 6
 };
 
@@ -5385,6 +5400,36 @@ function evaluatePart1Admission(rawForm) {
     document.title = `KPOU_Checker_core ${ROSTER_META.version}`;
   }
 })();
+
+/* Pure Version Increment Engine (Enforces Patch 0-9 Rollover & Confirmed Major Jump Policy) */
+function computeNextAppVersion(currentVersion, opts) {
+  const m = /^v(\d+)\.(\d+)\.(\d+)$/.exec(String(currentVersion || "").trim());
+  if (!m) throw new Error("無效版號格式（須為 vX.Y.Z）：" + currentVersion);
+  let major = Number(m[1]), minor = Number(m[2]), patch = Number(m[3]);
+  const policy = (ROSTER_META && ROSTER_META.versionPolicy) || { patchRolloverMax: 9, minorRolloverMax: 9 };
+  const maxPatch = typeof policy.patchRolloverMax === "number" ? policy.patchRolloverMax : 9;
+  const maxMinor = typeof policy.minorRolloverMax === "number" ? policy.minorRolloverMax : 9;
+  const isMajorConfirmed = !!(opts && opts.majorConfirmed === true);
+  if (isMajorConfirmed) {
+    minor += 1;
+    patch = 0;
+    if (minor > maxMinor) {
+      minor = 0;
+      major += 1;
+    }
+  } else {
+    patch += 1;
+    if (patch > maxPatch) {
+      patch = 0;
+      minor += 1;
+      if (minor > maxMinor) {
+        minor = 0;
+        major += 1;
+      }
+    }
+  }
+  return `v${major}.${minor}.${patch}`;
+}
 
 /* --- Dynamic Team Helpers (Zero Hardcoded Team Names — Ready for 2027 Restructuring) --- */
 function getOrderedTeamCodes() {
@@ -11881,7 +11926,7 @@ function runKpouSelfTestSuite() {
     });
 
     test("v1.3.0 驗收（方案 3 磨砂黑工業機身 × 獨立青藍全息決策艙）：去反灰白霧、磨砂黑燻黑玻璃、兩幅規則樹獨立青藍光學訊號與零未保護 :hover", () => {
-      assertEq(ROSTER_META.version, "v1.3.0", "ROSTER_META.version 須升至 v1.3.0");
+      assert(/^v\d+\.\d+\.\d+$/.test(ROSTER_META.version), "ROSTER_META.version 須符合 vX.Y.Z 語意版號格式");
       const cssText = Array.from(document.querySelectorAll("style")).map(s => s.textContent || "").join("\n");
       assert(cssText.includes("--mb-canvas:#0b0d10") && cssText.includes("rgba(25,28,34,.84)"), "外殼須採用低白霧磨砂黑燻黑玻璃系統 (--mb-canvas:#0b0d10)");
       assert(cssText.includes("background-color:#060b12") && cssText.includes("border:1px solid rgba(56,189,248,.34)"), "Part 1 與 Part 3 規則樹須獨立為青藍全息光學顯示艙");
@@ -11891,6 +11936,20 @@ function runKpouSelfTestSuite() {
       assert(!cssText.includes("16px 16px") && !cssText.includes("1px,transparent 1px"), "v1.3.0 全站 CSS 須維持零點陣底紋規範");
       const sprite = document.getElementById("bcIconSprite");
       assert(!!sprite && sprite.querySelectorAll('symbol[id^="ico-"]').length >= 29, "須完整保留全站 29 枚幾何雙色 SVG 圖標");
+    });
+
+    test("v0.8.3 版號校準與進位規則驗收：小更新只遞增第 3 位（0→9 滿進第 2 位），大更新須確認才跳第 2 位", () => {
+      assertEq(ROSTER_META.version, "v0.8.3", "ROSTER_META.version 須校準為 v0.8.3");
+      assert(!!ROSTER_META.versionPolicy && ROSTER_META.versionPolicy.patchRolloverMax === 9 && ROSTER_META.versionPolicy.requireConfirmationForMinorJump === true, "ROSTER_META.versionPolicy 須內嵌第 3 位滿 9 進位與大更新確認規則");
+      assertEq(computeNextAppVersion("v0.8.3"), "v0.8.4", "小更新須只遞增第 3 位：v0.8.3 → v0.8.4");
+      assertEq(computeNextAppVersion("v0.8.8"), "v0.8.9", "小更新第 3 位遞增至 9：v0.8.8 → v0.8.9");
+      assertEq(computeNextAppVersion("v0.8.9"), "v0.9.0", "第 3 位達 9 再更新須自動進位至第 2 位：v0.8.9 → v0.9.0");
+      assertEq(computeNextAppVersion("v0.9.9"), "v1.0.0", "第 2 位與第 3 位同達 9 再更新須進位至第 1 位：v0.9.9 → v1.0.0");
+      assertEq(computeNextAppVersion("v0.8.3", { majorConfirmed: false }), "v0.8.4", "未確認大更新時不可跳動第 2 位");
+      assertEq(computeNextAppVersion("v0.8.3", { majorConfirmed: true }), "v0.9.0", "經用家確認大更新後方可直接跳動第 2 位並將第 3 位歸零");
+      const titleEl = document.getElementById("appTitle");
+      if (titleEl) assert(titleEl.textContent.includes("v0.8.3"), "頁面主標題須顯示 v0.8.3");
+      assert(document.title.includes("v0.8.3"), "瀏覽器分頁標題須顯示 v0.8.3");
     });
   });
 
