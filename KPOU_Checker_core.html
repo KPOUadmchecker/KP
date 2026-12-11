@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KPOU_Checker_core v0.8.1</title>
+<title>KPOU_Checker_core v0.9.0</title>
 <style>
 :root{--bg:#0b1120;--card:#111827;--p:#22d3ee;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;--t:#e2e8f0;--d:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -712,10 +712,7 @@ html[data-theme="light"] .a-beam.bad{stroke:#dc2626;filter:drop-shadow(0 0 4px r
 .p1-src-ico.src-f12{background:linear-gradient(135deg,rgba(245,158,11,.30),rgba(239,68,68,.26))}
 .p1-src-card .p1-src-title{flex:1;min-width:0}
 .p1-src-chev{color:#64748b;font-size:1.15rem;font-weight:700;line-height:1;transition:transform .16s ease,color .16s ease;flex-shrink:0}
-@media (hover:hover) and (pointer:fine){
-  .p1-src-card:hover{transform:translateY(-2px);border-color:rgba(56,189,248,.62);box-shadow:0 12px 26px rgba(2,6,23,.42),0 0 20px rgba(56,189,248,.16),inset 0 1px 0 rgba(255,255,255,.2)}
-  .p1-src-card:hover .p1-src-chev{transform:translateX(3px);color:#7dd3fc}
-}
+@media (hover:hover) and (pointer:fine){.p1-src-card:hover{transform:translateY(-2px);border-color:rgba(56,189,248,.62);box-shadow:0 12px 26px rgba(2,6,23,.42),0 0 20px rgba(56,189,248,.16),inset 0 1px 0 rgba(255,255,255,.2)}.p1-src-card:hover .p1-src-chev{transform:translateX(3px);color:#7dd3fc}}
 
 /* Micro-Glow Tap Ripple & Selection Halo + Shimmering CTA */
 .cs-pill,.btn,.cs-submit,.direct-assign-btn,.go,.tree-launch-btn,.doc-pick-btn,.opd-pick-btn{position:relative;overflow:hidden}
@@ -747,15 +744,104 @@ html[data-theme="light"] .p1-src-ico.src-opd{background:linear-gradient(135deg,#
 html[data-theme="light"] .p1-src-ico.src-slpc{background:linear-gradient(135deg,#ede9fe,#e0f2fe)}
 html[data-theme="light"] .p1-src-ico.src-f12{background:linear-gradient(135deg,#fef3c7,#fee2e2)}
 html[data-theme="light"] .p1-src-chev{color:#94a3b8}
-@media (hover:hover) and (pointer:fine){
-  html[data-theme="light"] .p1-src-card:hover{border-color:#0284c7;background:rgba(255,255,255,.96);box-shadow:0 12px 26px rgba(2,132,199,.12),inset 0 1px 0 rgba(255,255,255,1)}
-  html[data-theme="light"] .p1-src-card:hover .p1-src-chev{color:#0284c7}
-}
+@media (hover:hover) and (pointer:fine){html[data-theme="light"] .p1-src-card:hover{border-color:#0284c7;background:rgba(255,255,255,.96);box-shadow:0 12px 26px rgba(2,132,199,.12),inset 0 1px 0 rgba(255,255,255,1)}html[data-theme="light"] .p1-src-card:hover .p1-src-chev{color:#0284c7}}
 html[data-theme="light"] .ai-tap-ripple{background:radial-gradient(circle,rgba(2,132,199,.32),rgba(99,102,241,.16) 55%,transparent 72%)}
 html[data-theme="light"] .ai-trace-step{background:#e0f2fe;color:#0369a1;border-color:#7dd3fc}
 html[data-theme="light"] .ai-trace-bar{background:#e2e8f0}
 
 @media (prefers-reduced-motion: reduce){.live-dot,.hero-title,.p1-src-stagger,.cs-submit::after,.direct-assign-btn::after,.go::after,.tree-launch-btn::after,.ai-trace-bar-fill{animation:none !important;opacity:1 !important;filter:none !important;transform:none !important}}
+
+/* =====================================================================
+   v0.9.0 SCHEME BC-1: OPTICAL MEDICAL POD (70% VisionOS Glass + 30% HUD)
+   Phase 1: Spatial Shell (Calm Input) | Phase 2: Clinical HUD (Result/Tree)
+   Zero External Deps | Zero Dot-Matrix | Strict Pointer-Fine Hover Gating
+   ===================================================================== */
+:root{--bc-canvas:#04070f;--bc-glass:rgba(13,20,36,.72);--bc-glass-elev:rgba(19,29,51,.78);--bc-hairline:rgba(255,255,255,.09);--bc-spec:rgba(255,255,255,.17);--bc-spot:rgba(56,189,248,.16);--bc-hud-tick:rgba(125,211,252,.48);--bc-hud-win:rgba(52,211,153,.56);--bc-hud-bad:rgba(248,113,113,.56);--bc-ease:cubic-bezier(.22,1,.36,1)}
+html[data-theme="light"]{--bc-canvas:#eaf0fa;--bc-glass:rgba(255,255,255,.80);--bc-glass-elev:rgba(255,255,255,.92);--bc-hairline:rgba(15,23,42,.09);--bc-spec:rgba(255,255,255,.98);--bc-spot:rgba(2,132,199,.10);--bc-hud-tick:rgba(2,132,199,.42);--bc-hud-win:rgba(5,150,105,.52);--bc-hud-bad:rgba(220,38,38,.48)}
+
+/* Global Tabular Numerals for Clinical Telemetry Alignment */
+.ts,.tag,.logo,.doc-pick-code,.opd-code-big,.tc-mocode,.ai-trace-step,.st-kpi-n,.btn-code,.ar-val,.tc-val{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+
+/* Inline Geometric Duotone SVG Icon System */
+.bc-ico{width:1.08em;height:1.08em;display:inline-block;vertical-align:-.18em;flex-shrink:0}
+.theme-toggle-btn .bc-ico{width:13px;height:13px;vertical-align:0}
+.p1-src-ico .bc-ico{width:19px;height:19px;vertical-align:0}
+.p1-src-ico.src-ae{color:#fda4af}.p1-src-ico.src-ip{color:#7dd3fc}.p1-src-ico.src-opd{color:#6ee7b7}.p1-src-ico.src-slpc{color:#c4b5fd}.p1-src-ico.src-f12{color:#fcd34d}
+html[data-theme="light"] .p1-src-ico.src-ae{color:#e11d48}
+html[data-theme="light"] .p1-src-ico.src-ip{color:#0284c7}
+html[data-theme="light"] .p1-src-ico.src-opd{color:#059669}
+html[data-theme="light"] .p1-src-ico.src-slpc{color:#7c3aed}
+html[data-theme="light"] .p1-src-ico.src-f12{color:#d97706}
+.bc-btn-lbl{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.assign-title,.tree-modal-title,.tree-hdr-pill,.ttool{display:inline-flex;align-items:center;gap:6px}
+
+/* GPU-Friendly Static Spatial Light Field (Zero Blur-Translation Thrashing) */
+@keyframes bcOrbBreath{0%,100%{opacity:.34}50%{opacity:.46}}
+.amb-orb{animation:bcOrbBreath 20s ease-in-out infinite !important;will-change:opacity;transform:none !important}
+.amb-orb.orb-2{animation-delay:-7s !important}
+.amb-orb.orb-3{animation-delay:-14s !important}
+html[data-theme="light"] .amb-orb{opacity:.52}
+
+/* Disciplined Optics: Remove Distracting Constant Loops */
+.hero-title{animation:none !important;background-size:100% auto}
+.cs-submit:not(:disabled)::after,.direct-assign-btn::after,.go::after,.tree-launch-btn::after{animation:none;opacity:0}
+@media (hover:hover) and (pointer:fine){.cs-submit:not(:disabled):hover::after,.direct-assign-btn:hover::after,.go:hover::after,.tree-launch-btn:hover::after{opacity:1;animation:ctaSheen 1.15s var(--bc-ease) 1}}
+
+/* Compact Frosted Disclaimer Pill */
+.warn{display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(15,23,42,.54);border:1px solid var(--bc-hairline);color:#94a3b8;padding:6px 12px;border-radius:99px;font-size:.71rem;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.warn .bc-ico{color:#7dd3fc}
+html[data-theme="light"] .warn{background:rgba(255,255,255,.78);border-color:rgba(148,163,184,.28);color:#475569}
+html[data-theme="light"] .warn .bc-ico{color:#0284c7}
+
+/* Phase 1 Spatial Shell: 3-Tier Luminance + Passive Pointer Spotlight */
+.card{background:linear-gradient(180deg,var(--bc-glass),rgba(8,13,25,.84));border-color:var(--bc-hairline);box-shadow:0 24px 64px rgba(2,6,23,.58),inset 0 1px 0 var(--bc-spec)}
+.p1-src-card,.doc-pick-btn,.opd-pick-btn{background:linear-gradient(180deg,var(--bc-glass-elev),rgba(10,16,32,.88));border-color:var(--bc-hairline);box-shadow:inset 0 1px 0 var(--bc-spec),0 4px 14px rgba(2,6,23,.22)}
+.p1-src-card::before,.doc-pick-btn::before,.opd-pick-btn::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(220px circle at var(--mx,-200px) var(--my,-200px),var(--bc-spot),transparent 70%);opacity:0;transition:opacity .22s ease;pointer-events:none}
+@media (hover:hover) and (pointer:fine){.p1-src-card:hover::before,.doc-pick-btn:hover::before,.opd-pick-btn:hover::before{opacity:1}}
+html[data-theme="light"] .card{background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(248,251,255,.74));border-color:rgba(255,255,255,.92)}
+html[data-theme="light"] .p1-src-card,html[data-theme="light"] .doc-pick-btn,html[data-theme="light"] .opd-pick-btn{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(247,250,255,.84));border-color:rgba(148,163,184,.30);box-shadow:0 2px 10px rgba(15,23,42,.05),inset 0 1px 0 rgba(255,255,255,.98)}
+
+/* Phase 2 Tactical Clinical HUD: Corner Reticles + Settled Arrival Beam + Telemetry Badges */
+.rh::before{animation:borderBeamSpin 3.4s var(--bc-ease) 1 forwards;opacity:.92}
+.rh::after,.assign-wrap::after,.svgbox::after,.tree-stage::after{content:"";position:absolute;inset:8px;pointer-events:none;border-radius:6px;background:linear-gradient(to right,var(--bc-hud-tick) 1.5px,transparent 1.5px) 0 0/9px 9px no-repeat,linear-gradient(to bottom,var(--bc-hud-tick) 1.5px,transparent 1.5px) 0 0/9px 9px no-repeat,linear-gradient(to left,var(--bc-hud-tick) 1.5px,transparent 1.5px) 100% 0/9px 9px no-repeat,linear-gradient(to bottom,var(--bc-hud-tick) 1.5px,transparent 1.5px) 100% 0/9px 9px no-repeat,linear-gradient(to right,var(--bc-hud-tick) 1.5px,transparent 1.5px) 0 100%/9px 9px no-repeat,linear-gradient(to top,var(--bc-hud-tick) 1.5px,transparent 1.5px) 0 100%/9px 9px no-repeat,linear-gradient(to left,var(--bc-hud-tick) 1.5px,transparent 1.5px) 100% 100%/9px 9px no-repeat,linear-gradient(to top,var(--bc-hud-tick) 1.5px,transparent 1.5px) 100% 100%/9px 9px no-repeat}
+.rh.KPOU{--bc-hud-tick:var(--bc-hud-win)}.rh.Refer{--bc-hud-tick:var(--bc-hud-bad)}
+.assign-wrap{position:relative;overflow:hidden;--bc-hud-tick:var(--bc-hud-win)}
+.rh-emblem{width:46px;height:46px;margin:8px auto 6px;border-radius:14px;display:flex;align-items:center;justify-content:center;border:1px solid var(--bc-spec);box-shadow:inset 0 1px 0 var(--bc-spec),0 8px 22px rgba(2,6,23,.24)}
+.rh-emblem .bc-ico{width:24px;height:24px;vertical-align:0}
+.rh.KPOU .rh-emblem{background:rgba(16,185,129,.16);color:#34d399;border-color:rgba(52,211,153,.42)}
+.rh.KCH .rh-emblem{background:rgba(56,189,248,.16);color:#38bdf8;border-color:rgba(56,189,248,.42)}
+.rh.Refer .rh-emblem{background:rgba(248,113,113,.16);color:#f87171;border-color:rgba(248,113,113,.42)}
+html[data-theme="light"] .rh.KPOU .rh-emblem{background:#ecfdf5;color:#059669;border-color:#6ee7b7}
+html[data-theme="light"] .rh.KCH .rh-emblem{background:#f0f9ff;color:#0284c7;border-color:#7dd3fc}
+html[data-theme="light"] .rh.Refer .rh-emblem{background:#fef2f2;color:#dc2626;border-color:#fca5a5}
+.ar-box{border-radius:12px;border-color:var(--bc-hairline);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+html[data-theme="light"] .ar-box{border-color:rgba(148,163,184,.28);box-shadow:0 2px 8px rgba(15,23,42,.04),inset 0 1px 0 rgba(255,255,255,.95)}
+
+/* Crisp Non-Blurry Clinical Stream Reveal (0.45s) */
+.ai-chunk{opacity:0;filter:none !important;transform:translateY(2px);display:inline-block;animation:bcChunkIn .18s var(--bc-ease) forwards}
+@keyframes bcChunkIn{to{opacity:1;transform:none}}
+.ai-stream-box.ai-stream-done .ai-chunk{transform:none !important}
+
+/* Next-Gen Optical Telemetry SVG Nodes, Fiber Halos & Connection Ports (Sharp at 2.6x Zoom) */
+.svgbox,.tree-stage{border-radius:18px}
+.n.on,.n.win,.n.bad{filter:none}
+html[data-theme="light"] .n.on,html[data-theme="light"] .n.win,html[data-theme="light"] .n.bad{filter:none}
+.a-halo{fill:none;stroke-width:6.2;stroke-linecap:round;opacity:.16;pointer-events:none}
+.a-halo.on{stroke:#38bdf8}.a-halo.win{stroke:#34d399}.a-halo.bad{stroke:#f87171}
+html[data-theme="light"] .a-halo{opacity:.14}
+html[data-theme="light"] .a-halo.on{stroke:#0284c7}
+html[data-theme="light"] .a-halo.win{stroke:#059669}
+html[data-theme="light"] .a-halo.bad{stroke:#dc2626}
+.n-port{pointer-events:none;stroke-width:1.4}
+.n-port.on{fill:#071324;stroke:#38bdf8}.n-port.win{fill:#06231b;stroke:#34d399}.n-port.bad{fill:#260c10;stroke:#f87171}
+html[data-theme="light"] .n-port.on{fill:#ffffff;stroke:#0284c7}
+html[data-theme="light"] .n-port.win{fill:#ffffff;stroke:#059669}
+html[data-theme="light"] .n-port.bad{fill:#ffffff;stroke:#dc2626}
+.hud-axis{stroke:rgba(148,163,184,.12);stroke-width:1;stroke-dasharray:2 6;pointer-events:none}
+html[data-theme="light"] .hud-axis{stroke:rgba(15,23,42,.08)}
+.kpou-inner-frame{fill:none;stroke:rgba(167,243,208,.28);stroke-width:1;stroke-dasharray:4 4;pointer-events:none}
+html[data-theme="light"] .kpou-inner-frame{stroke:rgba(5,150,105,.28)}
+@media (prefers-reduced-motion: reduce){.bc-ico,.ai-chunk,.amb-orb{animation:none !important;transform:none !important;opacity:1 !important}}
 </style>
 <!-- 早期錯誤守衛：攔截執行期異常並顯示於頁頂紅框，確保主程式永不靜默失效 -->
 <script>
@@ -800,17 +886,38 @@ window.onerror = function(msg, src, line) {
 </script>
 </head>
 <body>
+<svg id="bcIconSprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <defs>
+    <symbol id="ico-ae" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4" fill="currentColor" fill-opacity=".14"/><path d="M5 12h3.5l2-4.5 3 9 2-4.5H19"/></symbol>
+    <symbol id="ico-ip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14" fill="currentColor" fill-opacity=".14"/><path d="M2 20h20M9 20v-4h6v4M12 7.5v5M9.5 10h5"/></symbol>
+    <symbol id="ico-opd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="14" r="2.5" fill="currentColor" fill-opacity=".18"/><path d="M6 4v5a4 4 0 0 0 8 0V4M4.5 4H7m5.5 0H15M10 13v2a4 4 0 0 0 8 0v-.5"/></symbol>
+    <symbol id="ico-slpc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v5c0 5 3.4 8.2 8 9 4.6-.8 8-4 8-9V7l-8-4Z" fill="currentColor" fill-opacity=".14"/><path d="M9 12h6M12 9v6"/></symbol>
+    <symbol id="ico-f12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5" fill="currentColor" fill-opacity=".14"/><path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M8.5 10.5h7M8.5 14.5h4.5"/></symbol>
+    <symbol id="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity=".18"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.4 6.4 0 0 0 10.5 10.5Z" fill="currentColor" fill-opacity=".18"/></symbol>
+    <symbol id="ico-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H12L11 22l8.5-11.5H12L13 2Z" fill="currentColor" fill-opacity=".18"/></symbol>
+    <symbol id="ico-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".16"/><path d="m8.5 12.2 2.4 2.4 4.8-5.2"/></symbol>
+    <symbol id="ico-kch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".16"/><path d="M12 8v4l3 2"/></symbol>
+    <symbol id="ico-refer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".16"/><path d="M8.5 12h7M12.5 8.5 16 12l-3.5 3.5"/></symbol>
+    <symbol id="ico-tree" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="3" width="7" height="4.5" rx="1.5" fill="currentColor" fill-opacity=".16"/><rect x="3" y="16" width="6.5" height="4.5" rx="1.5" fill="currentColor" fill-opacity=".16"/><rect x="14.5" y="16" width="6.5" height="4.5" rx="1.5" fill="currentColor" fill-opacity=".16"/><path d="M12 7.5V12M6.25 16v-2a2 2 0 0 1 2-2h7.5a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="11" height="12" rx="2.5" fill="currentColor" fill-opacity=".14"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="ico-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".14"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="ico-replay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="ico-zoom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" fill="currentColor" fill-opacity=".12"/><path d="m20 20-3.8-3.8M11 8v6M8 11h6"/></symbol>
+    <symbol id="ico-test" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5.5L5.2 17a2.5 2.5 0 0 0 2.2 3.7h9.2a2.5 2.5 0 0 0 2.2-3.7L14 8.5V3" fill="currentColor" fill-opacity=".14"/><path d="M7.5 15h9"/></symbol>
+  </defs>
+</svg>
 <div class="ambient-bg" aria-hidden="true"><div class="amb-orb orb-1"></div><div class="amb-orb orb-2"></div><div class="amb-orb orb-3"></div></div>
 <div class="wrap">
   <header class="hero-header" id="heroHeader">
     <div class="hero-top-row">
       <div class="logo">KPOU admission checker</div>
-      <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleColorTheme()" aria-label="切換日間／夜間主題">☀️ 日間</button>
+      <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleColorTheme()" aria-label="切換日間／夜間主題"><svg class="bc-ico" aria-hidden="true"><use href="#ico-sun"></use></svg><span>日間</span></button>
     </div>
-    <h1 id="appTitle" class="hero-title">Admission 簡易覆檢工具 v0.8.1</h1>
+    <h1 id="appTitle" class="hero-title">Admission 簡易覆檢工具 v0.9.0</h1>
     <div id="wardDutyBanner" class="ward-duty-bar hero-duty-pill"></div>
   </header>
-  <div class="warn"><span>ℹ️ 僅供輔助覆檢，臨床決定請參照相關 Guidelines 及 CL notes</span></div>
+  <div class="warn"><svg class="bc-ico" aria-hidden="true"><use href="#ico-info"></use></svg><span>僅供輔助覆檢，臨床決定請參照相關 Guidelines 及 CL notes</span></div>
   <div id="resumeBanner" class="resume-banner"></div>
   <div id="integrityWarn" class="integrity-warn"></div>
   <div id="rosterStaleWarn" class="stale-warn"></div>
@@ -900,10 +1007,10 @@ window.onerror = function(msg, src, line) {
 <div id="treeModalBg" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="treeModalTitle">
   <div class="tree-modal-card">
     <div class="tree-modal-top">
-      <div class="tree-modal-title" id="treeModalTitle">🌳 三層編症規則樹</div>
+      <div class="tree-modal-title" id="treeModalTitle"><svg class="bc-ico" aria-hidden="true"><use href="#ico-tree"></use></svg><span>三層編症規則樹</span></div>
       <div class="tree-modal-tools">
-        <button type="button" class="ttool" onclick="replayAssignTree()">🔄 重播動畫</button>
-        <button type="button" class="ttool" onclick="resetTreeView()">🔍 重設縮放</button>
+        <button type="button" class="ttool" onclick="replayAssignTree()"><svg class="bc-ico" aria-hidden="true"><use href="#ico-replay"></use></svg><span>重播動畫</span></button>
+        <button type="button" class="ttool" onclick="resetTreeView()"><svg class="bc-ico" aria-hidden="true"><use href="#ico-zoom"></use></svg><span>重設縮放</span></button>
         <button type="button" class="ttool" onclick="closeTreeModal()">✕ 關閉</button>
       </div>
     </div>
@@ -921,10 +1028,10 @@ window.onerror = function(msg, src, line) {
 <div id="selftestModalBg" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="selftestModalTitle">
   <div class="st-modal-card">
     <div class="tree-modal-top">
-      <div class="tree-modal-title" id="selftestModalTitle">🧪 系統全路徑自動化回歸自檢中心</div>
+      <div class="tree-modal-title" id="selftestModalTitle"><svg class="bc-ico" aria-hidden="true"><use href="#ico-test"></use></svg><span>系統全路徑自動化回歸自檢中心</span></div>
       <div class="tree-modal-tools">
-        <button type="button" class="ttool" onclick="runKpouSelfTestSuite()">🔄 重新執行</button>
-        <button type="button" class="ttool" id="stCopyReportBtn" onclick="copySelfTestReport()">📋 複製報告</button>
+        <button type="button" class="ttool" onclick="runKpouSelfTestSuite()"><svg class="bc-ico" aria-hidden="true"><use href="#ico-replay"></use></svg><span>重新執行</span></button>
+        <button type="button" class="ttool" id="stCopyReportBtn" onclick="copySelfTestReport()"><svg class="bc-ico" aria-hidden="true"><use href="#ico-copy"></use></svg><span>複製報告</span></button>
         <button type="button" class="ttool" onclick="closeSelfTestModal()">✕ 關閉</button>
       </div>
     </div>
@@ -966,6 +1073,53 @@ function getCurrentColorTheme() {
   return "dark";
 }
 
+/* --- v0.9.0 BC-1 Optical Helpers: Geometric Icon Renderer, Rounded Fiber Paths & Pointer Spotlight --- */
+function bcIcon(id, cls) {
+  return `<svg class="bc-ico${cls ? " " + cls : ""}" aria-hidden="true"><use href="#${escapeHtml(id)}"></use></svg>`;
+}
+
+function roundOrthoPath(d, radius) {
+  const rMax = radius || 8;
+  const toks = String(d || "").trim().match(/[ML]\s*-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?/gi);
+  if (!toks || toks.length < 3) return d;
+  const pts = toks.map(t => {
+    const nums = t.slice(1).trim().split(/\s+/).map(Number);
+    return { x: nums[0], y: nums[1] };
+  });
+  let out = `M${pts[0].x} ${pts[0].y}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1], p1 = pts[i], p2 = pts[i + 1];
+    const dx1 = p1.x - p0.x, dy1 = p1.y - p0.y;
+    const dx2 = p2.x - p1.x, dy2 = p2.y - p1.y;
+    const len1 = Math.hypot(dx1, dy1), len2 = Math.hypot(dx2, dy2);
+    if (len1 < 2 || len2 < 2) { out += ` L${p1.x} ${p1.y}`; continue; }
+    const r = Math.min(rMax, len1 * 0.45, len2 * 0.45);
+    const sx = p1.x - (dx1 / len1) * r, sy = p1.y - (dy1 / len1) * r;
+    const ex = p1.x + (dx2 / len2) * r, ey = p1.y + (dy2 / len2) * r;
+    out += ` L${sx.toFixed(1)} ${sy.toFixed(1)} Q${p1.x} ${p1.y} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+  }
+  const last = pts[pts.length - 1];
+  return out + ` L${last.x} ${last.y}`;
+}
+
+function getPathStartPoint(d) {
+  const m = String(d || "").trim().match(/^M\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/i);
+  return m ? { x: Number(m[1]), y: Number(m[2]) } : null;
+}
+
+(function initBcSpotlight() {
+  if (typeof document === "undefined") return;
+  document.addEventListener("pointermove", function(e) {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const card = e.target && e.target.closest ? e.target.closest(".p1-src-card, .doc-pick-btn, .opd-pick-btn") : null;
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    card.style.setProperty("--mx", (e.clientX - rect.left).toFixed(1) + "px");
+    card.style.setProperty("--my", (e.clientY - rect.top).toFixed(1) + "px");
+  }, { passive: true });
+})();
+
 function applyColorTheme(theme, persist) {
   const t = theme === "light" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", t);
@@ -974,7 +1128,7 @@ function applyColorTheme(theme, persist) {
   }
   const btn = document.getElementById("themeToggleBtn");
   if (btn) {
-    btn.textContent = t === "light" ? "🌙 夜間" : "☀️ 日間";
+    btn.innerHTML = t === "light" ? `${bcIcon("ico-moon")}<span>夜間</span>` : `${bcIcon("ico-sun")}<span>日間</span>`;
     btn.setAttribute("aria-pressed", t === "light" ? "true" : "false");
   }
   return t;
@@ -2413,11 +2567,13 @@ function render(opts) {
   h += `<div class="detail">請先選擇入院來源，系統將動態展開對應核對卡並自動封鎖矛盾選項。</div>`;
   h += `<div class="p1-src-grid">`;
   const srcThemeMap = { AE: "src-ae", IP: "src-ip", PSY_OPD: "src-opd", SLPC: "src-slpc", F12: "src-f12" };
+  const srcIconMap = { AE: "ico-ae", IP: "ico-ip", PSY_OPD: "ico-opd", SLPC: "ico-slpc", F12: "ico-f12" };
   PART1_SOURCES.forEach((s, idx) => {
     const tCls = srcThemeMap[s.code] || "src-ae";
+    const icoId = srcIconMap[s.code] || "ico-ae";
     h += `<button type="button" class="p1-src-card p1-src-stagger ${tCls}${s.spanAll ? " span-all" : ""}" style="--stagger-i:${idx}" id="p1Src_${escapeHtml(s.code)}" onclick="selectPart1Source('${escapeHtml(s.code)}')">
       <span class="p1-src-head">
-        <span class="p1-src-ico ${tCls}" aria-hidden="true">${s.icon}</span>
+        <span class="p1-src-ico ${tCls}" aria-hidden="true">${bcIcon(icoId)}</span>
         <span class="p1-src-title">${escapeHtml(s.title)}</span>
         <span class="p1-src-chev" aria-hidden="true">›</span>
       </span>
@@ -2426,7 +2582,7 @@ function render(opts) {
   });
   h += `</div>`;
   h += `<div class="navrow"><button type="button" class="back" onclick="goBack()" disabled aria-label="上一步">上一步</button><span class="kbd-hint">鍵盤：1–${PART1_SOURCES.length} 快選來源</span></div>`;
-  h += `<button type="button" class="direct-assign-btn" id="directAssignShortcutBtn" onclick="enterDirectAssignMode()"><span>⚡ 已確認 KPOU 收症 → 直接進入編症</span><small>跳過 Part 1</small></button>`;
+  h += `<button type="button" class="direct-assign-btn" id="directAssignShortcutBtn" onclick="enterDirectAssignMode()"><span class="bc-btn-lbl">${bcIcon("ico-bolt")}<span>已確認 KPOU 收症 → 直接進入編症</span></span><small>跳過 Part 1</small></button>`;
   box.innerHTML = h;
 }
 
@@ -2601,10 +2757,12 @@ function buildPart1SourceTreeSvg(res, opts) {
   const arriveAt = nodeAt[endId] != null ? nodeAt[endId] : 0;
 
   let activeEdgeIdx = 0;
+  const portDots = [];
   const edgesHtml = tree.edges.map(e => {
     const key = e.from + ":" + e.to;
+    const rd = roundOrthoPath(e.d, 8);
     if (!activeEdgePairs.has(key)) {
-      return `<path class="a" pathLength="100" d="${e.d}" style="opacity:.18;marker-end:none"/>`;
+      return `<path class="a" pathLength="100" d="${rd}" style="opacity:.16;marker-end:none"/>`;
     }
     const clsName = e.bad ? "bad" : (e.win ? "win" : "on");
     const marker = e.win ? ' marker-end="url(#stAhWin)"' : (e.bad ? ' marker-end="url(#stAhBad)"' : ' marker-end="url(#stAhOn)"');
@@ -2613,9 +2771,12 @@ function buildPart1SourceTreeSvg(res, opts) {
       ? 'style="animation:none;stroke-dashoffset:0"'
       : `style="animation-delay:${st.toFixed(2)}s;animation-duration:${lineDraw.toFixed(2)}s;animation-fill-mode:both"`;
     const beamDelay = (instant ? 0.15 : (arriveAt + 0.25)) + activeEdgeIdx * 0.28;
+    const pt = getPathStartPoint(e.d);
+    if (pt) portDots.push(`<circle class="n-port ${clsName}" cx="${pt.x}" cy="${pt.y}" r="2.7"/>`);
     activeEdgeIdx++;
-    return `<path class="a ${clsName}" data-from="${escapeHtml(e.from)}" data-to="${escapeHtml(e.to)}" pathLength="100" d="${e.d}"${marker} ${style}/>`
-      + `<path class="a-beam ${clsName}" pathLength="100" d="${e.d}" style="animation-delay:${beamDelay.toFixed(2)}s"/>`;
+    return `<path class="a-halo ${clsName}" d="${rd}"/>`
+      + `<path class="a ${clsName}" data-from="${escapeHtml(e.from)}" data-to="${escapeHtml(e.to)}" pathLength="100" d="${rd}"${marker} ${style}/>`
+      + `<path class="a-beam ${clsName}" pathLength="100" d="${rd}" style="animation-delay:${beamDelay.toFixed(2)}s"/>`;
   }).join("");
 
   const endAnim = (active) => {
@@ -2636,9 +2797,11 @@ function buildPart1SourceTreeSvg(res, opts) {
     if (n.isEnd) {
       if (n.endType === "KPOU") {
         const cls = type === "KPOU" ? "win" : "dim";
+        const kx = n.cx - n.rx, ky = n.cy - n.ry, kw = n.rx * 2, kh = n.ry * 2;
         return `<g id="kpouTrigger" role="${type === "KPOU" ? "button" : "presentation"}" aria-label="點擊 KPOU 進入編症檢查模式">
-          <ellipse class="kpou-ring" cx="${n.cx}" cy="${n.cy}" rx="${n.rx + 6}" ry="${n.ry + 6}"/>
-          <ellipse class="n end ${cls}" data-id="res_kpou" cx="${n.cx}" cy="${n.cy}" rx="${n.rx}" ry="${n.ry}"${endAnim(type === "KPOU")}/>
+          <rect class="kpou-ring" x="${kx - 5}" y="${ky - 5}" width="${kw + 10}" height="${kh + 10}" rx="28" ry="28"/>
+          <rect class="n end ${cls}" data-id="res_kpou" x="${kx}" y="${ky}" width="${kw}" height="${kh}" rx="24" ry="24"${endAnim(type === "KPOU")}/>
+          ${type === "KPOU" ? `<rect class="kpou-inner-frame" x="${kx + 5}" y="${ky + 5}" width="${kw - 10}" height="${kh - 10}" rx="19" ry="19"/><line class="n-spec" x1="${kx + 24}" y1="${ky + 1.2}" x2="${kx + kw - 24}" y2="${ky + 1.2}"/>` : ""}
           <text class="tx endlabel ${cls}" data-max-w="${Math.round(n.rx * 1.65)}" x="${n.cx}" y="${type === "KPOU" ? (n.cy - 6) : (n.cy + 5)}" text-anchor="middle" font-size="15.5" font-weight="700"${endLblAnim(type === "KPOU")}>KPOU 九龍醫院</text>
           ${type === "KPOU" ? `<text class="tx endlabel ${cls} kpou-sub" id="kpouSubTx" data-max-w="${Math.round(n.rx * 1.48)}" x="${n.cx}" y="${n.cy + 16}" text-anchor="middle" font-size="11.2" font-weight="700"${endLblAnim(true)}>▶ 點此進入編症</text>` : ""}
         </g>`;
@@ -2679,8 +2842,10 @@ function buildPart1SourceTreeSvg(res, opts) {
       <marker id="stAhWin" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#34d399"/></marker>
       <marker id="stAhBad" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#f87171"/></marker>
     </defs>
+    <line class="hud-axis" x1="${Math.round(tree.w / 2)}" y1="6" x2="${Math.round(tree.w / 2)}" y2="${tree.h - 6}"/>
     ${edgesHtml}
     ${nodesHtml}
+    ${portDots.join("")}
   </svg>`;
   return { svg, arriveAt, sourceTitle: tree.title };
 }
@@ -2699,7 +2864,7 @@ function finishPart1Result(res, opts) {
   finishedResult = { type, why, targetHospital: targetHosp };
   document.getElementById("p").style.width = "100%";
 
-  const icon = type === "KPOU" ? "✅" : (type === "KCH" ? "🔵" : "➡️");
+  const emblemIco = type === "KPOU" ? "ico-ok" : (type === "KCH" ? "ico-kch" : "ico-refer");
   const title = type === "KPOU" ? "KPOU（九龍醫院精神科）" : (type === "KCH" ? "由 KCH（葵涌醫院）繼續護理" : `轉介：${targetHosp}`);
   const ts = (typeof fmtHktDisplayNow === "function") ? fmtHktDisplayNow() : new Date().toLocaleString("zh-HK", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
 
@@ -2713,19 +2878,19 @@ function finishPart1Result(res, opts) {
   const p1Trace = buildPart1ReasoningTrace(res);
   const traceHtml = renderReasoningTraceHtml(p1Trace, "p1AiTrace", { instant });
   const whyBoxHtml = why
-    ? `<div class="p1-why-box ${whyCls} ai-stream-box${instant ? " ai-stream-done" : ""}" id="p1WhyBox" data-trace-id="p1AiTrace" onclick="skipAiStream(this)"><b>分流說明：</b>${buildStreamableHtml(why, { instant, startSec: 0.25, totalSec: 0.85 })}<span class="ai-stream-hint">（輕點即顯全文）</span></div>`
+    ? `<div class="p1-why-box ${whyCls} ai-stream-box${instant ? " ai-stream-done" : ""}" id="p1WhyBox" data-trace-id="p1AiTrace" onclick="skipAiStream(this)"><b>分流說明：</b>${buildStreamableHtml(why, { instant, startSec: 0.14, totalSec: 0.45 })}<span class="ai-stream-hint">（輕點即顯全文）</span></div>`
     : "";
   const retentionHtml = (type === "KPOU" && res && res.default2YrReminder && typeof ADMISSION_RULES !== "undefined" && ADMISSION_RULES.default2YrReminder)
     ? `<div class="p1-retention-note">★ 提示：${escapeHtml(ADMISSION_RULES.default2YrReminder)}</div>`
     : "";
 
   const builtSvg = buildPart1SourceTreeSvg(res, { instant });
-  const tbTitle = `✦ ${builtSvg.sourceTitle || "收症規則樹"}`;
+  const tbTitle = builtSvg.sourceTitle || "收症規則樹";
 
   document.getElementById("app").innerHTML = `
-  <div class="rh ${type}"><div class="tag">RESULT</div><div style="font-size:1.8rem;margin-top:6px">${icon}</div><div class="rt">${escapeHtml(title)}</div><div class="ts">${escapeHtml(ts)} HKT</div></div>
+  <div class="rh ${type}"><div class="tag">RESULT</div><div class="rh-emblem">${bcIcon(emblemIco)}</div><div class="rt">${escapeHtml(title)}</div><div class="ts">${escapeHtml(ts)} HKT</div></div>
   ${traceHtml}${whyBoxHtml}${retentionHtml}
-  <div><span class="tree-hdr-pill" id="p1TreeTitle">${escapeHtml(tbTitle)}</span></div>
+  <div><span class="tree-hdr-pill" id="p1TreeTitle">${bcIcon("ico-tree")}<span>${escapeHtml(tbTitle)}</span></span></div>
   <div class="svgbox"><div class="svgcam" id="svgcam">${builtSvg.svg}</div></div>
   ${type === "KPOU" ? '<div class="kpou-hint" id="kpouHint">▲ 點擊 <b>KPOU</b> 進入編症檢查模式（支援滾輪／雙指縮放）</div>' : ""}
   <div id="assignPanel" class="assign-wrap" style="display:none"></div>
@@ -2794,7 +2959,7 @@ function reset() {
 const ROSTER_META = {
   moTableDate: "2026-07",
   rotaListDate: "10/8/2026",
-  version: "v0.8.1",
+  version: "v0.9.0",
   staleMonths: 6
 };
 
@@ -7025,17 +7190,22 @@ function buildAssignTierTreeSvg(r, opts) {
   ];
 
   let activeEdgeIdx = 0;
+  const p3PortDots = [];
   const edgesHtml = edges.map(e => {
     const st = edgeAt[e.id];
-    if (st == null) return `<path class="a" pathLength="100" d="${e.d}" style="opacity:.16;marker-end:none"/>`;
+    const rd = roundOrthoPath(e.d, 8);
+    if (st == null) return `<path class="a" pathLength="100" d="${rd}" style="opacity:.16;marker-end:none"/>`;
     const clsName = e.win ? "win" : "on";
     const style = instant
       ? 'style="animation:none;stroke-dashoffset:0"'
       : `style="animation-delay:${st.toFixed(2)}s;animation-duration:${LINE_DRAW}s;animation-fill-mode:both"`;
     const beamDelay = (instant ? 0.15 : (endArrive + 0.2)) + activeEdgeIdx * 0.24;
+    const pt = getPathStartPoint(e.d);
+    if (pt) p3PortDots.push(`<circle class="n-port ${clsName}" cx="${pt.x}" cy="${pt.y}" r="2.7"/>`);
     activeEdgeIdx++;
-    return `<path class="a ${clsName}" pathLength="100" d="${e.d}" marker-end="url(#${e.win ? "at2AhWin" : "at2AhOn"})" ${style}/>`
-      + `<path class="a-beam ${clsName}" pathLength="100" d="${e.d}" style="animation-delay:${beamDelay.toFixed(2)}s"/>`;
+    return `<path class="a-halo ${clsName}" d="${rd}"/>`
+      + `<path class="a ${clsName}" pathLength="100" d="${rd}" marker-end="url(#${e.win ? "at2AhWin" : "at2AhOn"})" ${style}/>`
+      + `<path class="a-beam ${clsName}" pathLength="100" d="${rd}" style="animation-delay:${beamDelay.toFixed(2)}s"/>`;
   }).join("");
 
   const nodesHtml = nodes.map(n => {
@@ -7056,8 +7226,10 @@ function buildAssignTierTreeSvg(r, opts) {
       <marker id="at2AhOn" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#38bdf8"/></marker>
       <marker id="at2AhWin" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#34d399"/></marker>
     </defs>
+    <line class="hud-axis" x1="240" y1="6" x2="240" y2="472"/>
     ${edgesHtml}
     ${nodesHtml}
+    ${p3PortDots.join("")}
   </svg>`;
   return { svg, endArrive };
 }
@@ -7073,7 +7245,7 @@ function renderTreeModalContent(opts) {
     const aTrace = buildAssignReasoningTrace(assignState, r);
     const traceHtml = renderReasoningTraceHtml(aTrace, "treeAiTrace", { instant });
     const explainHtml = r.plainSummary
-      ? `<div class="tree-explain-box ai-stream-box${instant ? " ai-stream-done" : ""}" id="treeModalExplainBox" data-trace-id="treeAiTrace" onclick="skipAiStream(this)"><b>編症說明：</b>${buildStreamableHtml(r.plainSummary, { instant, startSec: 0.25, totalSec: 0.85 })}<span class="ai-stream-hint">（輕點即顯全文）</span></div>`
+      ? `<div class="tree-explain-box ai-stream-box${instant ? " ai-stream-done" : ""}" id="treeModalExplainBox" data-trace-id="treeAiTrace" onclick="skipAiStream(this)"><b>編症說明：</b>${buildStreamableHtml(r.plainSummary, { instant, startSec: 0.14, totalSec: 0.45 })}<span class="ai-stream-hint">（輕點即顯全文）</span></div>`
       : "";
     exp.innerHTML = traceHtml + explainHtml;
     startAiThinkingAndStream(exp, { instant });
@@ -7109,7 +7281,7 @@ function replayAssignTree() {
 function renderAssign() {
   const panel = document.getElementById("assignPanel"); if (!panel || !assignState) return;
   const ctx = assignState.ctx, a = assignState.ans;
-  let h = `<div class="assign-head"><div class="assign-title">🩺 編症模式（醫生・Team・負責護士）</div><button type="button" class="assign-mini" onclick="resetAssign()">重設編症</button></div>`;
+  let h = `<div class="assign-head"><div class="assign-title">${bcIcon("ico-opd")}<span>編症模式（醫生・Team・負責護士）</span></div><button type="button" class="assign-mini" onclick="resetAssign()">重設編症</button></div>`;
   if (ctx.badges.length) h += `<div class="ctx-badges">${ctx.badges.map(b => `<span class="ctx-badge${b.warn ? " warn-b" : ""}">${escapeHtml(b.t)}</span>`).join("")}</div>`;
   if (assignState.trail.length) h += assignState.trail.map((s, i) => `<div class="done"><span class="tag">A${String(i + 1).padStart(2, "0")}</span> ${escapeHtml(s.q)}<b>${escapeHtml(s.a)}</b></div>`).join("");
 
@@ -7406,8 +7578,8 @@ function renderAssign() {
     const plainWhyHtml = r.plainSummary ? `<div class="p1-why-box win" id="assignPlainWhyBox" style="margin:6px 0 2px"><b>編症說明：</b>${escapeHtml(r.plainSummary)}</div>` : "";
     h += `<span class="tag">ASSIGN RESULT</span>
     <div style="margin-top:8px">${assignTraceHtml}${plainWhyHtml}</div>
-    <button type="button" class="tree-launch-btn" onclick="openTreeModal()">🌳 再次彈出編症決策樹狀圖</button>
-    <button type="button" class="copy-summary-btn" onclick="copyAssignSummary(this)">📋 一鍵複製編症紀錄（交更／記錄用）</button>
+    <button type="button" class="tree-launch-btn" onclick="openTreeModal()"><span class="bc-btn-lbl">${bcIcon("ico-tree")}<span>再次彈出編症決策樹狀圖</span></span></button>
+    <button type="button" class="copy-summary-btn" onclick="copyAssignSummary(this)"><span class="bc-btn-lbl">${bcIcon("ico-copy")}<span>一鍵複製編症紀錄（交更／記錄用）</span></span></button>
     <div class="assign-res-grid">
       <div class="ar-box team-box"><div class="ar-lbl"><span>醫生 Team Code</span>${r.isConfirmed ? '<span class="cf-badge">✓ 已確認</span>' : ""}</div><div class="ar-val">${escapeHtml(r.teamDisplay)}</div></div>
       <div class="ar-box"><div class="ar-lbl">是否佔 Rota 名額</div><div class="ar-val">${escapeHtml(r.occupyRota)}</div></div>
@@ -10073,7 +10245,7 @@ function runKpouSelfTestSuite() {
     });
 
     test("v0.8.1 驗收：還原乾淨標題、徹底移除所有點陣底紋、改為 B1 樹狀圖頂部 1.4 秒三段常駐思考條", () => {
-      assertEq(ROSTER_META.version, "v0.8.1", "ROSTER_META.version 須升至 v0.8.1");
+      assert(/^v\d+\.\d+\.\d+$/.test(ROSTER_META.version), "ROSTER_META.version 須符合 vX.Y.Z 語意版號格式");
 
       // 1) Clean header restored (no unapproved badge/title) & zero dot-matrix backgrounds in CSS
       const hero = document.getElementById("heroHeader");
@@ -10127,6 +10299,50 @@ function runKpouSelfTestSuite() {
         if (cardsEl) cardsEl.innerHTML = snapCards;
         if (expEl) expEl.innerHTML = snapExp;
       }
+    });
+
+    test("v0.9.0 驗收（方案 BC-1 光學醫療艙）：雙色幾何 SVG 圖標精靈、平滑圓角光纖規則樹、HUD 準星與全站零未受保護 :hover", () => {
+      assertEq(ROSTER_META.version, "v0.9.0", "ROSTER_META.version 須升至 v0.9.0");
+
+      // 1) Inline SVG duotone sprite & helper exist cleanly
+      const sprite = document.getElementById("bcIconSprite");
+      assert(!!sprite && !!sprite.querySelector("#ico-ae") && !!sprite.querySelector("#ico-tree") && !!sprite.querySelector("#ico-ok"), "須內嵌 BC-1 雙色幾何 SVG 圖標精靈表");
+      assertEq(typeof bcIcon, "function", "bcIcon 函式必須存在");
+      assertEq(typeof roundOrthoPath, "function", "roundOrthoPath 圓角光纖路徑轉換器必須存在");
+
+      // 2) Orthogonal path converter emits smooth quadratic curves (Q) without losing endpoints
+      const smoothSample = roundOrthoPath("M100 10 L100 50 L200 50 L200 90", 8);
+      assert(smoothSample.startsWith("M100 10 ") && smoothSample.includes(" Q100 50 ") && smoothSample.includes(" Q200 50 ") && smoothSample.endsWith(" L200 90"), "roundOrthoPath 須保留起訖點並將直角轉為平滑 Q 弧線");
+
+      // 3) Part 1 & Part 3 rule trees render BC-1 optical halos (.a-halo), ports (.n-port), HUD axis (.hud-axis) & capsule KPOU trigger
+      const rP1 = evaluatePart1Admission({ source: "AE", hospital: "QEH", ageGroup: "ADULT", hasHkid: "YES", mhsStatus: "KNOWN", within1Yr: "YES", clinic: "KHPC" });
+      const p1Built = buildPart1SourceTreeSvg(rP1, { instant: true });
+      assert(p1Built.svg.includes('class="a-halo ') && p1Built.svg.includes('class="n-port ') && p1Built.svg.includes('class="hud-axis"'), "Part 1 規則樹須包含光暈軌道、連接埠與 HUD 基準軸");
+      assert(p1Built.svg.includes('class="kpou-inner-frame"') && p1Built.svg.includes('id="kpouTrigger"'), "Part 1 KPOU 終端須升級為光學玻璃膠囊觸發器");
+
+      const origSt = assignState;
+      try {
+        const st = createInitialAssignState(detectAdmissionContextFromTags(new Set(["kcc_kec_opd"])));
+        Object.assign(st.ans, {
+          legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC",
+          opdFu: "khpc", within14: "yes", kpou1y: "yes",
+          khpcTeam: plainKhpcDoc.team, khpcDocInpt: "yes",
+          fixedDoc: makeDocPayload(plainKhpcDoc), leaveStatus: "khpc_skip",
+          selectedNurseId: apnpNurses[0].id, nurseDutyStatus: "on_48h"
+        });
+        assignState = st;
+        const p3Built = buildAssignTierTreeSvg(computeAssignResultFromState(st), { instant: true });
+        assert(p3Built.svg.includes('class="a-halo ') && p3Built.svg.includes('class="n-port ') && p3Built.svg.includes('class="hud-axis"'), "Part 3 三層規則樹須包含光暈軌道、連接埠與 HUD 基準軸");
+      } finally {
+        assignState = origSt;
+      }
+
+      // 4) Zero ungated :hover rules & zero dot-matrix patterns across entire <style>
+      const styleEl = document.querySelector("style");
+      const cssText = styleEl ? (styleEl.textContent || "") : "";
+      const ungated = cssText.split(/\r?\n/).filter(ln => ln.includes(":hover") && !ln.includes("@media (hover:hover)"));
+      assertEq(ungated.length, 0, "全站 CSS 不可有任何未封裝於 @media (hover:hover) 之 :hover 規則");
+      assert(!cssText.includes("16px 16px") && !cssText.includes("1px,transparent 1px"), "全站 CSS 須維持零點陣底紋規範");
     });
   });
 
