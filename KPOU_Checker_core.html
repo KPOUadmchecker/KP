@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" id="metaThemeColor" content="#0c0e13">
 <!-- VERSIONING POLICY: 每次小更新只改 vX.Y.Z 第 3 個位（0–9）直至 9 再進位至第 2 個位；除非大更新事先向用家確認，否則不可直接跳動第 2 個位 -->
-<title>KPOU_Checker_core v0.8.7</title>
+<title>KPOU_Checker_core v0.8.8</title>
 <style>
 :root{--bg:#0b1120;--card:#111827;--p:#22d3ee;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;--t:#e2e8f0;--d:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -2303,7 +2303,7 @@ window.addEventListener("unhandledrejection", function(e) {
     <div class="hero-top-row">
       <div class="hero-brand-stack">
         <div class="logo">KPOU admission checker</div>
-        <h1 id="appTitle" class="hero-title">Admission 簡易覆檢工具 v0.8.7</h1>
+        <h1 id="appTitle" class="hero-title">Admission 簡易覆檢工具 v0.8.8</h1>
       </div>
       <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleColorTheme()" aria-label="切換日間／夜間主題"><svg class="bc-ico" aria-hidden="true"><use href="#ico-sun"></use></svg><span>日間</span></button>
     </div>
@@ -4613,14 +4613,14 @@ function reset() {
    ========================================================= */
 /* =========================================================
    VERSIONING POLICY (MANDATORY):
-   - 格式：vX.Y.Z（目前基準：v0.8.7）
+   - 格式：vX.Y.Z（目前基準：v0.8.8）
    - 每次小更新只遞增第 3 個位（0→9）；第 3 個位達 9 再更新時進位至第 2 個位（例：v0.8.9 → v0.9.0；v0.9.9 → v1.0.0）。
    - 除非屬於大更新並已向用家確認，否則不可直接跳動第 2 個位。
    ========================================================= */
 const ROSTER_META = {
   moTableDate: "2026-07",
   rotaListDate: "10/8/2026",
-  version: "v0.8.7",
+  version: "v0.8.8",
   versionPolicy: {
     format: "vX.Y.Z",
     minorUpdateIncrements: "patch",
@@ -12523,8 +12523,8 @@ function runKpouSelfTestSuite() {
       assertEq(ungated.length, 0, "v0.8.6 全站 CSS 不可有任何未封裝於 @media (hover:hover) 之 :hover 規則");
     });
 
-    test("v0.8.7 驗收（方案 A 角色專屬色 × 異常亮燈 × 去灰霧深鍛黑校準 × 錯誤提醒連點 3 下標題自檢）", () => {
-      assertEq(ROSTER_META.version, "v0.8.7", "小更新須依規則只遞增第 3 位至 v0.8.7");
+    test("v0.8.7–v0.8.8 驗收（方案 A 角色專屬色 × 異常亮燈 × 去灰霧深鍛黑校準 × 錯誤提醒連點 3 下標題自檢）", () => {
+      assertEq(ROSTER_META.version, "v0.8.8", "小更新須依規則只遞增第 3 位至 v0.8.8");
       // 1) Scheme A pure status severity classification
       assertEq(getStatusSeverityClass("legal", "Vol", "tc"), "tc-neutral", "Vol 須為中性安全色（不亮綠）");
       assertEq(getStatusSeverityClass("legal", "F123", "tc"), "tc-warn", "F123 須亮暖橘注意色");
@@ -12538,16 +12538,16 @@ function runKpouSelfTestSuite() {
       // 2) buildTreeResultCards outputs 6 cards with Team=emerald, Doctor=cyan, Nurse=violet, Safe statuses=neutral
       const savedAssign = assignState;
       try {
-        assignState = {
-          ctx: { isSLPC: false, isCD: false, isNewToMHS: true },
-          ans: {
-            legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC",
-            pool: "adult", selectedDoc: MO_BY_CODE["TYF597"],
-            nurseId: "law_kh", nurseConfirmed: true, addrKec: true
-          },
-          offRotaCodes: [], skippedNurses: [], trail: [], hist: []
-        };
-        const rTmp = computeAssignResult();
+        const st = createInitialAssignState(detectAdmissionContextFromTags(new Set(["kcc_kec_opd"])));
+        Object.assign(st.ans, {
+          legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC",
+          opdFu: "khpc", within14: "yes", kpou1y: "yes",
+          khpcTeam: plainKhpcDoc.team, khpcDocInpt: "yes",
+          fixedDoc: makeDocPayload(plainKhpcDoc), leaveStatus: "khpc_skip",
+          selectedNurseId: apnpNurses[0].id, nurseDutyStatus: "on_48h"
+        });
+        assignState = st;
+        const rTmp = computeAssignResultFromState(st);
         const cHtml = buildTreeResultCards(rTmp, { startSec: 0, staggerSec: 0.15 });
         assertEq((cHtml.match(/class="tc-card /g) || []).length, 6, "規則樹結果卡須維持 6 張");
         assert(cHtml.includes("tc-card tc-team") && cHtml.includes("tc-card tc-doc") && cHtml.includes("tc-card tc-nurse-role"), "Team(綠)／醫生(青藍)／護士(柔紫) 須各具獨立角色色類");
@@ -12561,8 +12561,8 @@ function runKpouSelfTestSuite() {
       const cssText = Array.from(document.querySelectorAll("style")).map(s => s.textContent || "").join("\n");
       assert(cssText.includes("--de-canvas:#0c0e13") && cssText.includes("--de-violet:#a78bfa"), "須套用去灰霧深鍛黑基底 (#0c0e13) 與專責護士柔靛紫 (#a78bfa)");
       const ungated = cssText.split("\n").filter(ln => ln.includes(":hover") && !ln.includes("@media (hover:hover)"));
-      assertEq(ungated.length, 0, "v0.8.7 全站 CSS 不可有任何未封裝於 @media (hover:hover) 之 :hover 規則");
-      assert(!cssText.includes("16px 16px") && !cssText.includes("1px,transparent 1px"), "v0.8.7 全站 CSS 須維持零點陣底紋規範");
+      assertEq(ungated.length, 0, "v0.8.8 全站 CSS 不可有任何未封裝於 @media (hover:hover) 之 :hover 規則");
+      assert(!cssText.includes("16px 16px") && !cssText.includes("1px,transparent 1px"), "v0.8.8 全站 CSS 須維持零點陣底紋規範");
 
       // 4) Runtime error guard reminds user to tap title 3 times for self-test
       const headScript = document.querySelector("head script");
@@ -12600,7 +12600,7 @@ function runKpouSelfTestSuite() {
   if (totalFail === 0) {
     html += `<div class="leave-out on"><b>✅ 全路徑自動化驗證通過（${totalPass}/${totalCount}，耗時 ${elapsedMs}ms）</b><br>設定模式：<b>獨立單檔內嵌（${escapeHtml(ROSTER_META.version)}）</b>｜涵蓋資料自檢、Part 1 全部 28 條核心分流路徑與 18 組病房實測矩陣、三層嚴格隔離、OPD Code／全醫生速查、Reducer 狀態轉換、JT 限制、SLPC 預約延後、護士優先序與快捷更次、HKT 統一時間及 10E／10D 值日。</div>`;
   } else {
-    html += `<div class="ar-alert danger"><b>❌ 偵測到 ${totalFail} 項回歸異常（耗時 ${elapsedMs}ms）</b><br>請檢查下方標紅項目，確認剛修改之名單、條件或路徑是否影響既有規則。</div>`;
+    html += `<div class="ar-alert danger">${bcIcon("ico-warn")}<div><b>偵測到 ${totalFail} 項回歸異常（耗時 ${elapsedMs}ms）</b><br>請檢查下方標紅項目，確認剛修改之名單、條件或路徑是否影響既有規則。</div></div>`;
   }
 
   const sortedGroups = groups.slice().sort((a, b) => (b.fail > 0 ? 1 : 0) - (a.fail > 0 ? 1 : 0));
