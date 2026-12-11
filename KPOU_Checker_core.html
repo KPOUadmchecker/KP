@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" id="metaThemeColor" content="#12151a">
 <!-- VERSIONING POLICY: 每次小更新只改 vX.Y.Z 第 3 個位（0–9）直至 9 再進位至第 2 個位；除非大更新事先向用家確認，否則不可直接跳動第 2 個位 -->
-<title>KPOU_Checker_core v0.8.5</title>
+<title>KPOU_Checker_core v0.8.6</title>
 <style>
 :root{--bg:#0b1120;--card:#111827;--p:#22d3ee;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;--t:#e2e8f0;--d:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -1993,6 +1993,38 @@ html[data-theme="light"] .path b{color:#0f172a;border-bottom-color:rgba(15,23,42
 html[data-theme="light"] .path-steps .pq{color:#64748b}
 html[data-theme="light"] .path-steps .pa{color:#0f172a}
 html[data-theme="light"] .path-sum{border-top-color:rgba(15,23,42,.12);color:#0369a1}
+
+/* =====================================================================
+   v0.8.6: CHAMPAGNE-GOLD BORDER FOR INHERITED CONTEXT BADGES (.ctx-badge)
+   ===================================================================== */
+.ctx-badge{
+  background:linear-gradient(155deg,rgba(212,175,55,.11) 0%,rgba(33,38,48,.92) 55%,rgba(26,30,38,.95) 100%);
+  border:1.25px solid var(--fg-gold-rim);
+  border-left:3px solid var(--fg-gold);
+  border-radius:10px;
+  padding:6px 10px;
+  color:#f3f5f8;
+  box-shadow:0 4px 14px rgba(0,0,0,.24),0 0 12px rgba(212,175,55,.08),inset 0 1px 0 rgba(247,227,156,.28)
+}
+.ctx-badge.warn-b{
+  background:linear-gradient(155deg,rgba(242,210,114,.16) 0%,rgba(36,34,30,.92) 58%,rgba(28,27,25,.96) 100%);
+  border-color:rgba(242,210,114,.76);
+  border-left-color:var(--fg-gold-bright);
+  color:#fef3c7
+}
+html[data-theme="light"] .ctx-badge{
+  background:linear-gradient(158deg,#fefce8 0%,#ffffff 62%);
+  border:1.25px solid rgba(180,138,24,.55);
+  border-left:3px solid #b8860b;
+  color:#1f2937;
+  box-shadow:0 3px 10px rgba(180,138,24,.08),inset 0 1px 0 #ffffff
+}
+html[data-theme="light"] .ctx-badge.warn-b{
+  background:linear-gradient(158deg,#fef9c3 0%,#fffbeb 68%);
+  border-color:rgba(180,138,24,.72);
+  border-left-color:#a16207;
+  color:#713f12
+}
 </style>
 <!-- 早期錯誤守衛：攔截執行期異常並顯示於頁頂紅框，確保主程式永不靜默失效 -->
 <script>
@@ -2081,7 +2113,7 @@ window.onerror = function(msg, src, line) {
     <div class="hero-top-row">
       <div class="hero-brand-stack">
         <div class="logo">KPOU admission checker</div>
-        <h1 id="appTitle" class="hero-title">Admission 簡易覆檢工具 v0.8.5</h1>
+        <h1 id="appTitle" class="hero-title">Admission 簡易覆檢工具 v0.8.6</h1>
       </div>
       <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleColorTheme()" aria-label="切換日間／夜間主題"><svg class="bc-ico" aria-hidden="true"><use href="#ico-sun"></use></svg><span>日間</span></button>
     </div>
@@ -4391,14 +4423,14 @@ function reset() {
    ========================================================= */
 /* =========================================================
    VERSIONING POLICY (MANDATORY):
-   - 格式：vX.Y.Z（目前基準：v0.8.5）
+   - 格式：vX.Y.Z（目前基準：v0.8.6）
    - 每次小更新只遞增第 3 個位（0→9）；第 3 個位達 9 再更新時進位至第 2 個位（例：v0.8.9 → v0.9.0；v0.9.9 → v1.0.0）。
    - 除非屬於大更新並已向用家確認，否則不可直接跳動第 2 個位。
    ========================================================= */
 const ROSTER_META = {
   moTableDate: "2026-07",
   rotaListDate: "10/8/2026",
-  version: "v0.8.5",
+  version: "v0.8.6",
   versionPolicy: {
     format: "vX.Y.Z",
     minorUpdateIncrements: "patch",
@@ -12244,7 +12276,7 @@ function runKpouSelfTestSuite() {
     });
 
     test("v0.8.5 驗收（方案 1 石墨磨砂深灰 × 香檳金判定依據框 × 暖橘警示區隔 × 輕提亮決策路徑）：明度分層、撞色防護、按鈕不折行與零未保護 :hover", () => {
-      assertEq(ROSTER_META.version, "v0.8.5", "小更新須依規則只遞增第 3 位至 v0.8.5");
+      assert(/^v\d+\.\d+\.\d+$/.test(ROSTER_META.version), "ROSTER_META.version 須符合 vX.Y.Z 語意版號格式");
       const cssText = Array.from(document.querySelectorAll("style")).map(s => s.textContent || "").join("\n");
       assert(cssText.includes("--fg-canvas:#12151a") && cssText.includes("rgba(32,37,47,.88)") && cssText.includes("rgba(41,47,59,.88)"), "須套用三階石墨磨砂深灰系統（#12151a → #1b1f27 → #232832）");
       assert(cssText.includes("--fg-gold:#d4af37") && cssText.includes("border-left:3.5px solid var(--fg-gold)"), "判定依據（.ar-reason）須套用香檳金認證邊框");
@@ -12256,6 +12288,15 @@ function runKpouSelfTestSuite() {
       assert(!cssText.includes("16px 16px") && !cssText.includes("1px,transparent 1px"), "v0.8.5 全站 CSS 須維持零點陣底紋規範");
       const sprite = document.getElementById("bcIconSprite");
       assert(!!sprite && sprite.querySelectorAll('symbol[id^="ico-"]').length >= 29, "須完整保留全站 29 枚幾何雙色 SVG 圖標");
+    });
+
+    test("v0.8.6 驗收：編症模式「已承接」承接提示卡（.ctx-badge）套用香檳金邊框並支援日夜雙主題", () => {
+      assertEq(ROSTER_META.version, "v0.8.6", "小更新須依規則只遞增第 3 位至 v0.8.6");
+      const cssText = Array.from(document.querySelectorAll("style")).map(s => s.textContent || "").join("\n");
+      assert(cssText.includes("border:1.25px solid var(--fg-gold-rim)") && cssText.includes("border-left:3px solid var(--fg-gold)"), "「已承接」提示卡（.ctx-badge）須套用香檳金邊框");
+      assert(cssText.includes('html[data-theme="light"] .ctx-badge') && cssText.includes("border-left:3px solid #b8860b"), "日間模式「已承接」提示卡須同步套用深金邊框");
+      const ungated = cssText.split("\n").filter(ln => ln.includes(":hover") && !ln.includes("@media (hover:hover)"));
+      assertEq(ungated.length, 0, "v0.8.6 全站 CSS 不可有任何未封裝於 @media (hover:hover) 之 :hover 規則");
     });
   });
 
