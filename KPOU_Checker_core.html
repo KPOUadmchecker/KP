@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KPOU_Checker_core v0.9.0</title>
+<title>KPOU_Checker_core v0.9.1</title>
 <style>
 :root{--bg:#0b1120;--card:#111827;--p:#22d3ee;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;--t:#e2e8f0;--d:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -848,9 +848,7 @@ html[data-theme="light"] .kpou-inner-frame{stroke:rgba(5,150,105,.28)}
 (function(){
   try {
     var saved = localStorage.getItem("kpou_checker_theme_v1");
-    var th = (saved === "light" || saved === "dark")
-      ? saved
-      : ((window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark");
+    var th = (saved === "light" || saved === "dark") ? saved : "dark";
     document.documentElement.setAttribute("data-theme", th);
   } catch (e) {
     document.documentElement.setAttribute("data-theme", "dark");
@@ -914,7 +912,7 @@ window.onerror = function(msg, src, line) {
       <div class="logo">KPOU admission checker</div>
       <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleColorTheme()" aria-label="切換日間／夜間主題"><svg class="bc-ico" aria-hidden="true"><use href="#ico-sun"></use></svg><span>日間</span></button>
     </div>
-    <h1 id="appTitle" class="hero-title">Admission 簡易覆檢工具 v0.9.0</h1>
+    <h1 id="appTitle" class="hero-title">Admission 簡易覆檢工具 v0.9.1</h1>
     <div id="wardDutyBanner" class="ward-duty-bar hero-duty-pill"></div>
   </header>
   <div class="warn"><svg class="bc-ico" aria-hidden="true"><use href="#ico-info"></use></svg><span>僅供輔助覆檢，臨床決定請參照相關 Guidelines 及 CL notes</span></div>
@@ -2959,7 +2957,7 @@ function reset() {
 const ROSTER_META = {
   moTableDate: "2026-07",
   rotaListDate: "10/8/2026",
-  version: "v0.9.0",
+  version: "v0.9.1",
   staleMonths: 6
 };
 
@@ -10302,7 +10300,7 @@ function runKpouSelfTestSuite() {
     });
 
     test("v0.9.0 驗收（方案 BC-1 光學醫療艙）：雙色幾何 SVG 圖標精靈、平滑圓角光纖規則樹、HUD 準星與全站零未受保護 :hover", () => {
-      assertEq(ROSTER_META.version, "v0.9.0", "ROSTER_META.version 須升至 v0.9.0");
+      assert(/^v\d+\.\d+\.\d+$/.test(ROSTER_META.version), "ROSTER_META.version 須符合 vX.Y.Z 語意版號格式");
 
       // 1) Inline SVG duotone sprite & helper exist cleanly
       const sprite = document.getElementById("bcIconSprite");
@@ -10343,6 +10341,21 @@ function runKpouSelfTestSuite() {
       const ungated = cssText.split(/\r?\n/).filter(ln => ln.includes(":hover") && !ln.includes("@media (hover:hover)"));
       assertEq(ungated.length, 0, "全站 CSS 不可有任何未封裝於 @media (hover:hover) 之 :hover 規則");
       assert(!cssText.includes("16px 16px") && !cssText.includes("1px,transparent 1px"), "全站 CSS 須維持零點陣底紋規範");
+    });
+
+    test("v0.9.1 驗收：強制以夜間模式為預設主題（停用系統／時間自動切換，保留手動日夜切換）", () => {
+      assertEq(ROSTER_META.version, "v0.9.1", "ROSTER_META.version 須升至 v0.9.1");
+      const firstScript = document.querySelector("head script");
+      const bootCode = firstScript ? (firstScript.textContent || "") : "";
+      assert(!bootCode.includes("prefers-color-scheme"), "啟動腳本不可依系統／時間 prefers-color-scheme 自動切換日間模式");
+      assert(bootCode.includes('? saved : "dark"'), "無手動儲存紀錄時預設主題必須固定為 dark（夜間模式）");
+      const origAttr = document.documentElement.getAttribute("data-theme");
+      try {
+        document.documentElement.removeAttribute("data-theme");
+        assertEq(getCurrentColorTheme(), "dark", "未設定 data-theme 時 getCurrentColorTheme() 須固定回傳 dark");
+      } finally {
+        document.documentElement.setAttribute("data-theme", origAttr || "dark");
+      }
     });
   });
 
