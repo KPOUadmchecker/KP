@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" id="metaThemeColor" content="#0b111c">
 <!-- VERSIONING POLICY: 每次小更新只改 vX.Y.Z 第 3 個位（0–9）直至 9 再進位至第 2 個位；除非大更新事先向用家確認，否則不可直接跳動第 2 個位 -->
-<title>KPOU_Checker_core v0.9.5</title>
+<title>KPOU_Checker_core v0.9.6</title>
 <!-- 早期錯誤守衛：攔截執行期異常並顯示於頁頂紅框，確保主程式永不靜默失效 -->
 <script>
 (function(){
@@ -70,7 +70,7 @@ window.addEventListener("unhandledrejection", function(e) {
   "ROSTER_META": {
     "moTableDate": "2026-07",
     "rotaListDate": "10/8/2026",
-    "version": "v0.9.5",
+    "version": "v0.9.6",
     "versionPolicy": {"format": "vX.Y.Z", "minorUpdateIncrements": "patch", "patchRolloverMax": 9, "minorRolloverMax": 9, "requireConfirmationForMinorJump": true, "rule": "每次小更新只改第3個位直至9再跳轉第2個位；除非大更新事先向用家確認，否則不可直接跳動第2個位。"},
     "staleMonths": 6
   },
@@ -1113,7 +1113,7 @@ body{min-height:100%;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHe
 .leave-field input{width:100%;padding:9px 10px;border-radius:8px;font-size:.88rem;font-family:inherit;border:1px solid var(--rim);background:rgba(11,18,30,.96);color:#f8fafc}
 .cs-select option{background:#121c2e;color:#f8fafc}
 .p1-src-card{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;cursor:pointer;font-family:inherit;position:relative;overflow:hidden;gap:7px;transition:transform .16s cubic-bezier(.22,1,.36,1),border-color .18s ease,box-shadow .18s ease,background .18s ease;border-radius:var(--r-lg);padding:12px 13px;min-height:68px;border:1px solid var(--rim);background:var(--surface-card);box-shadow:inset 0 1px 0 var(--spec-top),0 4px 16px rgba(0,0,0,.38);color:#f8fafc}
-.cs-pill{cursor:pointer;font-family:inherit;text-align:center;line-height:1.25;transition:border-color .12s ease,background .12s ease,transform .1s ease;position:relative;overflow:hidden;border-radius:var(--r-md);padding:9px 8px;min-height:44px;font-size:.82rem;font-weight:650;border:1px solid var(--rim);background:var(--surface-card);box-shadow:inset 0 1px 0 var(--spec-top),0 4px 16px rgba(0,0,0,.38);color:#f8fafc}
+.cs-pill{cursor:pointer;font-family:inherit;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;line-height:1.25;transition:border-color .12s ease,background .12s ease,transform .1s ease;position:relative;overflow:hidden;border-radius:var(--r-md);padding:9px 10px;min-height:44px;font-size:.82rem;font-weight:650;border:1px solid var(--rim);background:var(--surface-card);box-shadow:inset 0 1px 0 var(--spec-top),0 4px 16px rgba(0,0,0,.38);color:#f8fafc}
 .btn{display:block;width:100%;text-align:left;padding:14px 16px;margin:7px 0;min-height:48px;font-size:.92rem;cursor:pointer;font-family:inherit;transition:transform .14s ease,border-color .14s ease,background .14s ease;position:relative;overflow:hidden;border-radius:var(--r-md);border:1px solid var(--rim);background:var(--surface-card);box-shadow:inset 0 1px 0 var(--spec-top),0 4px 16px rgba(0,0,0,.38);color:#f8fafc}
 .doc-pick-btn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:left;padding:10px 11px;cursor:pointer;font-family:inherit;transition:border-color .14s ease,background .14s ease;position:relative;overflow:hidden;border-radius:var(--r-md);border:1px solid var(--rim);background:var(--surface-card);box-shadow:inset 0 1px 0 var(--spec-top),0 4px 16px rgba(0,0,0,.38);color:#f8fafc}
 .opd-pick-btn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;padding:8px 9px;cursor:pointer;font-family:inherit;transition:border-color .14s ease,background .14s ease;position:relative;overflow:hidden;border-radius:var(--r-md);border:1px solid var(--rim);background:var(--surface-card);box-shadow:inset 0 1px 0 var(--spec-top),0 4px 16px rgba(0,0,0,.38);color:#f8fafc}
@@ -1440,7 +1440,8 @@ html[data-theme="light"] .path{border:1px solid rgba(15,23,42,.14);color:#334155
 .cs-lbl-main{display:inline-flex;align-items:center;gap:6px;line-height:1.35}
 .q-num{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:6px;font-size:.67rem;font-weight:800;font-variant-numeric:tabular-nums;background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.38);flex-shrink:0}
 .cs-group.warn-grp .q-num{background:rgba(251,191,36,.18);color:#fde68a;border-color:rgba(251,191,36,.44)}
-.pill-hd{display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:100%}
+.pill-hd{display:flex;align-items:center;justify-content:flex-start;gap:6px;width:100%;max-width:100%}
+.p1-hosp-grid .cs-pill,.cs-pills.two .cs-pill{padding:9px 11px}
 .s-dot{width:6.5px;height:6.5px;border-radius:50%;flex-shrink:0;display:inline-block}
 .s-dot.dot-ok{background:#34d399;box-shadow:0 0 6px rgba(52,211,153,.55)}
 .s-dot.dot-cyan{background:#38bdf8;box-shadow:0 0 6px rgba(56,189,248,.55)}
@@ -1526,7 +1527,7 @@ html[data-theme="light"] .p1-ex-lbl{color:#b45309}
     <div class="hero-top-row">
       <div class="hero-brand-stack">
         <div class="logo">KPOU admission checker</div>
-        <h1 id="appTitle" class="hero-title">Admission 簡易覆檢工具 v0.9.5</h1>
+        <h1 id="appTitle" class="hero-title">Admission 簡易覆檢工具 v0.9.6</h1>
       </div>
       <button type="button" class="theme-toggle-btn" id="themeToggleBtn" data-action="toggleColorTheme" aria-label="切換日間／夜間主題"><svg class="bc-ico" aria-hidden="true"><use href="#ico-sun"></use></svg><span>日間</span></button>
     </div>
@@ -3443,12 +3444,12 @@ function renderPart1FormCard() {
       else if (item.code === "HKCH") sub = "自動鎖定 <18 歲";
       else if (item.code === "QEH" && m.effectiveSource === "IP") sub = "≥18 須核葵涌成人門診";
       else sub = "本院聯網";
-      h += `<button type="button" class="cs-pill${sel ? " sel-ok" : ""}" id="p1Hosp_${escapeHtml(item.code)}" data-action="setPart1Field" data-field="hospital" data-val="${escapeHtml(item.code)}" ${dis ? "disabled" : ""}><span class="pill-hd">${sDot("cyan")}<span>${escapeHtml(item.short)}</span></span><small>${escapeHtml(sub)}</small></button>`;
+      h += `<button type="button" class="cs-pill${sel ? " sel-ok" : ""}" id="p1Hosp_${escapeHtml(item.code)}" data-action="setPart1Field" data-field="hospital" data-val="${escapeHtml(item.code)}" ${dis ? "disabled" : ""}><span class="pill-hd">${sDot("ok")}<span>${escapeHtml(item.short)}</span></span><small>${escapeHtml(sub)}</small></button>`;
     });
     const otherSub = isOtherSelected && ADMISSION_HOSPITAL_BY_CODE[f.hospital]
       ? ADMISSION_HOSPITAL_BY_CODE[f.hospital].short
       : "瑪嘉烈 / 瑪麗 / 威院 / 屯門等";
-    h += `<button type="button" class="cs-pill${isOtherSelected ? " sel-warn" : ""}" id="p1Hosp_OTHER" data-action="setPart1Field" data-field="hospital" data-val="${escapeHtml(isOtherSelected ? f.hospital : "OTHER")}"><span class="pill-hd">${sDot("cyan")}<span>其他聯網醫院</span></span><small>${escapeHtml(otherSub)}</small></button>`;
+    h += `<button type="button" class="cs-pill${isOtherSelected ? " sel-warn" : ""}" id="p1Hosp_OTHER" data-action="setPart1Field" data-field="hospital" data-val="${escapeHtml(isOtherSelected ? f.hospital : "OTHER")}"><span class="pill-hd">${sDot("ok")}<span>其他聯網醫院</span></span><small>${escapeHtml(otherSub)}</small></button>`;
     h += `</div>`;
 
     if (isOtherSelected) {
@@ -4087,7 +4088,7 @@ KPOU_APP.ui.bindDelegatedEvents();
    ========================================================= */
 /* =========================================================
    VERSIONING POLICY (MANDATORY):
-   - 格式：vX.Y.Z（目前基準：v0.9.5）
+   - 格式：vX.Y.Z（目前基準：v0.9.6）
    - 每次小更新只遞增第 3 個位（0→9）；第 3 個位達 9 再更新時進位至第 2 個位（例：v0.8.9 → v0.9.0；v0.9.9 → v1.0.0）。
    - 除非屬於大更新並已向用家確認，否則不可直接跳動第 2 個位。
    ========================================================= */
@@ -12057,8 +12058,29 @@ function runKpouSelfTestSuite() {
       assert(!cssText.includes("16px 16px") && !cssText.includes("1px,transparent 1px"), "v0.9.4 全站 CSS 須維持零點陣底紋規範");
     });
 
-    test("v0.9.5 驗收（醫院選項微色點統一為醫療青藍 dot-cyan，避免混色干擾與外院誤導）", () => {
-      assertEq(ROSTER_META.version, "v0.9.5", "小更新須依規則遞增第 3 位至 v0.9.5");
+    test("v0.9.5 驗收（醫院選項微色點統一為單一色系，避免混色干擾）", () => {
+      assert(/^v\d+\.\d+\.\d+$/.test(ROSTER_META.version), "ROSTER_META.version 須符合 vX.Y.Z 語意版號格式");
+      const origForm = part1Form;
+      try {
+        ["IP", "AE"].forEach(src => {
+          part1Form = createEmptyPart1Form(src);
+          const p1Html = renderPart1FormCard();
+          const mGrid = p1Html.match(/<div class="p1-hosp-grid">([\s\S]*?)<\/div>/);
+          assert(!!mGrid, `${src} 核對卡須渲染 .p1-hosp-grid`);
+          const tones = Array.from(mGrid[1].matchAll(/class="s-dot dot-(ok|cyan|warn|bad|ext)"/g)).map(m => m[1]);
+          assert(tones.length >= 5, `${src} 醫院格子須渲染至少 5 個微色點（目前 ${tones.length} 個）`);
+          assertEq(new Set(tones).size, 1, `${src} 醫院格子微色點須全數統一為單一顏色，不可混色`);
+        });
+      } finally {
+        part1Form = origForm;
+      }
+    });
+
+    test("v0.9.6 驗收（微色點左對齊垂直一直線＋醫院微色點轉為翠綠色 dot-ok）", () => {
+      assertEq(ROSTER_META.version, "v0.9.6", "小更新須依規則遞增第 3 位至 v0.9.6");
+      const cssText = Array.from(document.querySelectorAll("style")).map(s => s.textContent || "").join("\n");
+      assert(cssText.includes(".cs-pill{") && cssText.includes("align-items:flex-start;text-align:left;"), ".cs-pill 須採左對齊 Flex 佈局以確保各行微色點垂直對齊一直線");
+      assert(cssText.includes(".pill-hd{display:flex;align-items:center;justify-content:flex-start;"), ".pill-hd 須靠左對齊（justify-content:flex-start），避免字長不同導致微點左右晃動");
       const origForm = part1Form;
       try {
         ["IP", "AE"].forEach(src => {
@@ -12067,14 +12089,18 @@ function runKpouSelfTestSuite() {
           const mGrid = p1Html.match(/<div class="p1-hosp-grid">([\s\S]*?)<\/div>/);
           assert(!!mGrid, `${src} 核對卡須渲染 .p1-hosp-grid`);
           const gridHtml = mGrid[1];
-          const cyanDots = (gridHtml.match(/class="s-dot dot-cyan"/g) || []).length;
-          const otherDots = (gridHtml.match(/class="s-dot dot-(ok|warn|bad|ext)"/g) || []).length;
-          assert(cyanDots >= 5, `${src} 醫院格子須統一使用醫療青藍微色點 dot-cyan（目前 ${cyanDots} 個）`);
-          assertEq(otherDots, 0, `${src} 醫院格子不可混雜綠／琥珀／灰藍等其他微色點顏色`);
+          const greenDots = (gridHtml.match(/class="s-dot dot-ok"/g) || []).length;
+          const otherDots = (gridHtml.match(/class="s-dot dot-(cyan|warn|bad|ext)"/g) || []).length;
+          assert(greenDots >= 5, `${src} 醫院格子須統一使用翠綠色微色點 dot-ok（目前 ${greenDots} 個）`);
+          assertEq(otherDots, 0, `${src} 醫院格子不可殘留非翠綠色微點`);
         });
       } finally {
         part1Form = origForm;
       }
+      const clobbered = cssText.split("\n").filter(ln => ln.includes("border-left:") && ln.slice(ln.indexOf("border-left:")).includes("border-color:"));
+      assertEq(clobbered.length, 0, "v0.9.6 全站 CSS 不可有任何 border-left 被後方 border-color 洗淡");
+      const ungated = cssText.split("\n").filter(ln => ln.includes(":hover") && !ln.includes("@media (hover:hover)"));
+      assertEq(ungated.length, 0, "v0.9.6 全站 CSS 不可有任何未封裝於 @media (hover:hover) 之 :hover 規則");
     });
   });
 
