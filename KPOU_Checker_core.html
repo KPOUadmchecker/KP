@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" id="metaThemeColor" content="#0c0e13">
 <!-- VERSIONING POLICY: 每次小更新只改 vX.Y.Z 第 3 個位（0–9）直至 9 再進位至第 2 個位；除非大更新事先向用家確認，否則不可直接跳動第 2 個位 -->
-<title>KPOU_Checker_core v0.9.0</title>
+<title>KPOU_Checker_core v0.9.2</title>
 <!-- 早期錯誤守衛：攔截執行期異常並顯示於頁頂紅框，確保主程式永不靜默失效 -->
 <script>
 (function(){
@@ -70,7 +70,7 @@ window.addEventListener("unhandledrejection", function(e) {
   "ROSTER_META": {
     "moTableDate": "2026-07",
     "rotaListDate": "10/8/2026",
-    "version": "v0.9.0",
+    "version": "v0.9.2",
     "versionPolicy": {"format": "vX.Y.Z", "minorUpdateIncrements": "patch", "patchRolloverMax": 9, "minorRolloverMax": 9, "requireConfirmationForMinorJump": true, "rule": "每次小更新只改第3個位直至9再跳轉第2個位；除非大更新事先向用家確認，否則不可直接跳動第2個位。"},
     "staleMonths": 6
   },
@@ -704,7 +704,6 @@ h1{font-size:1.26rem;letter-spacing:.3px;margin-top:2px}
 .integrity-warn{display:none;background:rgba(248,113,113,.15);border:1px solid rgba(248,113,113,.55);color:#fecaca;border-radius:12px;padding:10px 12px;font-size:.78rem;margin-bottom:10px;line-height:1.5}
 .btn:active{transform:scale(.985)}
 .btn.mist{animation:mist .3s ease forwards}
-.lane-sep{stroke:rgba(148,163,184,.18);stroke-width:1;stroke-dasharray:4 4}
 .btn.on{border-color:var(--accent-cyan);background:rgba(34,211,238,.15)}
 .btn.on::after{content:"✓";position:absolute;right:12px;color:var(--accent-ok);font-weight:700}
 .KPOU .rt{color:var(--accent-ok)}
@@ -1506,9 +1505,9 @@ html[data-theme="light"] .path{border:1px solid rgba(15,23,42,.14);color:#334155
     <div class="hero-top-row">
       <div class="hero-brand-stack">
         <div class="logo">KPOU admission checker</div>
-        <h1 id="appTitle" class="hero-title">Admission 簡易覆檢工具 v0.9.0</h1>
+        <h1 id="appTitle" class="hero-title">Admission 簡易覆檢工具 v0.9.2</h1>
       </div>
-      <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleColorTheme()" aria-label="切換日間／夜間主題"><svg class="bc-ico" aria-hidden="true"><use href="#ico-sun"></use></svg><span>日間</span></button>
+      <button type="button" class="theme-toggle-btn" id="themeToggleBtn" data-action="toggleColorTheme" aria-label="切換日間／夜間主題"><svg class="bc-ico" aria-hidden="true"><use href="#ico-sun"></use></svg><span>日間</span></button>
     </div>
     <div id="wardDutyBanner" class="ward-duty-bar hero-duty-pill"></div>
   </header>
@@ -1558,15 +1557,15 @@ html[data-theme="light"] .path{border:1px solid rgba(15,23,42,.14);color:#334155
     <div class="modal-body">
       <div>連續 <b>3 個工作天</b>（自動排除星期六、日及香港公眾假期）休假起 Off-Rota 不收症。<br>• Cut-off：放假前最後一個工作天 <b>12:00 HKT</b> 起停收<br>• Resume：假期完結翌日 <b>00:00 HKT</b> 起復收（例：星期五放完假 → 星期六 00:00 開始收症）</div>
       <div class="leave-inputs">
-        <div class="leave-field"><label for="lvStart">休假開始日</label><input type="date" id="lvStart" onchange="updateLeaveCheck()"></div>
-        <div class="leave-field"><label for="lvEnd">休假結束日</label><input type="date" id="lvEnd" onchange="updateLeaveCheck()"></div>
+        <div class="leave-field"><label for="lvStart">休假開始日</label><input type="date" id="lvStart" data-change-action="updateLeaveCheck"></div>
+        <div class="leave-field"><label for="lvEnd">休假結束日</label><input type="date" id="lvEnd" data-change-action="updateLeaveCheck"></div>
       </div>
       <div class="leave-out" id="lvOut">請選擇醫生休假起訖日期，即時核對是否達連續 3 個工作天 Off-Rota 及 Cut-off／Resume 時間。</div>
     </div>
     <div class="modal-acts">
       <button type="button" class="mbtn-ok" id="lvOkBtn"><span class="bc-btn-lbl"><svg class="bc-ico" aria-hidden="true"><use href="#ico-ok"></use></svg><span>確認正常當值 → 繼續編排專責護士</span></span></button>
       <button type="button" class="mbtn-sec" id="lvDeferBtn"><span class="bc-btn-lbl"><svg class="bc-ico" aria-hidden="true"><use href="#ico-arrow-r"></use></svg><span>屬 Off-Rota 休假 → 順延公海改選下一位醫生</span></span></button>
-      <button type="button" class="mbtn-cancel" onclick="closeLeaveModal()">返回</button>
+      <button type="button" class="mbtn-cancel" data-action="closeLeaveModal">返回</button>
     </div>
   </div>
 </div>
@@ -1582,18 +1581,18 @@ html[data-theme="light"] .path{border:1px solid rgba(15,23,42,.14);color:#334155
         <div class="shift-presets-row" id="nurseShiftPresets"></div>
       </div>
       <div class="leave-inputs">
-        <div class="leave-field"><label for="nlvStart">長假開始日（選填）</label><input type="date" id="nlvStart" onchange="updateNurseLeaveCheck()"></div>
-        <div class="leave-field"><label for="nlvEnd">長假結束日（選填）</label><input type="date" id="nlvEnd" onchange="updateNurseLeaveCheck()"></div>
+        <div class="leave-field"><label for="nlvStart">長假開始日（選填）</label><input type="date" id="nlvStart" data-change-action="updateNurseLeaveCheck"></div>
+        <div class="leave-field"><label for="nlvEnd">長假結束日（選填）</label><input type="date" id="nlvEnd" data-change-action="updateNurseLeaveCheck"></div>
       </div>
       <div class="leave-inputs">
-        <div class="leave-field"><label for="nlvNextDuty">下次當值日期及時間（HKT）</label><input type="datetime-local" id="nlvNextDuty" onchange="updateNurseLeaveCheck()"></div>
+        <div class="leave-field"><label for="nlvNextDuty">下次當值日期及時間（HKT）</label><input type="datetime-local" id="nlvNextDuty" data-change-action="updateNurseLeaveCheck"></div>
       </div>
       <div class="leave-out" id="nlvOut">請點選上方快捷更次，或手動輸入長假日期及下次當值時間，系統將以香港時間即時計算 48 小時窗。</div>
     </div>
     <div class="modal-acts">
       <button type="button" class="mbtn-ok" id="nlvOkBtn"><span class="bc-btn-lbl"><svg class="bc-ico" aria-hidden="true"><use href="#ico-ok"></use></svg><span>確認 48 小時內當值 → 完成編症</span></span></button>
       <button type="button" class="mbtn-sec" id="nlvSkipBtn"><span class="bc-btn-lbl"><svg class="bc-ico" aria-hidden="true"><use href="#ico-arrow-r"></use></svg><span>跳過／長假 Off-Rota → 改選下一位護士</span></span></button>
-      <button type="button" class="mbtn-cancel" onclick="closeNurseLeaveModal()">返回</button>
+      <button type="button" class="mbtn-cancel" data-action="closeNurseLeaveModal">返回</button>
     </div>
   </div>
 </div>
@@ -1604,9 +1603,9 @@ html[data-theme="light"] .path{border:1px solid rgba(15,23,42,.14);color:#334155
     <div class="tree-modal-top">
       <div class="tree-modal-title" id="treeModalTitle"><svg class="bc-ico" aria-hidden="true"><use href="#ico-tree"></use></svg><span>三層編症規則樹</span></div>
       <div class="tree-modal-tools">
-        <button type="button" class="ttool" onclick="replayAssignTree()"><svg class="bc-ico" aria-hidden="true"><use href="#ico-replay"></use></svg><span>重播動畫</span></button>
-        <button type="button" class="ttool" onclick="resetTreeView()"><svg class="bc-ico" aria-hidden="true"><use href="#ico-zoom"></use></svg><span>重設縮放</span></button>
-        <button type="button" class="ttool" onclick="closeTreeModal()">✕ 關閉</button>
+        <button type="button" class="ttool" data-action="replayAssignTree"><svg class="bc-ico" aria-hidden="true"><use href="#ico-replay"></use></svg><span>重播動畫</span></button>
+        <button type="button" class="ttool" data-action="resetTreeView"><svg class="bc-ico" aria-hidden="true"><use href="#ico-zoom"></use></svg><span>重設縮放</span></button>
+        <button type="button" class="ttool" data-action="closeTreeModal">✕ 關閉</button>
       </div>
     </div>
     <div class="tree-explain-wrap" id="treeExplainWrap"></div>
@@ -1614,7 +1613,7 @@ html[data-theme="light"] .path{border:1px solid rgba(15,23,42,.14);color:#334155
     <div class="tree-cards-wrap" id="treeCardsWrap"></div>
     <div class="tree-modal-foot">
       <div class="tree-tip">支援雙指縮放／滑鼠滾輪縮放及拖移檢視（雙擊重設縮放｜Esc 關閉）｜點擊「重播動畫」核對每步路徑</div>
-      <button type="button" class="mbtn-primary" onclick="closeTreeModal()">查看編症結果摘要</button>
+      <button type="button" class="mbtn-primary" data-action="closeTreeModal">查看編症結果摘要</button>
     </div>
   </div>
 </div>
@@ -1625,15 +1624,15 @@ html[data-theme="light"] .path{border:1px solid rgba(15,23,42,.14);color:#334155
     <div class="tree-modal-top">
       <div class="tree-modal-title" id="selftestModalTitle"><svg class="bc-ico" aria-hidden="true"><use href="#ico-test"></use></svg><span>系統全路徑自動化回歸自檢中心</span></div>
       <div class="tree-modal-tools">
-        <button type="button" class="ttool" onclick="runKpouSelfTestSuite()"><svg class="bc-ico" aria-hidden="true"><use href="#ico-replay"></use></svg><span>重新執行</span></button>
-        <button type="button" class="ttool" id="stCopyReportBtn" onclick="copySelfTestReport()"><svg class="bc-ico" aria-hidden="true"><use href="#ico-copy"></use></svg><span>複製報告</span></button>
-        <button type="button" class="ttool" onclick="closeSelfTestModal()">✕ 關閉</button>
+        <button type="button" class="ttool" data-action="runKpouSelfTestSuite"><svg class="bc-ico" aria-hidden="true"><use href="#ico-replay"></use></svg><span>重新執行</span></button>
+        <button type="button" class="ttool" id="stCopyReportBtn" data-action="copySelfTestReport"><svg class="bc-ico" aria-hidden="true"><use href="#ico-copy"></use></svg><span>複製報告</span></button>
+        <button type="button" class="ttool" data-action="closeSelfTestModal">✕ 關閉</button>
       </div>
     </div>
     <div id="selftestBody"></div>
     <div class="tree-modal-foot">
       <div class="tree-tip">沙盒隔離測試模式（不改動當前畫面進度）｜每次修改名單、規則或新增路徑後，1.5 秒內連點標題 3 下即可秒測</div>
-      <button type="button" class="mbtn-primary" onclick="closeSelfTestModal()">關閉自檢報告</button>
+      <button type="button" class="mbtn-primary" data-action="closeSelfTestModal">關閉自檢報告</button>
     </div>
   </div>
 </div>
@@ -1658,6 +1657,141 @@ function stripHtml(str) {
     .replace(/\s+/g, " ")
     .trim();
 }
+
+/* --- v0.9.2 KPOU_APP Modular Namespace, Focus-Safe Render & Centralized Event Delegation --- */
+const KPOU_REDUCED_MOTION_MQ = (typeof window !== "undefined" && typeof window.matchMedia === "function")
+  ? window.matchMedia("(prefers-reduced-motion: reduce)")
+  : null;
+
+function isReducedMotionPreferred() {
+  return !!(KPOU_REDUCED_MOTION_MQ && KPOU_REDUCED_MOTION_MQ.matches);
+}
+
+const KPOU_APP = (function createKpouAppNamespace() {
+  const clickActions = Object.create(null);
+  const changeActions = Object.create(null);
+  const inputActions = Object.create(null);
+  let delegatedBound = false;
+
+  function registerActions(spec) {
+    if (!spec || typeof spec !== "object") return;
+    if (spec.click && typeof spec.click === "object") Object.assign(clickActions, spec.click);
+    if (spec.change && typeof spec.change === "object") Object.assign(changeActions, spec.change);
+    if (spec.input && typeof spec.input === "object") Object.assign(inputActions, spec.input);
+    Object.keys(spec).forEach(k => {
+      if (k !== "click" && k !== "change" && k !== "input" && typeof spec[k] === "function") {
+        clickActions[k] = spec[k];
+      }
+    });
+  }
+
+  function cssAttrVal(v) {
+    return String(v == null ? "" : v).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  }
+
+  function captureFocusDescriptor(containerEl) {
+    if (!containerEl || typeof document === "undefined") return null;
+    const active = document.activeElement;
+    if (!active || active === document.body || !containerEl.contains(active)) return null;
+    const tag = (active.tagName || "").toUpperCase();
+    const isText = (tag === "INPUT" || tag === "TEXTAREA");
+    let selStart = null, selEnd = null;
+    if (isText) {
+      try { selStart = active.selectionStart; selEnd = active.selectionEnd; } catch (e) {}
+    }
+    if (active.id) return { type: "id", id: active.id, isText, selStart, selEnd };
+    const ds = active.dataset || {};
+    const parts = [];
+    ["action", "changeAction", "inputAction", "field", "val", "code", "opd", "tab", "mode", "idx"].forEach(k => {
+      if (ds[k] !== undefined && ds[k] !== "") {
+        const attrName = "data-" + k.replace(/[A-Z]/g, m => "-" + m.toLowerCase());
+        parts.push(`[${attrName}="${cssAttrVal(ds[k])}"]`);
+      }
+    });
+    if (!parts.length) return null;
+    return { type: "selector", selector: parts.join(""), isText, selStart, selEnd };
+  }
+
+  function restoreFocusDescriptor(containerEl, desc) {
+    if (!containerEl || !desc) return false;
+    let target = null;
+    if (desc.type === "id") {
+      const byId = document.getElementById(desc.id);
+      if (byId && containerEl.contains(byId)) target = byId;
+    } else if (desc.type === "selector") {
+      try { target = containerEl.querySelector(desc.selector); } catch (e) { target = null; }
+    }
+    if (!target || target.disabled) return false;
+    try { target.focus({ preventScroll: true }); } catch (e) { try { target.focus(); } catch (e2) {} }
+    if (desc.isText && typeof target.setSelectionRange === "function" && typeof desc.selStart === "number") {
+      try { target.setSelectionRange(desc.selStart, typeof desc.selEnd === "number" ? desc.selEnd : desc.selStart); } catch (e) {}
+    }
+    return true;
+  }
+
+  function preserveFocusAroundRender(containerEl, renderFn) {
+    const snap = captureFocusDescriptor(containerEl);
+    const ret = renderFn();
+    if (snap && (!document.activeElement || document.activeElement === document.body || !containerEl.contains(document.activeElement))) {
+      restoreFocusDescriptor(containerEl, snap);
+    }
+    return ret;
+  }
+
+  function bindDelegatedEvents() {
+    if (delegatedBound || typeof document === "undefined") return;
+    delegatedBound = true;
+    document.addEventListener("click", function(e) {
+      const el = e.target && e.target.closest ? e.target.closest("[data-action]") : null;
+      if (!el || el.disabled) return;
+      const act = el.getAttribute("data-action");
+      const fn = clickActions[act];
+      if (typeof fn === "function") fn(el, e);
+    });
+    document.addEventListener("change", function(e) {
+      const el = e.target && e.target.closest ? e.target.closest("[data-change-action]") : null;
+      if (!el || el.disabled) return;
+      const act = el.getAttribute("data-change-action");
+      const fn = changeActions[act];
+      if (typeof fn === "function") fn(el, e);
+    });
+    document.addEventListener("input", function(e) {
+      const el = e.target && e.target.closest ? e.target.closest("[data-input-action]") : null;
+      if (!el || el.disabled) return;
+      const act = el.getAttribute("data-input-action");
+      const fn = inputActions[act];
+      if (typeof fn === "function") fn(el, e);
+    });
+  }
+
+  const state = {};
+  Object.defineProperties(state, {
+    part1Phase: { enumerable: true, get: () => part1Phase, set: v => { part1Phase = v; } },
+    part1Form: { enumerable: true, get: () => part1Form, set: v => { part1Form = v; } },
+    part1Res: { enumerable: true, get: () => part1Res, set: v => { part1Res = v; } },
+    finishedResult: { enumerable: true, get: () => finishedResult, set: v => { finishedResult = v; } },
+    ctxTags: { enumerable: true, get: () => ctxTags, set: v => { ctxTags = v; } },
+    trail: { enumerable: true, get: () => trail, set: v => { trail = v; } },
+    assignState: { enumerable: true, get: () => (typeof assignState !== "undefined" ? assignState : null), set: v => { if (typeof assignState !== "undefined") assignState = v; } },
+    qsUiState: { enumerable: true, get: () => (typeof qsUiState !== "undefined" ? qsUiState : null) }
+  });
+
+  return {
+    meta: { architecture: "single-file-delegated", get version() { return typeof ROSTER_META !== "undefined" ? ROSTER_META.version : ""; } },
+    state,
+    actions: { click: clickActions, change: changeActions, input: inputActions },
+    registerActions,
+    ui: {
+      preserveFocusAroundRender,
+      captureFocusDescriptor,
+      restoreFocusDescriptor,
+      bindDelegatedEvents,
+      isDelegatedBound: () => delegatedBound
+    }
+  };
+})();
+if (typeof window !== "undefined") window.KPOU_APP = KPOU_APP;
+
 
 /* --- v0.8.4 Dual-Theme Preference Controller (Default: Night/Dark + Persistent Last-Choice Memory) --- */
 const KPOU_THEME_KEY = "kpou_checker_theme_v1";
@@ -1732,14 +1866,28 @@ function getPathStartPoint(d) {
 
 (function initBcSpotlight() {
   if (typeof document === "undefined") return;
-  document.addEventListener("pointermove", function(e) {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const card = e.target && e.target.closest ? e.target.closest(".p1-src-card, .doc-pick-btn, .opd-pick-btn") : null;
-    if (!card) return;
+  let rafId = 0;
+  let pendingCard = null, pendingX = 0, pendingY = 0;
+  function flushSpotlight() {
+    rafId = 0;
+    const card = pendingCard;
+    pendingCard = null;
+    if (!card || !document.contains(card)) return;
     const rect = card.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    card.style.setProperty("--mx", (e.clientX - rect.left).toFixed(1) + "px");
-    card.style.setProperty("--my", (e.clientY - rect.top).toFixed(1) + "px");
+    card.style.setProperty("--mx", (pendingX - rect.left).toFixed(1) + "px");
+    card.style.setProperty("--my", (pendingY - rect.top).toFixed(1) + "px");
+  }
+  document.addEventListener("pointermove", function(e) {
+    if (e.pointerType === "touch" || isReducedMotionPreferred()) return;
+    const card = e.target && e.target.closest ? e.target.closest(".p1-src-card, .doc-pick-btn, .opd-pick-btn") : null;
+    if (!card) return;
+    pendingCard = card;
+    pendingX = e.clientX;
+    pendingY = e.clientY;
+    if (!rafId) {
+      rafId = (typeof requestAnimationFrame === "function") ? requestAnimationFrame(flushSpotlight) : (flushSpotlight(), 0);
+    }
   }, { passive: true });
 })();
 
@@ -1855,7 +2003,7 @@ function igniteAiJudgmentBox(boxEl) {
   if (typeof document === "undefined") return;
   const RIPPLE_SEL = ".p1-src-card, .cs-pill, .btn, .cs-submit, .direct-assign-btn, .go, .tree-launch-btn, .doc-pick-btn, .opd-pick-btn";
   document.addEventListener("pointerdown", function(e) {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (isReducedMotionPreferred()) return;
     const target = e.target && e.target.closest ? e.target.closest(RIPPLE_SEL) : null;
     if (!target || target.disabled) return;
     const rect = target.getBoundingClientRect();
@@ -2032,7 +2180,7 @@ function renderReasoningTraceHtml(trace, id, opts) {
   ).join("");
   const initLabel = instant ? trace.summaryText : trace.phase1;
   return `<div class="ai-trace" id="${escapeHtml(id)}" data-thinking="${instant ? "0" : "1"}" data-duration-ms="${durationMs}"${targetBoxId ? ` data-target-box="${escapeHtml(targetBoxId)}"` : ""} data-phase2="${escapeHtml(trace.phase2 || "")}" data-phase3="${escapeHtml(trace.phase3 || "")}" data-summary="${escapeHtml(trace.summaryText || "")}">
-    <button type="button" class="ai-trace-hd" aria-expanded="false" onclick="toggleAiTrace(this)">
+    <button type="button" class="ai-trace-hd" aria-expanded="false" data-action="toggleAiTrace">
       <span class="ai-trace-left"><span class="ai-spark">${instant ? "✓" : "✦"}</span><span class="ai-trace-lbl">${escapeHtml(initLabel)}</span></span>
       <span class="ai-trace-meta"><span class="ai-trace-step">1/3</span><span class="ai-trace-chev">▾</span></span>
     </button>
@@ -2515,247 +2663,413 @@ const PART1_SOURCES = [
   { code: "F12",     icon: "📋", title: "Form 12（28 天內發出）",    sub: "核對 F12 / CD Form 指定收症地點是否 KPOU", spanAll: true }
 ];
 
-/* v2.5.0 Part 1 Flowchart SVG Geometry (Zero-Overlap Verified, 100% Synced w/ evaluatePart1Admission svgPath) */
-const PART1_SVG_NODES = [
-  // Band 1: A&E / EM Ward
-  { id: "src_ae",       x: 14,  y: 104, w: 134, h: 52, l1: "急症室 A&E",           l2: "含 EM Ward・HBO原院", f1: 10, f2: 8.2 },
-  { id: "ae_uid",       x: 172, y: 16,  w: 156, h: 36, l1: "無 I.D. (UID) → 新症", l2: "QEH/UCH/TKOH/KWH<18", f1: 9.2, f2: 8 },
-  { id: "ae_new",       x: 172, y: 60,  w: 156, h: 36, l1: "New to MHS → 新症",    l2: "QEH/UCH/TKOH/KWH<18", f1: 9.2, f2: 8 },
-  { id: "ae_known",     x: 172, y: 112, w: 156, h: 42, l1: "有 I.D.・Known to MHS", l2: "核對 1 年門診 / 28 日", f1: 9.2, f2: 8.2 },
-  { id: "ae_other_ref", x: 172, y: 206, w: 156, h: 38, l1: "外聯網急症室新症/UID",  l2: "含 KWH ≥18 歲",        f1: 9,   f2: 8.2 },
-  { id: "ae_opd_ok",    x: 352, y: 16,  w: 208, h: 34, l1: "1 年內 FU 本院 4 門診", l2: "KHPC/UCH/TKOH/YFSPC", f1: 9,   f2: 8 },
-  { id: "ae_28d_kh",    x: 352, y: 56,  w: 208, h: 34, l1: "28 Days Rule：九龍醫院", l2: ">1年無門診・KH出院≤28日", f1: 9, f2: 8 },
-  { id: "ae_def_ok",    x: 352, y: 96,  w: 208, h: 34, l1: ">1年無門診且≥29日(本院)", l2: "當新症：QEH/UCH/TKOH/KWH<18", f1: 8.8, f2: 7.6 },
-  { id: "ae_opd_no",    x: 352, y: 138, w: 208, h: 32, l1: "1 年內 FU 外聯網門診",  l2: "歸所屬門診聯網醫院",   f1: 9,   f2: 8 },
-  { id: "ae_28d_no",    x: 352, y: 176, w: 208, h: 32, l1: "28 Days Rule：外院出院", l2: "1–28 日內返回原出院醫院", f1: 9, f2: 8 },
-  { id: "ae_def_no",    x: 352, y: 214, w: 208, h: 32, l1: ">1年無門診且≥29日(外院)", l2: "當新症按急症室聯網轉介", f1: 8.8, f2: 8 },
-
-  // Band 2: In-patient (non-EM)
-  { id: "src_ip",       x: 14,  y: 344, w: 134, h: 52, l1: "正式住院 In-patient",   l2: "非 EM・HBO 改原院",   f1: 9.8, f2: 8.2 },
-  { id: "ip_ours",      x: 172, y: 266, w: 228, h: 36, l1: "本院聯網住院（不跟舊門診）", l2: "QEH/UCH/TKOH/KH/BH/OLMH", f1: 9, f2: 8 },
-  { id: "ip_kwh_child", x: 172, y: 308, w: 228, h: 34, l1: "KWH 廣華 <18 歲住院",    l2: "不跟舊門診（含 KCH C&A）", f1: 9, f2: 8 },
-  { id: "ip_qeh_kch",   x: 172, y: 348, w: 228, h: 36, l1: "QEH ≥18 歲特別例外",     l2: "覆診葵涌成人／老齡門診",   f1: 9, f2: 8 },
-  { id: "ip_hkch",      x: 172, y: 390, w: 228, h: 36, l1: "HKCH 香港兒童醫院",      l2: "新症歸本院・舊症回原門診", f1: 9, f2: 8 },
-  { id: "ip_other",     x: 172, y: 432, w: 228, h: 36, l1: "外聯網住院（含 KWH ≥18）", l2: "不跟門診・歸原住院聯網",  f1: 9, f2: 8 },
-
-  // Band 3: Psy OPD
-  { id: "src_opd",      x: 14,  y: 486, w: 134, h: 38, l1: "精神科門診 Psy OPD",     l2: "門診直接轉介入院",      f1: 9.4, f2: 8 },
-  { id: "opd_ours",     x: 172, y: 486, w: 186, h: 38, l1: "本院聯網 4 間門診",       l2: "KHPC/UCH/TKOH/YFSPC", f1: 9.2, f2: 8 },
-  { id: "opd_other",    x: 374, y: 486, w: 186, h: 38, l1: "非本院聯網門診",         l2: "轉介所屬聯網醫院",      f1: 9.2, f2: 8 },
-
-  // Band 4: SLPC
-  { id: "src_slpc",     x: 14,  y: 568, w: 134, h: 42, l1: "SLPC 小欖治療中心",       l2: "24 個月門診 / 17 區",  f1: 9.4, f2: 8 },
-  { id: "slpc_opd",     x: 172, y: 542, w: 186, h: 38, l1: "24m 內 FU 本院 4 門診",   l2: "KHPC/UCH/TKOH/YFSPC", f1: 9,   f2: 8 },
-  { id: "slpc_addr_ok", x: 172, y: 588, w: 186, h: 42, l1: "新症/逾2年：本院 4 區",   l2: "九龍城/油尖旺南/觀塘將軍澳/西貢", f1: 8.8, f2: 7.3 },
-  { id: "slpc_opd_no",  x: 374, y: 542, w: 186, h: 38, l1: "24m 內 FU 外聯網門診",    l2: "轉介所屬聯網醫院",      f1: 9,   f2: 8 },
-  { id: "slpc_addr_no", x: 374, y: 588, w: 186, h: 42, l1: "新症/逾2年：非本院轄區",  l2: "含黃大仙・油尖旺北歸葵涌", f1: 8.8, f2: 7.6 },
-
-  // Band 5: Form 12
-  { id: "src_f12",      x: 14,  y: 650, w: 134, h: 38, l1: "Form 12（≤28 日）",       l2: "CD Form 指定地點",     f1: 9.4, f2: 8 },
-  { id: "f12_kpou",     x: 172, y: 650, w: 186, h: 38, l1: "指定地點為 KPOU",         l2: "自動承接 F12 / CD",    f1: 9.2, f2: 8 },
-  { id: "f12_other",    x: 374, y: 650, w: 186, h: 38, l1: "指定地點非 KPOU",         l2: "轉介相關負責醫院",      f1: 9.2, f2: 8 },
-
-  // Terminal End Nodes (Right Column)
-  { id: "res_kpou",     x: 636, y: 126, w: 176, h: 104, shape: "ellipse", cx: 724, cy: 178, rx: 88, ry: 52, isEnd: true, endType: "KPOU" },
-  { id: "res_kch",      x: 626, y: 344, w: 198, h: 58,  isEnd: true, endType: "KCH" },
-  { id: "res_refer",    x: 626, y: 534, w: 198, h: 62,  isEnd: true, endType: "Refer" }
-];
-
-const PART1_SVG_NODE_MAP = {};
-PART1_SVG_NODES.forEach(n => { PART1_SVG_NODE_MAP[n.id] = n; });
-
-const PART1_SVG_EDGES = [
-  // Band 1: A&E
-  { from: "src_ae",       to: "ae_uid",       d: "M148 114 L158 114 L158 34 L170 34" },
-  { from: "src_ae",       to: "ae_new",       d: "M148 122 L162 122 L162 78 L170 78" },
-  { from: "src_ae",       to: "ae_known",     d: "M148 133 L170 133" },
-  { from: "src_ae",       to: "ae_other_ref", d: "M148 146 L158 146 L158 225 L170 225" },
-
-  { from: "ae_uid",       to: "res_kpou",     d: "M328 34 L340 34 L340 8 L582 8 L582 146 L654 146", win: true },
-  { from: "ae_new",       to: "res_kpou",     d: "M328 78 L336 78 L336 12 L578 12 L578 154 L645 154", win: true },
-  { from: "ae_other_ref", to: "res_refer",    d: "M328 225 L340 225 L340 256 L610 256 L610 546 L624 546", bad: true },
-
-  { from: "ae_known",     to: "ae_opd_ok",    d: "M328 120 L340 120 L340 33 L350 33" },
-  { from: "ae_known",     to: "ae_28d_kh",    d: "M328 125 L344 125 L344 73 L350 73" },
-  { from: "ae_known",     to: "ae_def_ok",    d: "M328 130 L348 130 L348 113 L350 113" },
-  { from: "ae_known",     to: "ae_opd_no",    d: "M328 136 L348 136 L348 154 L350 154" },
-  { from: "ae_known",     to: "ae_28d_no",    d: "M328 141 L344 141 L344 192 L350 192" },
-  { from: "ae_known",     to: "ae_def_no",    d: "M328 146 L340 146 L340 230 L350 230" },
-
-  { from: "ae_opd_ok",    to: "res_kpou",     d: "M560 33 L582 33 L582 162 L640 162", win: true },
-  { from: "ae_28d_kh",    to: "res_kpou",     d: "M560 73 L578 73 L578 170 L637 170", win: true },
-  { from: "ae_def_ok",    to: "res_kpou",     d: "M560 113 L574 113 L574 178 L636 178", win: true },
-  { from: "ae_opd_no",    to: "res_refer",    d: "M560 154 L608 154 L608 552 L624 552", bad: true },
-  { from: "ae_28d_no",    to: "res_refer",    d: "M560 192 L606 192 L606 556 L624 556", bad: true },
-  { from: "ae_def_no",    to: "res_refer",    d: "M560 230 L604 230 L604 560 L624 560", bad: true },
-
-  // Band 2: In-patient
-  { from: "src_ip",       to: "ip_ours",      d: "M148 354 L158 354 L158 284 L170 284" },
-  { from: "src_ip",       to: "ip_kwh_child", d: "M148 362 L162 362 L162 325 L170 325" },
-  { from: "src_ip",       to: "ip_qeh_kch",   d: "M148 370 L170 370" },
-  { from: "src_ip",       to: "ip_hkch",      d: "M148 378 L162 378 L162 408 L170 408" },
-  { from: "src_ip",       to: "ip_other",     d: "M148 386 L158 386 L158 450 L170 450" },
-
-  { from: "ip_ours",      to: "res_kpou",     d: "M400 284 L574 284 L574 188 L637 188", win: true },
-  { from: "ip_kwh_child", to: "res_kpou",     d: "M400 325 L578 325 L578 196 L641 196", win: true },
-  { from: "ip_qeh_kch",   to: "res_kch",      d: "M400 366 L624 366" },
-  { from: "ip_hkch",      to: "res_kpou",     d: "M400 402 L582 402 L582 204 L647 204", win: true },
-  { from: "ip_hkch",      to: "res_kch",      d: "M400 408 L594 408 L594 382 L624 382" },
-  { from: "ip_hkch",      to: "res_refer",    d: "M400 416 L602 416 L602 564 L624 564", bad: true },
-  { from: "ip_other",     to: "res_refer",    d: "M400 450 L600 450 L600 568 L624 568", bad: true },
-
-  // Band 3: Psy OPD
-  { from: "src_opd",      to: "opd_ours",     d: "M148 505 L170 505" },
-  { from: "src_opd",      to: "opd_other",    d: "M148 515 L158 515 L158 532 L366 532 L366 505 L372 505" },
-  { from: "opd_ours",     to: "res_kpou",     d: "M358 498 L366 498 L366 476 L586 476 L586 212 L657 212", win: true },
-  { from: "opd_other",    to: "res_refer",    d: "M560 505 L598 505 L598 572 L624 572", bad: true },
-
-  // Band 4: SLPC
-  { from: "src_slpc",     to: "slpc_opd",     d: "M148 580 L160 580 L160 561 L170 561" },
-  { from: "src_slpc",     to: "slpc_addr_ok", d: "M148 594 L160 594 L160 609 L170 609" },
-  { from: "src_slpc",     to: "slpc_opd_no",  d: "M148 584 L156 584 L156 536 L366 536 L366 561 L372 561" },
-  { from: "src_slpc",     to: "slpc_addr_no", d: "M148 600 L156 600 L156 640 L366 640 L366 609 L372 609" },
-  { from: "slpc_opd",     to: "res_kpou",     d: "M358 561 L364 561 L364 479 L590 479 L590 218 L667 218", win: true },
-  { from: "slpc_addr_ok", to: "res_kpou",     d: "M358 609 L364 609 L364 482 L592 482 L592 222 L677 222", win: true },
-  { from: "slpc_opd_no",  to: "res_refer",    d: "M560 561 L596 561 L596 576 L624 576", bad: true },
-  { from: "slpc_addr_no", to: "res_refer",    d: "M560 609 L604 609 L604 584 L624 584", bad: true },
-
-  // Band 5: Form 12
-  { from: "src_f12",      to: "f12_kpou",     d: "M148 669 L170 669" },
-  { from: "src_f12",      to: "f12_other",    d: "M148 679 L158 679 L158 696 L366 696 L366 669 L372 669" },
-  { from: "f12_kpou",     to: "res_kpou",     d: "M358 669 L364 669 L364 644 L594 644 L594 226 L690 226", win: true },
-  { from: "f12_other",    to: "res_refer",    d: "M560 669 L610 669 L610 590 L624 590", bad: true }
-];
-
-/* v0.5.4 Scheme C: 5 Single-Source Vertical Mobile-First Focused Trees (Zero-Overlap Verified) */
-const PART1_SOURCE_TREES = {
+/* v0.9.1 Declarative Part 1 Single-Source Tree Topologies (Zero Hardcoded Pixel Coords) */
+const PART1_TREE_SPECS = {
   AE: {
     title: "急症室 (A&E)／EM Ward 收症規則樹",
-    w: 480, h: 520,
-    nodes: [
-      { id: "src_ae",       x: 110, y: 12,  w: 260, h: 46, l1: "急症室 (A&E)／EM Ward",       l2: "東區高壓氧轉介改按原轉介醫院" },
-      { id: "ae_uid",       x: 12,  y: 88,  w: 112, h: 48, l1: "無香港身份證",               l2: "UID 當新症分區" },
-      { id: "ae_new",       x: 134, y: 88,  w: 112, h: 48, l1: "全新症",                    l2: "無精神科病歷" },
-      { id: "ae_known",     x: 258, y: 88,  w: 210, h: 48, l1: "精神科舊症（有 ID）",        l2: "依序查：1 年門診 → 28 日出院" },
-      { id: "ae_other_ref", x: 12,  y: 184, w: 120, h: 54, l1: "外聯網急症室",               l2: "含廣華年滿 18 歲" },
-      { id: "ae_opd_ok",    x: 146, y: 184, w: 152, h: 44, l1: "1 年內本院 4 門診",         l2: "KHPC/UCH/TKOH/YFSPC" },
-      { id: "ae_28d_kh",    x: 146, y: 240, w: 152, h: 44, l1: "九龍醫院出院 ≤28 日",       l2: "逾 1 年無門診・返回原院" },
-      { id: "ae_def_ok",    x: 146, y: 296, w: 152, h: 44, l1: "逾 1 年且 ≥29 日(本院)",    l2: "QEH/UCH/TKOH/KWH<18" },
-      { id: "ae_opd_no",    x: 314, y: 184, w: 154, h: 44, l1: "1 年內外聯網門診",           l2: "歸所屬門診醫院" },
-      { id: "ae_28d_no",    x: 314, y: 240, w: 154, h: 44, l1: "外院出院 ≤28 日",           l2: "返回原本出院醫院" },
-      { id: "ae_def_no",    x: 314, y: 296, w: 154, h: 44, l1: "逾 1 年且 ≥29 日(外院)",    l2: "當新症按急症室轉介" },
-      { id: "res_kpou",     x: 24,  y: 406, w: 204, h: 92, shape: "ellipse", cx: 126, cy: 452, rx: 102, ry: 44, isEnd: true, endType: "KPOU" },
-      { id: "res_refer",    x: 256, y: 416, w: 204, h: 72, isEnd: true, endType: "Refer" }
+    bands: [
+      { gapTop: 12, cols: [
+        { weight: 1, maxW: 280, items: [
+          { id: "src_ae", l1: "急症室 (A&E)／EM Ward", l2: "東區高壓氧轉介改按原轉介醫院", h: 46 }
+        ] }
+      ] },
+      { gapTop: 30, colGap: 10, cols: [
+        { weight: 1.0, items: [{ id: "ae_uid", l1: "無香港身份證", l2: "UID 當新症分區", h: 48 }] },
+        { weight: 1.0, items: [{ id: "ae_new", l1: "全新症", l2: "無精神科病歷", h: 48 }] },
+        { weight: 1.85, items: [{ id: "ae_known", l1: "精神科舊症（有 ID）", l2: "依序查：1 年門診 → 28 日出院", h: 48 }] }
+      ] },
+      { gapTop: 34, colGap: 14, itemGap: 12, cols: [
+        { weight: 0.80, items: [
+          { id: "ae_other_ref", l1: "外聯網急症室", l2: "含廣華年滿 18 歲", h: 54 }
+        ] },
+        { weight: 1.04, items: [
+          { id: "ae_opd_ok", l1: "1 年內本院 4 門診", l2: "KHPC/UCH/TKOH/YFSPC", h: 44 },
+          { id: "ae_28d_kh", l1: "九龍醫院出院 ≤28 日", l2: "逾 1 年無門診・返回原院", h: 44 },
+          { id: "ae_def_ok", l1: "逾 1 年且 ≥29 日(本院)", l2: "QEH/UCH/TKOH/KWH<18", h: 44 }
+        ] },
+        { weight: 1.04, items: [
+          { id: "ae_opd_no", l1: "1 年內外聯網門診", l2: "歸所屬門診醫院", h: 44 },
+          { id: "ae_28d_no", l1: "外院出院 ≤28 日", l2: "返回原本出院醫院", h: 44 },
+          { id: "ae_def_no", l1: "逾 1 年且 ≥29 日(外院)", l2: "當新症按急症室轉介", h: 44 }
+        ] }
+      ] },
+      { gapTop: 52, colGap: 24, cols: [
+        { weight: 1, align: "center", items: [{ id: "res_kpou", isEnd: true, endType: "KPOU", h: 88 }] },
+        { weight: 1, align: "center", items: [{ id: "res_refer", isEnd: true, endType: "Refer", h: 72 }] }
+      ] }
     ],
     edges: [
-      { from: "src_ae",       to: "ae_uid",       d: "M190 58 L190 72 L68 72 L68 86" },
-      { from: "src_ae",       to: "ae_new",       d: "M225 58 L225 76 L190 76 L190 86" },
-      { from: "src_ae",       to: "ae_known",     d: "M285 58 L285 72 L363 72 L363 86" },
-      { from: "src_ae",       to: "ae_other_ref", d: "M150 58 L150 68 L6 68 L6 211 L10 211" },
-      { from: "ae_uid",       to: "res_kpou",     d: "M68 136 L68 158 L138 158 L138 370 L94 370 L94 410", win: true },
-      { from: "ae_new",       to: "res_kpou",     d: "M190 136 L190 154 L142 154 L142 376 L112 376 L112 408", win: true },
-      { from: "ae_other_ref", to: "res_refer",    d: "M72 238 L72 386 L310 386 L310 414", bad: true },
-      { from: "ae_known",     to: "ae_opd_ok",    d: "M304 136 L304 164 L222 164 L222 182" },
-      { from: "ae_known",     to: "ae_28d_kh",    d: "M316 136 L316 168 L306 168 L306 262 L300 262" },
-      { from: "ae_known",     to: "ae_def_ok",    d: "M328 136 L328 172 L303 172 L303 318 L300 318" },
-      { from: "ae_known",     to: "ae_opd_no",    d: "M390 136 L390 182" },
-      { from: "ae_known",     to: "ae_28d_no",    d: "M424 136 L424 164 L474 164 L474 262 L470 262" },
-      { from: "ae_known",     to: "ae_def_no",    d: "M446 136 L446 158 L477 158 L477 318 L470 318" },
-      { from: "ae_opd_ok",    to: "res_kpou",     d: "M146 206 L136 206 L136 378 L126 378 L126 408", win: true },
-      { from: "ae_28d_kh",    to: "res_kpou",     d: "M146 262 L132 262 L132 380 L142 380 L142 409", win: true },
-      { from: "ae_def_ok",    to: "res_kpou",     d: "M222 340 L222 372 L162 372 L162 411", win: true },
-      { from: "ae_opd_no",    to: "res_refer",    d: "M468 206 L472 206 L472 396 L388 396 L388 414", bad: true },
-      { from: "ae_28d_no",    to: "res_refer",    d: "M314 262 L308 262 L308 392 L356 392 L356 414", bad: true },
-      { from: "ae_def_no",    to: "res_refer",    d: "M391 340 L391 414", bad: true }
+      { from: "src_ae", to: "ae_uid" },
+      { from: "src_ae", to: "ae_new" },
+      { from: "src_ae", to: "ae_known" },
+      { from: "src_ae", to: "ae_other_ref" },
+      { from: "ae_uid", to: "res_kpou", win: true },
+      { from: "ae_new", to: "res_kpou", win: true },
+      { from: "ae_other_ref", to: "res_refer", bad: true },
+      { from: "ae_known", to: "ae_opd_ok" },
+      { from: "ae_known", to: "ae_28d_kh" },
+      { from: "ae_known", to: "ae_def_ok" },
+      { from: "ae_known", to: "ae_opd_no" },
+      { from: "ae_known", to: "ae_28d_no" },
+      { from: "ae_known", to: "ae_def_no" },
+      { from: "ae_opd_ok", to: "res_kpou", win: true },
+      { from: "ae_28d_kh", to: "res_kpou", win: true },
+      { from: "ae_def_ok", to: "res_kpou", win: true },
+      { from: "ae_opd_no", to: "res_refer", bad: true },
+      { from: "ae_28d_no", to: "res_refer", bad: true },
+      { from: "ae_def_no", to: "res_refer", bad: true }
     ]
   },
   IP: {
     title: "正式住院病人 (In-patient) 收症規則樹",
-    w: 480, h: 486,
-    nodes: [
-      { id: "src_ip",       x: 96,  y: 12,  w: 288, h: 46, l1: "正式住院病人（非急症病房）",  l2: "一般只看現時留醫醫院・不跟過往門診" },
-      { id: "ip_ours",      x: 16,  y: 94,  w: 214, h: 48, l1: "本院聯網住院（含 QEH 非例外）", l2: "QEH/UCH/TKOH/KH/BH/OLMH" },
-      { id: "ip_kwh_child", x: 16,  y: 158, w: 214, h: 48, l1: "廣華醫院 未滿 18 歲",          l2: "不跟過往門診・由本院接收" },
-      { id: "ip_qeh_kch",   x: 250, y: 94,  w: 214, h: 48, l1: "伊利沙伯 年滿 18 歲特別例外",   l2: "正覆診葵涌成人／老齡門診" },
-      { id: "ip_hkch",      x: 250, y: 158, w: 214, h: 48, l1: "香港兒童醫院（HKCH）",         l2: "新症歸本院・舊症回原門診聯網" },
-      { id: "ip_other",     x: 250, y: 222, w: 214, h: 48, l1: "外聯網住院（含廣華 ≥18 歲）",   l2: "不跟門診・歸原住院聯網" },
-      { id: "res_kpou",     x: 16,  y: 344, w: 196, h: 96, shape: "ellipse", cx: 114, cy: 392, rx: 98, ry: 46, isEnd: true, endType: "KPOU" },
-      { id: "res_kch",      x: 242, y: 314, w: 222, h: 64, isEnd: true, endType: "KCH" },
-      { id: "res_refer",    x: 242, y: 394, w: 222, h: 68, isEnd: true, endType: "Refer" }
+    bands: [
+      { gapTop: 12, cols: [
+        { weight: 1, maxW: 292, items: [
+          { id: "src_ip", l1: "正式住院病人（非急症病房）", l2: "一般只看現時留醫醫院・不跟過往門診", h: 46 }
+        ] }
+      ] },
+      { gapTop: 34, colGap: 22, itemGap: 14, cols: [
+        { weight: 1, items: [
+          { id: "ip_ours", l1: "本院聯網住院（含 QEH 非例外）", l2: "QEH/UCH/TKOH/KH/BH/OLMH", h: 48 },
+          { id: "ip_kwh_child", l1: "廣華醫院 未滿 18 歲", l2: "不跟過往門診・由本院接收", h: 48 }
+        ] },
+        { weight: 1, items: [
+          { id: "ip_qeh_kch", l1: "伊利沙伯 年滿 18 歲特別例外", l2: "正覆診葵涌成人／老齡門診", h: 48 },
+          { id: "ip_hkch", l1: "香港兒童醫院（HKCH）", l2: "新症歸本院・舊症回原門診聯網", h: 48 },
+          { id: "ip_other", l1: "外聯網住院（含廣華 ≥18 歲）", l2: "不跟門診・歸原住院聯網", h: 48 }
+        ] }
+      ] },
+      { gapTop: 46, colGap: 24, itemGap: 14, cols: [
+        { weight: 0.94, align: "center", items: [{ id: "res_kpou", isEnd: true, endType: "KPOU", h: 92 }] },
+        { weight: 1.06, items: [
+          { id: "res_kch", isEnd: true, endType: "KCH", h: 62 },
+          { id: "res_refer", isEnd: true, endType: "Refer", h: 66 }
+        ] }
+      ] }
     ],
     edges: [
-      { from: "src_ip",       to: "ip_ours",      d: "M180 58 L180 76 L123 76 L123 92" },
-      { from: "src_ip",       to: "ip_kwh_child", d: "M140 58 L140 70 L8 70 L8 182 L14 182" },
-      { from: "src_ip",       to: "ip_qeh_kch",   d: "M300 58 L300 76 L357 76 L357 92" },
-      { from: "src_ip",       to: "ip_hkch",      d: "M340 58 L340 70 L472 70 L472 182 L466 182" },
-      { from: "src_ip",       to: "ip_other",     d: "M360 58 L360 66 L476 66 L476 246 L466 246" },
-      { from: "ip_ours",      to: "res_kpou",     d: "M230 118 L238 118 L238 300 L144 300 L144 348", win: true },
-      { from: "ip_kwh_child", to: "res_kpou",     d: "M114 206 L114 344", win: true },
-      { from: "ip_qeh_kch",   to: "res_kch",      d: "M250 118 L242 118 L242 292 L322 292 L322 312" },
-      { from: "ip_hkch",      to: "res_kpou",     d: "M250 182 L234 182 L234 308 L166 308 L166 352", win: true },
-      { from: "ip_hkch",      to: "res_kch",      d: "M357 206 L357 214 L468 214 L468 298 L392 298 L392 312" },
-      { from: "ip_hkch",      to: "res_refer",    d: "M250 194 L230 194 L230 426 L240 426", bad: true },
-      { from: "ip_other",     to: "res_refer",    d: "M357 270 L357 284 L472 284 L472 428 L466 428", bad: true }
+      { from: "src_ip", to: "ip_ours" },
+      { from: "src_ip", to: "ip_kwh_child" },
+      { from: "src_ip", to: "ip_qeh_kch" },
+      { from: "src_ip", to: "ip_hkch" },
+      { from: "src_ip", to: "ip_other" },
+      { from: "ip_ours", to: "res_kpou", win: true },
+      { from: "ip_kwh_child", to: "res_kpou", win: true },
+      { from: "ip_qeh_kch", to: "res_kch" },
+      { from: "ip_hkch", to: "res_kpou", win: true },
+      { from: "ip_hkch", to: "res_kch" },
+      { from: "ip_hkch", to: "res_refer", bad: true },
+      { from: "ip_other", to: "res_refer", bad: true }
     ]
   },
   PSY_OPD: {
     title: "精神科門診 (Psy OPD) 直接入院規則樹",
-    w: 480, h: 356,
-    nodes: [
-      { id: "src_opd",   x: 100, y: 16,  w: 280, h: 48, l1: "精神科門診直接轉介入院", l2: "按轉介門診所屬醫院聯網分流" },
-      { id: "opd_ours",  x: 20,  y: 112, w: 208, h: 58, l1: "本院聯網 4 間門診",     l2: "九龍醫院／聯合／將軍澳／容鳳書" },
-      { id: "opd_other", x: 252, y: 112, w: 208, h: 58, l1: "非本院聯網門診",         l2: "葵涌／瑪麗／威院／東區／青山等" },
-      { id: "res_kpou",  x: 22,  y: 232, w: 204, h: 94, shape: "ellipse", cx: 124, cy: 279, rx: 102, ry: 45, isEnd: true, endType: "KPOU" },
-      { id: "res_refer", x: 254, y: 242, w: 204, h: 74, isEnd: true, endType: "Refer" }
+    bands: [
+      { gapTop: 16, cols: [
+        { weight: 1, maxW: 284, items: [
+          { id: "src_opd", l1: "精神科門診直接轉介入院", l2: "按轉介門診所屬醫院聯網分流", h: 48 }
+        ] }
+      ] },
+      { gapTop: 44, colGap: 24, cols: [
+        { weight: 1, items: [{ id: "opd_ours", l1: "本院聯網 4 間門診", l2: "九龍醫院／聯合／將軍澳／容鳳書", h: 58 }] },
+        { weight: 1, items: [{ id: "opd_other", l1: "非本院聯網門診", l2: "葵涌／瑪麗／威院／東區／青山等", h: 58 }] }
+      ] },
+      { gapTop: 56, colGap: 24, cols: [
+        { weight: 1, align: "center", items: [{ id: "res_kpou", isEnd: true, endType: "KPOU", h: 90 }] },
+        { weight: 1, align: "center", items: [{ id: "res_refer", isEnd: true, endType: "Refer", h: 74 }] }
+      ] }
     ],
     edges: [
-      { from: "src_opd",   to: "opd_ours",  d: "M195 64 L195 88 L124 88 L124 110" },
-      { from: "src_opd",   to: "opd_other", d: "M285 64 L285 88 L356 88 L356 110" },
-      { from: "opd_ours",  to: "res_kpou",  d: "M124 170 L124 232", win: true },
-      { from: "opd_other", to: "res_refer", d: "M356 170 L356 240", bad: true }
+      { from: "src_opd", to: "opd_ours" },
+      { from: "src_opd", to: "opd_other" },
+      { from: "opd_ours", to: "res_kpou", win: true },
+      { from: "opd_other", to: "res_refer", bad: true }
     ]
   },
   SLPC: {
     title: "SLPC（小欖精神病治療中心）收症規則樹",
-    w: 480, h: 432,
-    nodes: [
-      { id: "src_slpc",     x: 84,  y: 14,  w: 312, h: 46, l1: "SLPC 小欖精神病治療中心",     l2: "先看 24 個月內門診；無則按居住地區" },
-      { id: "slpc_opd",     x: 18,  y: 96,  w: 210, h: 52, l1: "2 年內曾覆診本院 4 門診",     l2: "九龍醫院／聯合／將軍澳／容鳳書" },
-      { id: "slpc_opd_no",  x: 252, y: 96,  w: 210, h: 52, l1: "2 年內曾覆診外聯網門診",       l2: "轉介原門診所屬醫院" },
-      { id: "slpc_addr_ok", x: 18,  y: 176, w: 210, h: 56, l1: "新症／逾 2 年：住本院 4 區",   l2: "九龍城／油尖旺南／觀塘將軍澳／西貢" },
-      { id: "slpc_addr_no", x: 252, y: 176, w: 210, h: 56, l1: "新症／逾 2 年：住外聯網轄區", l2: "含黃大仙及油尖旺北歸葵涌" },
-      { id: "res_kpou",     x: 20,  y: 304, w: 206, h: 94, shape: "ellipse", cx: 123, cy: 351, rx: 103, ry: 45, isEnd: true, endType: "KPOU" },
-      { id: "res_refer",    x: 254, y: 314, w: 206, h: 74, isEnd: true, endType: "Refer" }
+    bands: [
+      { gapTop: 14, cols: [
+        { weight: 1, maxW: 312, items: [
+          { id: "src_slpc", l1: "SLPC 小欖精神病治療中心", l2: "先看 24 個月內門診；無則按居住地區", h: 46 }
+        ] }
+      ] },
+      { gapTop: 34, colGap: 24, itemGap: 18, cols: [
+        { weight: 1, items: [
+          { id: "slpc_opd", l1: "2 年內曾覆診本院 4 門診", l2: "九龍醫院／聯合／將軍澳／容鳳書", h: 52 },
+          { id: "slpc_addr_ok", l1: "新症／逾 2 年：住本院 4 區", l2: "九龍城／油尖旺南／觀塘將軍澳／西貢", h: 56 }
+        ] },
+        { weight: 1, items: [
+          { id: "slpc_opd_no", l1: "2 年內曾覆診外聯網門診", l2: "轉介原門診所屬醫院", h: 52 },
+          { id: "slpc_addr_no", l1: "新症／逾 2 年：住外聯網轄區", l2: "含黃大仙及油尖旺北歸葵涌", h: 56 }
+        ] }
+      ] },
+      { gapTop: 56, colGap: 24, cols: [
+        { weight: 1, align: "center", items: [{ id: "res_kpou", isEnd: true, endType: "KPOU", h: 90 }] },
+        { weight: 1, align: "center", items: [{ id: "res_refer", isEnd: true, endType: "Refer", h: 74 }] }
+      ] }
     ],
     edges: [
-      { from: "src_slpc",     to: "slpc_opd",     d: "M186 60 L186 78 L123 78 L123 94" },
-      { from: "src_slpc",     to: "slpc_opd_no",  d: "M294 60 L294 78 L357 78 L357 94" },
-      { from: "src_slpc",     to: "slpc_addr_ok", d: "M140 60 L140 72 L8 72 L8 204 L16 204" },
-      { from: "src_slpc",     to: "slpc_addr_no", d: "M340 60 L340 72 L472 72 L472 204 L464 204" },
-      { from: "slpc_opd",     to: "res_kpou",     d: "M228 122 L236 122 L236 270 L150 270 L150 307", win: true },
-      { from: "slpc_addr_ok", to: "res_kpou",     d: "M123 232 L123 304", win: true },
-      { from: "slpc_opd_no",  to: "res_refer",    d: "M252 122 L244 122 L244 276 L328 276 L328 312", bad: true },
-      { from: "slpc_addr_no", to: "res_refer",    d: "M357 232 L357 312", bad: true }
+      { from: "src_slpc", to: "slpc_opd" },
+      { from: "src_slpc", to: "slpc_opd_no" },
+      { from: "src_slpc", to: "slpc_addr_ok" },
+      { from: "src_slpc", to: "slpc_addr_no" },
+      { from: "slpc_opd", to: "res_kpou", win: true },
+      { from: "slpc_addr_ok", to: "res_kpou", win: true },
+      { from: "slpc_opd_no", to: "res_refer", bad: true },
+      { from: "slpc_addr_no", to: "res_refer", bad: true }
     ]
   },
   F12: {
     title: "Form 12（28 天內發出）收症規則樹",
-    w: 480, h: 356,
-    nodes: [
-      { id: "src_f12",   x: 96,  y: 16,  w: 288, h: 48, l1: "Form 12（28 天內發出）",   l2: "核對召回令上指定之接收醫院" },
-      { id: "f12_kpou",  x: 20,  y: 112, w: 208, h: 58, l1: "指定地點為 KPOU",           l2: "依法接收並自動鎖定 F12 / CD" },
-      { id: "f12_other", x: 252, y: 112, w: 208, h: 58, l1: "指定地點非 KPOU",           l2: "須轉介法令指定精神科醫院" },
-      { id: "res_kpou",  x: 22,  y: 232, w: 204, h: 94, shape: "ellipse", cx: 124, cy: 279, rx: 102, ry: 45, isEnd: true, endType: "KPOU" },
-      { id: "res_refer", x: 254, y: 242, w: 204, h: 74, isEnd: true, endType: "Refer" }
+    bands: [
+      { gapTop: 16, cols: [
+        { weight: 1, maxW: 288, items: [
+          { id: "src_f12", l1: "Form 12（28 天內發出）", l2: "核對召回令上指定之接收醫院", h: 48 }
+        ] }
+      ] },
+      { gapTop: 44, colGap: 24, cols: [
+        { weight: 1, items: [{ id: "f12_kpou", l1: "指定地點為 KPOU", l2: "依法接收並自動鎖定 F12 / CD", h: 58 }] },
+        { weight: 1, items: [{ id: "f12_other", l1: "指定地點非 KPOU", l2: "須轉介法令指定精神科醫院", h: 58 }] }
+      ] },
+      { gapTop: 56, colGap: 24, cols: [
+        { weight: 1, align: "center", items: [{ id: "res_kpou", isEnd: true, endType: "KPOU", h: 90 }] },
+        { weight: 1, align: "center", items: [{ id: "res_refer", isEnd: true, endType: "Refer", h: 74 }] }
+      ] }
     ],
     edges: [
-      { from: "src_f12",   to: "f12_kpou",  d: "M195 64 L195 88 L124 88 L124 110" },
-      { from: "src_f12",   to: "f12_other", d: "M285 64 L285 88 L356 88 L356 110" },
-      { from: "f12_kpou",  to: "res_kpou",  d: "M124 170 L124 232", win: true },
-      { from: "f12_other", to: "res_refer", d: "M356 170 L356 240", bad: true }
+      { from: "src_f12", to: "f12_kpou" },
+      { from: "src_f12", to: "f12_other" },
+      { from: "f12_kpou", to: "res_kpou", win: true },
+      { from: "f12_other", to: "res_refer", bad: true }
     ]
   }
 };
+
+/* Pure Programmatic Auto-Layout & Obstacle-Avoiding Orthogonal Edge Router (v0.9.1) */
+function layoutPart1TreeTopology(spec) {
+  const W = spec.width || 480;
+  const padX = spec.padX || 16;
+  const padBot = spec.padBot || 18;
+  const nodes = [];
+  const nodeMap = {};
+  const bandBounds = [];
+  let curY = 0;
+
+  (spec.bands || []).forEach((band, bIdx) => {
+    curY += (typeof band.gapTop === "number" ? band.gapTop : 32);
+    const cols = band.cols || [];
+    const colGap = typeof band.colGap === "number" ? band.colGap : 16;
+    const itemGap = typeof band.itemGap === "number" ? band.itemGap : 12;
+    const availW = W - padX * 2 - colGap * Math.max(0, cols.length - 1);
+    const totalWeight = cols.reduce((acc, c) => acc + (c.weight || 1), 0) || 1;
+    const colHeights = cols.map(col => {
+      const items = col.items || [];
+      return items.reduce((acc, it) => acc + (it.h || 48), 0) + itemGap * Math.max(0, items.length - 1);
+    });
+    const bandH = colHeights.length ? Math.max.apply(null, colHeights) : 0;
+
+    let curX = padX;
+    cols.forEach((col, cIdx) => {
+      const rawW = availW * ((col.weight || 1) / totalWeight);
+      const colW = Math.round(rawW);
+      const nodeW = typeof col.maxW === "number" ? Math.min(colW, col.maxW) : colW;
+      const colX = Math.round(curX) + Math.round((colW - nodeW) / 2);
+      let yPos = curY + (col.align === "center" ? Math.round((bandH - colHeights[cIdx]) / 2) : 0);
+      const items = col.items || [];
+      items.forEach((it, iIdx) => {
+        const h = it.h || 48;
+        const n = {
+          id: it.id, x: colX, y: yPos, w: nodeW, h,
+          _band: bIdx, _col: cIdx, _idx: iIdx, _colLen: items.length
+        };
+        if (it.isEnd) {
+          n.isEnd = true;
+          n.endType = it.endType;
+          if (it.endType === "KPOU") {
+            const rx = Math.round(nodeW / 2);
+            const ry = Math.round(h / 2);
+            n.w = rx * 2;
+            n.h = ry * 2;
+            n.shape = "ellipse";
+            n.cx = colX + rx;
+            n.cy = yPos + ry;
+            n.rx = rx;
+            n.ry = ry;
+          }
+        } else {
+          n.l1 = it.l1;
+          if (it.l2) n.l2 = it.l2;
+        }
+        nodes.push(n);
+        nodeMap[n.id] = n;
+        yPos += n.h + itemGap;
+      });
+      curX += rawW + colGap;
+    });
+
+    bandBounds.push({ top: curY, bottom: curY + bandH });
+    curY += bandH;
+  });
+
+  const H = curY + padBot;
+  const outBySrc = {}, inByDst = {};
+  (spec.edges || []).forEach(e => {
+    if (!nodeMap[e.from] || !nodeMap[e.to]) return;
+    (outBySrc[e.from] = outBySrc[e.from] || []).push(e);
+    (inByDst[e.to] = inByDst[e.to] || []).push(e);
+  });
+  Object.keys(outBySrc).forEach(k => {
+    outBySrc[k].sort((a, b) => (nodeMap[a.to].x + nodeMap[a.to].w / 2) - (nodeMap[b.to].x + nodeMap[b.to].w / 2) || nodeMap[a.to].y - nodeMap[b.to].y);
+  });
+  Object.keys(inByDst).forEach(k => {
+    inByDst[k].sort((a, b) => (nodeMap[a.from].x + nodeMap[a.from].w / 2) - (nodeMap[b.from].x + nodeMap[b.from].w / 2) || nodeMap[a.from].y - nodeMap[b.from].y);
+  });
+
+  function segHitsAny(x1, y1, x2, y2, ignoreSet) {
+    const xMin = Math.min(x1, x2), xMax = Math.max(x1, x2);
+    const yMin = Math.min(y1, y2), yMax = Math.max(y1, y2);
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (ignoreSet.has(n.id)) continue;
+      if (x1 === x2) {
+        if ((n.x - 1) < x1 && x1 < (n.x + n.w + 1) && n.y < yMax - 1 && (n.y + n.h) > yMin + 1) return n;
+      } else {
+        if ((n.y - 1) < y1 && y1 < (n.y + n.h + 1) && n.x < xMax - 1 && (n.x + n.w) > xMin + 1) return n;
+      }
+    }
+    return null;
+  }
+
+  function findClearVerticalX(preferredX, y1, y2, ignoreSet) {
+    const yMin = Math.min(y1, y2), yMax = Math.max(y1, y2);
+    const blockers = nodes.filter(n => !ignoreSet.has(n.id) && n.y < yMax - 2 && (n.y + n.h) > yMin + 2);
+    const isClear = cx => blockers.every(b => cx <= b.x - 3 || cx >= b.x + b.w + 3);
+    if (isClear(preferredX)) return Math.round(preferredX);
+    const cands = [7, W - 7];
+    const sb = blockers.slice().sort((a, b) => a.x - b.x);
+    for (let i = 0; i < sb.length - 1; i++) {
+      const gl = sb[i].x + sb[i].w, gr = sb[i + 1].x;
+      if (gr - gl >= 6) cands.push(Math.round((gl + gr) / 2));
+    }
+    const clearCands = cands.filter(isClear);
+    if (clearCands.length) {
+      return clearCands.reduce((best, c) => Math.abs(c - preferredX) < Math.abs(best - preferredX) ? c : best, clearCands[0]);
+    }
+    return preferredX < W / 2 ? 7 : W - 7;
+  }
+
+  function findClearHorizY(preferredY, x1, x2, ignoreSet) {
+    if (!segHitsAny(x1, preferredY, x2, preferredY, ignoreSet)) return Math.round(preferredY);
+    const cands = [];
+    for (let i = 0; i < bandBounds.length - 1; i++) {
+      cands.push(Math.round((bandBounds[i].bottom + bandBounds[i + 1].top) / 2));
+    }
+    for (let dy = 4; dy < 60; dy += 4) {
+      cands.push(Math.round(preferredY - dy), Math.round(preferredY + dy));
+    }
+    for (let i = 0; i < cands.length; i++) {
+      const cy = cands[i];
+      if (cy >= 4 && cy <= H - 4 && !segHitsAny(x1, cy, x2, cy, ignoreSet)) return cy;
+    }
+    return Math.round(preferredY);
+  }
+
+  const busUse = {};
+  const edges = (spec.edges || []).filter(e => nodeMap[e.from] && nodeMap[e.to]).map(e => {
+    const s = nodeMap[e.from], t = nodeMap[e.to];
+    const ign = new Set([s.id, t.id]);
+    const sList = outBySrc[s.id], tList = inByDst[t.id];
+    const sIdx = sList.indexOf(e), tIdx = tList.indexOf(e);
+
+    const sMargin = Math.min(22, s.w * 0.22);
+    const sx = Math.round(s.x + sMargin + Math.max(0, s.w - sMargin * 2) * ((sIdx + 0.5) / sList.length));
+    const sy = s.y + s.h;
+
+    const tMargin = t.endType === "KPOU" ? Math.max(26, Math.round(t.w * 0.16)) : Math.min(22, Math.round(t.w * 0.2));
+    const tx = Math.round(t.x + tMargin + Math.max(0, t.w - tMargin * 2) * ((tIdx + 0.5) / tList.length));
+    const ty = t.y;
+
+    const sBlockedBelow = s._idx < s._colLen - 1;
+    const tBlockedAbove = t._idx > 0;
+    let pts = [];
+
+    if (!sBlockedBelow && !tBlockedAbove) {
+      const midBase = (t._band === s._band + 1)
+        ? Math.round((bandBounds[s._band].bottom + bandBounds[s._band + 1].top) / 2)
+        : Math.round((bandBounds[t._band - 1].bottom + bandBounds[t._band].top) / 2);
+      if (Math.abs(sx - tx) <= 10 && !segHitsAny(tx, sy, tx, ty, ign)) {
+        pts = [[tx, sy], [tx, ty]];
+      } else if (t._band === s._band + 1 && !segHitsAny(sx, sy, sx, midBase, ign) && !segHitsAny(sx, midBase, tx, midBase, ign) && !segHitsAny(tx, midBase, tx, ty, ign)) {
+        const bKey = s._band + ":" + t._band;
+        const bi = busUse[bKey] || 0;
+        busUse[bKey] = bi + 1;
+        let my = midBase + ((bi % 3) - 1) * 3;
+        if (segHitsAny(sx, my, tx, my, ign)) my = midBase;
+        pts = [[sx, sy], [sx, my], [tx, my], [tx, ty]];
+      } else {
+        const gx = findClearVerticalX((sx + tx) / 2, sy + 6, ty - 6, ign);
+        const y1 = findClearHorizY(bandBounds[s._band].bottom + 12, sx, gx, ign);
+        let y2 = findClearHorizY(bandBounds[t._band].top - 14, gx, tx, ign);
+        if (y2 < y1) y2 = y1;
+        pts = [[sx, sy], [sx, y1], [gx, y1], [gx, y2], [tx, y2], [tx, ty]];
+      }
+    } else if (sBlockedBelow && !tBlockedAbove) {
+      const tCx = t.x + t.w / 2, sCx = s.x + s.w / 2;
+      const prefGx = tCx >= sCx ? (s.x + s.w + 8) : (s.x - 8);
+      const gx = findClearVerticalX(prefGx, s.y + s.h / 2, ty - 10, ign);
+      const sxSide = gx > sCx ? (s.x + s.w) : s.x;
+      const sySide = Math.round(s.y + s.h * (sList.length > 1 ? (0.36 + 0.28 * (sIdx / (sList.length - 1))) : 0.5));
+      const y2 = findClearHorizY(bandBounds[t._band].top - 14, gx, tx, ign);
+      pts = [[sxSide, sySide], [gx, sySide], [gx, y2], [tx, y2], [tx, ty]];
+    } else if (!sBlockedBelow && tBlockedAbove) {
+      const sCx = s.x + s.w / 2, tCx = t.x + t.w / 2;
+      const candL = findClearVerticalX(t.x - 8, sy + 8, t.y + t.h / 2, ign);
+      const candR = findClearVerticalX(t.x + t.w + 8, sy + 8, t.y + t.h / 2, ign);
+      const gx = Math.abs(candL - sCx) <= Math.abs(candR - sCx) ? candL : candR;
+      const txSide = gx < tCx ? t.x : (t.x + t.w);
+      const tySide = Math.round(t.y + t.h * 0.5);
+      const y1 = findClearHorizY(bandBounds[s._band].bottom + 12, sx, gx, ign);
+      pts = [[sx, sy], [sx, y1], [gx, y1], [gx, tySide], [txSide, tySide]];
+    } else {
+      const sCx = s.x + s.w / 2, tCx = t.x + t.w / 2;
+      const candL = findClearVerticalX(Math.min(s.x, t.x) - 8, s.y + s.h / 2, t.y + t.h / 2, ign);
+      const candR = findClearVerticalX(Math.max(s.x + s.w, t.x + t.w) + 8, s.y + s.h / 2, t.y + t.h / 2, ign);
+      const gx = Math.abs(candL - sCx) <= Math.abs(candR - sCx) ? candL : candR;
+      const sxSide = gx > sCx ? (s.x + s.w) : s.x;
+      const sySide = Math.round(s.y + s.h * (sList.length > 1 ? (0.36 + 0.28 * (sIdx / (sList.length - 1))) : 0.5));
+      const txSide = gx < tCx ? t.x : (t.x + t.w);
+      const tySide = Math.round(t.y + t.h * 0.5);
+      pts = [[sxSide, sySide], [gx, sySide], [gx, tySide], [txSide, tySide]];
+    }
+
+    const cleanPts = [];
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      if (cleanPts.length && cleanPts[cleanPts.length - 1][0] === p[0] && cleanPts[cleanPts.length - 1][1] === p[1]) continue;
+      if (cleanPts.length >= 2) {
+        const a = cleanPts[cleanPts.length - 2], b = cleanPts[cleanPts.length - 1];
+        if ((a[0] === b[0] && b[0] === p[0]) || (a[1] === b[1] && b[1] === p[1])) {
+          cleanPts[cleanPts.length - 1] = p;
+          continue;
+        }
+      }
+      cleanPts.push(p);
+    }
+    const d = `M${cleanPts[0][0]} ${cleanPts[0][1]}` + cleanPts.slice(1).map(p => ` L${p[0]} ${p[1]}`).join("");
+    const out = { from: e.from, to: e.to, d };
+    if (e.win) out.win = true;
+    if (e.bad) out.bad = true;
+    return out;
+  });
+
+  return { title: spec.title, w: W, h: H, nodes, edges };
+}
+
+const PART1_SOURCE_TREES = {};
+Object.keys(PART1_TREE_SPECS).forEach(k => {
+  PART1_SOURCE_TREES[k] = layoutPart1TreeTopology(PART1_TREE_SPECS[k]);
+});
 
 let ctxTags = new Set(), trail = [], picking = false;
 let part1Phase = "source"; // "source" | "form" | "result"
@@ -2872,7 +3186,7 @@ function offerSessionRestoreIfAny() {
       ? `Part 1 結果頁（${data.part1.finishedResult.type}）`
       : `Part 1 收症核對卡${srcObj ? "（" + srcObj.title + "）" : ""}`);
   rb.style.display = "block";
-  rb.innerHTML = `<b class="bc-btn-lbl">${bcIcon("ico-refresh")}<span>偵測到上次未完成的覆檢進度</span></b>（${escapeHtml(savedTimeStr)} HKT・${escapeHtml(stepDesc)}）<div class="resume-banner-acts"><button type="button" class="resume-btn ok" onclick="restoreSavedSession()"><span class="bc-btn-lbl">${bcIcon("ico-ok")}<span>恢復剛才進度</span></span></button><button type="button" class="resume-btn dim" onclick="clearSessionProgress()">✕ 忽略並重新開始</button></div>`;
+  rb.innerHTML = `<b class="bc-btn-lbl">${bcIcon("ico-refresh")}<span>偵測到上次未完成的覆檢進度</span></b>（${escapeHtml(savedTimeStr)} HKT・${escapeHtml(stepDesc)}）<div class="resume-banner-acts"><button type="button" class="resume-btn ok" data-action="restoreSavedSession"><span class="bc-btn-lbl">${bcIcon("ico-ok")}<span>恢復剛才進度</span></span></button><button type="button" class="resume-btn dim" data-action="clearSessionProgress">✕ 忽略並重新開始</button></div>`;
 }
 
 function clearPart1CameraTracking() {
@@ -3032,9 +3346,9 @@ function enterDirectAssignMode(opts) {
   finishedResult = { type: "KPOU", why: "已確認 KPOU 收症（直接進入編症模式）", targetHospital: "九龍醫院精神科", direct: true };
   document.getElementById("p").style.width = "100%";
   document.getElementById("app").innerHTML = `
-  <div class="direct-head-bar"><span class="bc-btn-lbl">${bcIcon("ico-bolt")}<span>已確認 KPOU 收症 — 快速直入編症模式</span></span><button type="button" class="assign-mini" onclick="reset()">← 返回收症覆檢</button></div>
+  <div class="direct-head-bar"><span class="bc-btn-lbl">${bcIcon("ico-bolt")}<span>已確認 KPOU 收症 — 快速直入編症模式</span></span><button type="button" class="assign-mini" data-action="reset">← 返回收症覆檢</button></div>
   <div id="assignPanel" class="assign-wrap" style="display:block;margin-top:0"></div>
-  <div class="actions"><button type="button" class="go" onclick="reset()">重新檢查另一個案</button></div>`;
+  <div class="actions"><button type="button" class="go" data-action="reset">重新檢查另一個案</button></div>`;
   if (!(opts && opts.skipInit) && typeof openAssignMode === "function") {
     if (typeof resetAssignStateOnly === "function") resetAssignStateOnly();
     openAssignMode();
@@ -3046,7 +3360,7 @@ function renderPart1FormCard() {
   const m = getPart1CardMeta(f);
   const srcObj = PART1_SOURCES.find(s => s.code === m.source) || { title: m.source || "" };
   let rowNo = 1;
-  let h = `<div class="done p1-done-row"><div><span class="tag">01</span> 病人來源 Admission source？<b>${escapeHtml(srcObj.title)}</b></div><button type="button" class="assign-mini" onclick="goBack()">切換來源</button></div>`;
+  let h = `<div class="done p1-done-row"><div><span class="tag">01</span> 病人來源 Admission source？<b>${escapeHtml(srcObj.title)}</b></div><button type="button" class="assign-mini" data-action="goBack">切換來源</button></div>`;
   const cardTitle = m.effectiveSource === "AE"
     ? (m.source === "IP" ? "住院病人（EM Ward → 按急症室 A&E 規則）— 收症核對：" : "急症室 (A&E) — 收症核對（同頁動態展開）：")
     : (m.effectiveSource === "IP" ? "住院病人 (In-patient) — 收症核對（同頁動態展開）："
@@ -3067,12 +3381,12 @@ function renderPart1FormCard() {
     if (m.showEmSpec) {
       const emIco = m.lockEmSpec ? bcIcon("ico-lock") : (emOn ? bcIcon("ico-ok") : "");
       const emLbl = m.lockEmSpec ? "屬 EM Ward（已選 HBO・禁止同選）" : "屬 EM Ward（改按 A&E）";
-      h += `<button type="button" class="p1-ex-chip${emOn ? " on" : ""}" id="p1EmToggleBtn" aria-pressed="${emOn ? "true" : "false"}" ${m.lockEmSpec ? "disabled" : ""} onclick="setPart1Field('toggleEmSpec','TOGGLE')">${emIco}<span>${escapeHtml(emLbl)}</span></button>`;
+      h += `<button type="button" class="p1-ex-chip${emOn ? " on" : ""}" id="p1EmToggleBtn" aria-pressed="${emOn ? "true" : "false"}" ${m.lockEmSpec ? "disabled" : ""} data-action="setPart1Field" data-field="toggleEmSpec" data-val="TOGGLE">${emIco}<span>${escapeHtml(emLbl)}</span></button>`;
     }
     if (m.showHbo) {
       const hboIco = m.lockHbo ? bcIcon("ico-lock") : (hboOn ? bcIcon("ico-ok") : "");
       const hboLbl = m.lockHbo ? "東區 HBO 轉介（已選 EM・禁止同選）" : "東區 HBO 轉介（改按原院）";
-      h += `<button type="button" class="p1-ex-chip${hboOn ? " on" : ""}" id="p1HboToggleBtn" aria-pressed="${hboOn ? "true" : "false"}" ${m.lockHbo ? "disabled" : ""} onclick="setPart1Field('toggleHbo','TOGGLE')">${hboIco}<span>${escapeHtml(hboLbl)}</span></button>`;
+      h += `<button type="button" class="p1-ex-chip${hboOn ? " on" : ""}" id="p1HboToggleBtn" aria-pressed="${hboOn ? "true" : "false"}" ${m.lockHbo ? "disabled" : ""} data-action="setPart1Field" data-field="toggleHbo" data-val="TOGGLE">${hboIco}<span>${escapeHtml(hboLbl)}</span></button>`;
     }
     if (exNotes.length) {
       h += `<div class="p1-ex-note">${exNotes.map(escapeHtml).join("<br>")}</div>`;
@@ -3100,16 +3414,16 @@ function renderPart1FormCard() {
       else if (item.code === "HKCH") sub = "自動鎖定 <18 歲";
       else if (item.code === "QEH" && m.effectiveSource === "IP") sub = "≥18 須核葵涌成人門診";
       else sub = "本院聯網";
-      h += `<button type="button" class="cs-pill${sel ? " sel-ok" : ""}" id="p1Hosp_${escapeHtml(item.code)}" onclick="setPart1Field('hospital','${escapeHtml(item.code)}')" ${dis ? "disabled" : ""}>${escapeHtml(item.short)}<small>${escapeHtml(sub)}</small></button>`;
+      h += `<button type="button" class="cs-pill${sel ? " sel-ok" : ""}" id="p1Hosp_${escapeHtml(item.code)}" data-action="setPart1Field" data-field="hospital" data-val="${escapeHtml(item.code)}" ${dis ? "disabled" : ""}>${escapeHtml(item.short)}<small>${escapeHtml(sub)}</small></button>`;
     });
     const otherSub = isOtherSelected && ADMISSION_HOSPITAL_BY_CODE[f.hospital]
       ? ADMISSION_HOSPITAL_BY_CODE[f.hospital].short
       : "瑪嘉烈 / 瑪麗 / 威院 / 屯門等";
-    h += `<button type="button" class="cs-pill${isOtherSelected ? " sel-warn" : ""}" id="p1Hosp_OTHER" onclick="setPart1Field('hospital','${escapeHtml(isOtherSelected ? f.hospital : "OTHER")}')">其他聯網醫院<small>${escapeHtml(otherSub)}</small></button>`;
+    h += `<button type="button" class="cs-pill${isOtherSelected ? " sel-warn" : ""}" id="p1Hosp_OTHER" data-action="setPart1Field" data-field="hospital" data-val="${escapeHtml(isOtherSelected ? f.hospital : "OTHER")}">其他聯網醫院<small>${escapeHtml(otherSub)}</small></button>`;
     h += `</div>`;
 
     if (isOtherSelected) {
-      h += `<select id="p1OtherHospSelect" class="cs-select" onchange="setPart1SelectField('hospital',this.value)" aria-label="指定其他聯網醫院">
+      h += `<select id="p1OtherHospSelect" class="cs-select" data-change-action="setPart1SelectField" data-field="hospital" aria-label="指定其他聯網醫院">
         <option value="OTHER"${f.hospital === "OTHER" ? " selected" : ""}>泛指其他聯網醫院（直接轉介・可選下方精確醫院）</option>`;
       otherHosps.forEach(oh => {
         const rec = ADMISSION_RULES.receivingHospitals[m.effectiveSource === "AE" ? oh.aeAdultTarget : oh.ipAdultTarget];
@@ -3126,9 +3440,9 @@ function renderPart1FormCard() {
       : "影響 KWH / QEH 分流；<18 歲優先顯示 CAP、≥65 歲優先顯示 PGT 醫生";
     h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 病人年齡組別</span><span class="cs-hint">${escapeHtml(ageHint)}</span></div>
       <div class="cs-pills stack-sm">
-        <button type="button" class="cs-pill${m.effectiveAge === "ADULT" ? " sel" : ""}" id="p1AgeAdultBtn" onclick="setPart1Field('ageGroup','ADULT')" ${m.lockAgeAdult ? "disabled" : ""}>18–64 歲（成人）<small>${m.lockAgeAdult ? "HKCH 已封鎖" : "成人分區準則"}</small></button>
-        <button type="button" class="cs-pill${m.effectiveAge === "ELDERLY" ? " sel-warn" : ""}" id="p1AgeElderlyBtn" onclick="setPart1Field('ageGroup','ELDERLY')" ${m.lockAgeAdult ? "disabled" : ""}>65 歲或以上（長者）<small>${m.lockAgeAdult ? "HKCH 已封鎖" : "編症優先顯示 PGT"}</small></button>
-        <button type="button" class="cs-pill${m.effectiveAge === "CHILD" ? " sel-ok" : ""}" id="p1AgeChildBtn" onclick="setPart1Field('ageGroup','CHILD')">18 歲以下（兒童／青少年）<small>編症優先顯示 CAP</small></button>
+        <button type="button" class="cs-pill${m.effectiveAge === "ADULT" ? " sel" : ""}" id="p1AgeAdultBtn" data-action="setPart1Field" data-field="ageGroup" data-val="ADULT" ${m.lockAgeAdult ? "disabled" : ""}>18–64 歲（成人）<small>${m.lockAgeAdult ? "HKCH 已封鎖" : "成人分區準則"}</small></button>
+        <button type="button" class="cs-pill${m.effectiveAge === "ELDERLY" ? " sel-warn" : ""}" id="p1AgeElderlyBtn" data-action="setPart1Field" data-field="ageGroup" data-val="ELDERLY" ${m.lockAgeAdult ? "disabled" : ""}>65 歲或以上（長者）<small>${m.lockAgeAdult ? "HKCH 已封鎖" : "編症優先顯示 PGT"}</small></button>
+        <button type="button" class="cs-pill${m.effectiveAge === "CHILD" ? " sel-ok" : ""}" id="p1AgeChildBtn" data-action="setPart1Field" data-field="ageGroup" data-val="CHILD">18 歲以下（兒童／青少年）<small>編症優先顯示 CAP</small></button>
       </div>
     </div>`;
   }
@@ -3142,9 +3456,9 @@ function renderPart1FormCard() {
     const uidSub = m.effectiveSource === "SLPC" ? "按居住地區分流" : "暫按新症分流";
     h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 身份與精神科病歷（ID・MHS Status）</span><span class="cs-hint">單層 3 選 1 直選，可一鍵切換無須解鎖</span></div>
       <div class="cs-pills">
-        <button type="button" class="cs-pill${m.idMhsMode === "NEW" ? " sel-ok" : ""}" id="p1IdMhs_NEW" onclick="setPart1Field('idMhsMode','NEW')">全新症<small>New to MHS（有 ID）</small></button>
-        <button type="button" class="cs-pill${m.idMhsMode === "KNOWN" ? " sel" : ""}" id="p1IdMhs_KNOWN" onclick="setPart1Field('idMhsMode','KNOWN')">舊症<small>Known to MHS（有 ID）</small></button>
-        <button type="button" class="cs-pill${m.idMhsMode === "UID" ? " sel-warn" : ""}" id="p1IdMhs_UID" onclick="setPart1Field('idMhsMode','UID')">無身份證 (UID)<small>${escapeHtml(uidSub)}</small></button>
+        <button type="button" class="cs-pill${m.idMhsMode === "NEW" ? " sel-ok" : ""}" id="p1IdMhs_NEW" data-action="setPart1Field" data-field="idMhsMode" data-val="NEW">全新症<small>New to MHS（有 ID）</small></button>
+        <button type="button" class="cs-pill${m.idMhsMode === "KNOWN" ? " sel" : ""}" id="p1IdMhs_KNOWN" data-action="setPart1Field" data-field="idMhsMode" data-val="KNOWN">舊症<small>Known to MHS（有 ID）</small></button>
+        <button type="button" class="cs-pill${m.idMhsMode === "UID" ? " sel-warn" : ""}" id="p1IdMhs_UID" data-action="setPart1Field" data-field="idMhsMode" data-val="UID">無身份證 (UID)<small>${escapeHtml(uidSub)}</small></button>
       </div>
     </div>`;
   }
@@ -3152,9 +3466,9 @@ function renderPart1FormCard() {
   if (m.showWithin1Yr) {
     h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 近期跟進紀錄（先看 1 年門診，再看 28 日出院）</span><span class="cs-hint">優先次序：1 年內門診 → 28 日內出院 → 按新症分區</span></div>
       <div class="cs-pills stack-sm">
-        <button type="button" class="cs-pill${m.aeTrack === "OPD1Y" ? " sel" : ""}" id="p1AeTrack_OPD1Y" onclick="setPart1Field('aeTrack','OPD1Y')">1 年內有門診覆診<small>依所屬精神科門診分流</small></button>
-        <button type="button" class="cs-pill${m.aeTrack === "DC28" ? " sel-warn" : ""}" id="p1AeTrack_DC28" onclick="setPart1Field('aeTrack','DC28')">逾 1 年無門診・出院 ≤28 日<small>按 28 Days Rule 返回原出院醫院</small></button>
-        <button type="button" class="cs-pill${m.aeTrack === "NONE" ? " sel-ok" : ""}" id="p1AeTrack_NONE" onclick="setPart1Field('aeTrack','NONE')">逾 1 年無門診・無近期出院<small>≥29 日・視作新症按急症室分區</small></button>
+        <button type="button" class="cs-pill${m.aeTrack === "OPD1Y" ? " sel" : ""}" id="p1AeTrack_OPD1Y" data-action="setPart1Field" data-field="aeTrack" data-val="OPD1Y">1 年內有門診覆診<small>依所屬精神科門診分流</small></button>
+        <button type="button" class="cs-pill${m.aeTrack === "DC28" ? " sel-warn" : ""}" id="p1AeTrack_DC28" data-action="setPart1Field" data-field="aeTrack" data-val="DC28">逾 1 年無門診・出院 ≤28 日<small>按 28 Days Rule 返回原出院醫院</small></button>
+        <button type="button" class="cs-pill${m.aeTrack === "NONE" ? " sel-ok" : ""}" id="p1AeTrack_NONE" data-action="setPart1Field" data-field="aeTrack" data-val="NONE">逾 1 年無門診・無近期出院<small>≥29 日・視作新症按急症室分區</small></button>
       </div>
     </div>`;
   }
@@ -3164,11 +3478,11 @@ function renderPart1FormCard() {
     const isExtDcSel = f.discharge28d === "OTHER_GAZ" || extDc.some(d => d.code === f.discharge28d);
     h += `<div class="cs-group warn-grp"><div class="cs-lbl"><span class="bc-btn-lbl">${bcIcon("ico-warn")}<span>${rowNo++}. 28 Days Rule：請選擇上次出院之精神科醫院（第 1–28 日）</span></span><span class="cs-hint">出院 28 日內一律返回原出院精神科醫院</span></div>
       <div class="cs-pills two">
-        <button type="button" class="cs-pill${f.discharge28d === "KH" ? " sel-ok" : ""}" id="p1DcKhBtn" onclick="setPart1Field('discharge28d','KH')">九龍醫院精神科 ≤28 日<small>返回 KPOU 接收</small></button>
-        <button type="button" class="cs-pill${isExtDcSel ? " sel-bad" : ""}" id="p1DcOtherBtn" onclick="setPart1Field('discharge28d','${escapeHtml(isExtDcSel ? f.discharge28d : "OTHER_GAZ")}')">其他精神科醫院 ≤28 日<small>返回原出院醫院（可選下方指定院）</small></button>
+        <button type="button" class="cs-pill${f.discharge28d === "KH" ? " sel-ok" : ""}" id="p1DcKhBtn" data-action="setPart1Field" data-field="discharge28d" data-val="KH">九龍醫院精神科 ≤28 日<small>返回 KPOU 接收</small></button>
+        <button type="button" class="cs-pill${isExtDcSel ? " sel-bad" : ""}" id="p1DcOtherBtn" data-action="setPart1Field" data-field="discharge28d" data-val="${escapeHtml(isExtDcSel ? f.discharge28d : "OTHER_GAZ")}">其他精神科醫院 ≤28 日<small>返回原出院醫院（可選下方指定院）</small></button>
       </div>`;
     if (isExtDcSel) {
-      h += `<select id="p1DcOtherSelect" class="cs-select" onchange="setPart1SelectField('discharge28d',this.value)" aria-label="指定上次出院精神科醫院">
+      h += `<select id="p1DcOtherSelect" class="cs-select" data-change-action="setPart1SelectField" data-field="discharge28d" aria-label="指定上次出院精神科醫院">
         <option value="OTHER_GAZ"${f.discharge28d === "OTHER_GAZ" ? " selected" : ""}>其他精神科醫院（可選下方具體醫院）</option>`;
       extDc.forEach(dc => {
         h += `<option value="${escapeHtml(dc.code)}"${f.discharge28d === dc.code ? " selected" : ""}>${escapeHtml(dc.label)}</option>`;
@@ -3181,8 +3495,8 @@ function renderPart1FormCard() {
   if (m.showWithin2Yrs) {
     h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 過去「24 個月（2 年）」內有否在精神科門診覆診？</span><span class="cs-hint">2 年內跟門診（含 KCC＋KEC）；逾 2 年按地址</span></div>
       <div class="cs-pills two">
-        <button type="button" class="cs-pill${f.within2Yrs === "YES" ? " sel" : ""}" id="p1W2yYesBtn" onclick="setPart1Field('within2Yrs','YES')">有（2 年內曾覆診）<small>依所屬精神科門診分流</small></button>
-        <button type="button" class="cs-pill${f.within2Yrs === "NO" ? " sel-warn" : ""}" id="p1W2yNoBtn" onclick="setPart1Field('within2Yrs','NO')">冇（超過 2 年未覆診）<small>改按居住地區分流</small></button>
+        <button type="button" class="cs-pill${f.within2Yrs === "YES" ? " sel" : ""}" id="p1W2yYesBtn" data-action="setPart1Field" data-field="within2Yrs" data-val="YES">有（2 年內曾覆診）<small>依所屬精神科門診分流</small></button>
+        <button type="button" class="cs-pill${f.within2Yrs === "NO" ? " sel-warn" : ""}" id="p1W2yNoBtn" data-action="setPart1Field" data-field="within2Yrs" data-val="NO">冇（超過 2 年未覆診）<small>改按居住地區分流</small></button>
       </div>
     </div>`;
   }
@@ -3194,10 +3508,10 @@ function renderPart1FormCard() {
       const isNonKchAdultSel = !!f.clinic && !isKchAdultSel;
       h += `<div class="cs-group warn-grp"><div class="cs-lbl"><span class="bc-btn-lbl">${bcIcon("ico-warn")}<span>${rowNo++}. QEH 18 歲以上特別指引 — 是否覆診「葵涌成人／老齡門診」？</span></span><span class="cs-hint">僅限葵涌成人／老齡回葵涌；葵涌兒童及其他聯網仍歸 KPOU</span></div>
         <div class="cs-pills two">
-          <button type="button" class="cs-pill${isKchAdultSel ? " sel-bad" : ""}" id="p1QehKchAdultBtn" onclick="setPart1Field('clinic','${escapeHtml(isKchAdultSel ? f.clinic : "KCH_ADULT_PG")}')">是（葵涌成人／老齡門診）<small>WKPC / EKPC / KCH PG / CMC / NLTH → 葵涌</small></button>
-          <button type="button" class="cs-pill${isNonKchAdultSel ? " sel-ok" : ""}" id="p1QehNonKchBtn" onclick="setPart1Field('clinic','${escapeHtml(isNonKchAdultSel ? f.clinic : "NON_KCH_ADULT_PG")}')">否（非葵涌成人／老齡）<small>含本院／葵涌兒童 KCH C&amp;A／瑪麗威院等 → KPOU</small></button>
+          <button type="button" class="cs-pill${isKchAdultSel ? " sel-bad" : ""}" id="p1QehKchAdultBtn" data-action="setPart1Field" data-field="clinic" data-val="${escapeHtml(isKchAdultSel ? f.clinic : "KCH_ADULT_PG")}">是（葵涌成人／老齡門診）<small>WKPC / EKPC / KCH PG / CMC / NLTH → 葵涌</small></button>
+          <button type="button" class="cs-pill${isNonKchAdultSel ? " sel-ok" : ""}" id="p1QehNonKchBtn" data-action="setPart1Field" data-field="clinic" data-val="${escapeHtml(isNonKchAdultSel ? f.clinic : "NON_KCH_ADULT_PG")}">否（非葵涌成人／老齡）<small>含本院／葵涌兒童 KCH C&amp;A／瑪麗威院等 → KPOU</small></button>
         </div>
-        <select id="p1ClinicExactSelect" class="cs-select" onchange="setPart1SelectField('clinic',this.value)" aria-label="從 19 間門診名單精細核對">
+        <select id="p1ClinicExactSelect" class="cs-select" data-change-action="setPart1SelectField" data-field="clinic" aria-label="從 19 間門診名單精細核對">
           <option value="">— 或從全港 19 間門診名單直接核對（選填）—</option>`;
       ADMISSION_RULES.clinics.forEach(cl => {
         h += `<option value="${escapeHtml(cl.code)}"${f.clinic === cl.code ? " selected" : ""}>${escapeHtml(cl.label)}${cl.isKchAdultPg ? " 【→ 回葵涌】" : " 【→ KPOU 收】"}</option>`;
@@ -3210,11 +3524,11 @@ function renderPart1FormCard() {
       const isOtherSel = !!f.clinic && !isOursSel && !isKchSel;
       h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. HKCH 香港兒童醫院舊症 — 現時覆診邊間精神科門診？</span><span class="cs-hint">兒童醫院舊症一律返回所屬門診聯網醫院</span></div>
         <div class="cs-pills">
-          <button type="button" class="cs-pill${isOursSel ? " sel-ok" : ""}" id="p1HkchOursBtn" onclick="setPart1Field('clinic','${escapeHtml(isOursSel ? f.clinic : "KPOU_OPD")}')">本院聯網門診<small>KHPC / UCH / TKOH / YFSPC → KPOU</small></button>
-          <button type="button" class="cs-pill${isKchSel ? " sel-bad" : ""}" id="p1HkchKchBtn" onclick="setPart1Field('clinic','${escapeHtml(isKchSel ? f.clinic : "KCH_CA")}')">葵涌兒童／門診<small>KCH C&amp;A 等 → 葵涌</small></button>
-          <button type="button" class="cs-pill${isOtherSel ? " sel-bad" : ""}" id="p1HkchOtherBtn" onclick="setPart1Field('clinic','${escapeHtml(isOtherSel ? f.clinic : "OTHER_OPD")}')">其他聯網門診<small>瑪麗 / 威院 / 屯門等 → 原聯網</small></button>
+          <button type="button" class="cs-pill${isOursSel ? " sel-ok" : ""}" id="p1HkchOursBtn" data-action="setPart1Field" data-field="clinic" data-val="${escapeHtml(isOursSel ? f.clinic : "KPOU_OPD")}">本院聯網門診<small>KHPC / UCH / TKOH / YFSPC → KPOU</small></button>
+          <button type="button" class="cs-pill${isKchSel ? " sel-bad" : ""}" id="p1HkchKchBtn" data-action="setPart1Field" data-field="clinic" data-val="${escapeHtml(isKchSel ? f.clinic : "KCH_CA")}">葵涌兒童／門診<small>KCH C&amp;A 等 → 葵涌</small></button>
+          <button type="button" class="cs-pill${isOtherSel ? " sel-bad" : ""}" id="p1HkchOtherBtn" data-action="setPart1Field" data-field="clinic" data-val="${escapeHtml(isOtherSel ? f.clinic : "OTHER_OPD")}">其他聯網門診<small>瑪麗 / 威院 / 屯門等 → 原聯網</small></button>
         </div>
-        <select id="p1ClinicExactSelect" class="cs-select" onchange="setPart1SelectField('clinic',this.value)" aria-label="指定 19 間門診核對接收醫院">
+        <select id="p1ClinicExactSelect" class="cs-select" data-change-action="setPart1SelectField" data-field="clinic" aria-label="指定 19 間門診核對接收醫院">
           <option value="">— 或指定具體門診（19 選 1）顯示精確接收醫院 —</option>`;
       ADMISSION_RULES.clinics.forEach(cl => {
         const rec = ADMISSION_RULES.receivingHospitals[cl.target];
@@ -3233,15 +3547,15 @@ function renderPart1FormCard() {
       ourClinics.forEach(cl => {
         const shortName = cl.label.split(" - ")[0];
         const subName = cl.code === "KHPC" ? "九龍醫院（KCC）" : (cl.code === "YFSPC" ? "容鳳書（KEC）" : (cl.code === "UCH_OPD" ? "聯合醫院（KEC）" : "將軍澳（KEC）"));
-        h += `<button type="button" class="cs-pill${f.clinic === cl.code ? " sel-ok" : ""}" id="p1Clin_${escapeHtml(cl.code)}" onclick="setPart1Field('clinic','${escapeHtml(cl.code)}')">${escapeHtml(shortName)}<small>${escapeHtml(subName)}</small></button>`;
+        h += `<button type="button" class="cs-pill${f.clinic === cl.code ? " sel-ok" : ""}" id="p1Clin_${escapeHtml(cl.code)}" data-action="setPart1Field" data-field="clinic" data-val="${escapeHtml(cl.code)}">${escapeHtml(shortName)}<small>${escapeHtml(subName)}</small></button>`;
       });
       const extSub = isExtClinicSel && ADMISSION_CLINIC_BY_CODE[f.clinic]
         ? ADMISSION_CLINIC_BY_CODE[f.clinic].label.split(" - ")[0]
         : "WKPC / EKPC / QMH / LKS / TMMHC 等";
-      h += `<button type="button" class="cs-pill span-all${isExtClinicSel ? " sel-bad" : ""}" id="p1Clin_OTHER" onclick="setPart1Field('clinic','${escapeHtml(isExtClinicSel ? f.clinic : "OTHER_OPD")}')">其他聯網精神科門診（非 KCC／KEC）<small>${escapeHtml(extSub)}</small></button>
+      h += `<button type="button" class="cs-pill span-all${isExtClinicSel ? " sel-bad" : ""}" id="p1Clin_OTHER" data-action="setPart1Field" data-field="clinic" data-val="${escapeHtml(isExtClinicSel ? f.clinic : "OTHER_OPD")}">其他聯網精神科門診（非 KCC／KEC）<small>${escapeHtml(extSub)}</small></button>
         </div>`;
       if (isExtClinicSel) {
-        h += `<select id="p1ClinicExactSelect" class="cs-select" onchange="setPart1SelectField('clinic',this.value)" aria-label="指定其他聯網門診">
+        h += `<select id="p1ClinicExactSelect" class="cs-select" data-change-action="setPart1SelectField" data-field="clinic" aria-label="指定其他聯網門診">
           <option value="OTHER_OPD"${f.clinic === "OTHER_OPD" ? " selected" : ""}>泛指其他聯網精神科門診（可選下方精確門診）</option>`;
         extClinics.forEach(cl => {
           const rec = ADMISSION_RULES.receivingHospitals[cl.target];
@@ -3265,19 +3579,19 @@ function renderPart1FormCard() {
       <div class="cs-pills two">`;
     ourDists.forEach(d => {
       const sub = d.code === "KLC" ? "紅磡／土瓜灣／何文田／黃埔" : (d.code === "YTM_SOUTH" ? "油麻地／佐敦／尖沙咀" : (d.code === "KT_TKO" ? "觀塘／牛頭角／藍田／將軍澳" : "西貢市及周邊（將軍澳除外）"));
-      h += `<button type="button" class="cs-pill${f.slpcDistrict === d.code ? " sel-ok" : ""}" id="p1Dist_${escapeHtml(d.code)}" onclick="setPart1Field('slpcDistrict','${escapeHtml(d.code)}')">${escapeHtml(d.short)}<small>${escapeHtml(sub)} → KPOU</small></button>`;
+      h += `<button type="button" class="cs-pill${f.slpcDistrict === d.code ? " sel-ok" : ""}" id="p1Dist_${escapeHtml(d.code)}" data-action="setPart1Field" data-field="slpcDistrict" data-val="${escapeHtml(d.code)}">${escapeHtml(d.short)}<small>${escapeHtml(sub)} → KPOU</small></button>`;
     });
     kchConfuseDists.forEach(d => {
       const sub = d.code === "WTS" ? "彩虹／鑽石山／慈雲山 → 葵涌" : "旺角／大角咀 → 葵涌";
-      h += `<button type="button" class="cs-pill${f.slpcDistrict === d.code ? " sel-bad" : ""}" id="p1Dist_${escapeHtml(d.code)}" onclick="setPart1Field('slpcDistrict','${escapeHtml(d.code)}')">${escapeHtml(d.short)}<small>${escapeHtml(sub)}</small></button>`;
+      h += `<button type="button" class="cs-pill${f.slpcDistrict === d.code ? " sel-bad" : ""}" id="p1Dist_${escapeHtml(d.code)}" data-action="setPart1Field" data-field="slpcDistrict" data-val="${escapeHtml(d.code)}">${escapeHtml(d.short)}<small>${escapeHtml(sub)}</small></button>`;
     });
     const odSub = isOtherDistSel && ADMISSION_DISTRICT_BY_CODE[f.slpcDistrict]
       ? ADMISSION_DISTRICT_BY_CODE[f.slpcDistrict].short
       : "深水埗 / 荃葵青 / 港島 / 新界各區 → 轉介";
-    h += `<button type="button" class="cs-pill span-all${isOtherDistSel ? " sel-bad" : ""}" id="p1Dist_OTHER" onclick="setPart1Field('slpcDistrict','${escapeHtml(isOtherDistSel ? f.slpcDistrict : "OTHER_DIST")}')">其他地區（全港 17 區選單）<small>${escapeHtml(odSub)}</small></button>
+    h += `<button type="button" class="cs-pill span-all${isOtherDistSel ? " sel-bad" : ""}" id="p1Dist_OTHER" data-action="setPart1Field" data-field="slpcDistrict" data-val="${escapeHtml(isOtherDistSel ? f.slpcDistrict : "OTHER_DIST")}">其他地區（全港 17 區選單）<small>${escapeHtml(odSub)}</small></button>
       </div>`;
     if (isOtherDistSel) {
-      h += `<select id="p1DistExactSelect" class="cs-select" onchange="setPart1SelectField('slpcDistrict',this.value)" aria-label="指定其他居住地區">
+      h += `<select id="p1DistExactSelect" class="cs-select" data-change-action="setPart1SelectField" data-field="slpcDistrict" aria-label="指定其他居住地區">
         <option value="OTHER_DIST"${f.slpcDistrict === "OTHER_DIST" ? " selected" : ""}>泛指其他非本院轄區（可選下方精確地區）</option>`;
       otherDists.forEach(d => {
         const rec = ADMISSION_RULES.receivingHospitals[d.target];
@@ -3291,8 +3605,8 @@ function renderPart1FormCard() {
   if (m.showF12) {
     h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. Form 12 / CD Form 指定收症地點是否 KPOU？</span><span class="cs-hint">僅適用於 28 天內發出之 Form 12</span></div>
       <div class="cs-pills two">
-        <button type="button" class="cs-pill${f.f12Location === "KPOU" ? " sel-ok" : ""}" id="p1F12KpouBtn" onclick="setPart1Field('f12Location','KPOU')">是 — KPOU（九龍醫院）<small>直收並自動鎖定 F12 / CD</small></button>
-        <button type="button" class="cs-pill${f.f12Location === "OTHER" ? " sel-bad" : ""}" id="p1F12OtherBtn" onclick="setPart1Field('f12Location','OTHER')">否 — 其他指定醫院<small>轉介相關負責醫院</small></button>
+        <button type="button" class="cs-pill${f.f12Location === "KPOU" ? " sel-ok" : ""}" id="p1F12KpouBtn" data-action="setPart1Field" data-field="f12Location" data-val="KPOU">是 — KPOU（九龍醫院）<small>直收並自動鎖定 F12 / CD</small></button>
+        <button type="button" class="cs-pill${f.f12Location === "OTHER" ? " sel-bad" : ""}" id="p1F12OtherBtn" data-action="setPart1Field" data-field="f12Location" data-val="OTHER">否 — 其他指定醫院<small>轉介相關負責醫院</small></button>
       </div>
     </div>`;
   }
@@ -3300,8 +3614,8 @@ function renderPart1FormCard() {
   const subCls = m.ready && m.preview
     ? (m.preview.type === "Refer" ? " sub-bad" : (m.preview.type === "KCH" ? " sub-kch" : ""))
     : "";
-  h += `<button type="button" class="cs-submit${subCls}" id="p1FormSubmitBtn" onclick="submitPart1Form()" ${m.ready ? "" : "disabled"}>${escapeHtml(m.submitLabel)}</button>`;
-  h += `<div class="navrow"><button type="button" class="back" onclick="goBack()" aria-label="上一步">上一步</button><span class="kbd-hint">Alt+← 返回重選來源</span></div>`;
+  h += `<button type="button" class="cs-submit${subCls}" id="p1FormSubmitBtn" data-action="submitPart1Form" ${m.ready ? "" : "disabled"}>${escapeHtml(m.submitLabel)}</button>`;
+  h += `<div class="navrow"><button type="button" class="back" data-action="goBack" aria-label="上一步">上一步</button><span class="kbd-hint">Alt+← 返回重選來源</span></div>`;
   return h;
 }
 
@@ -3316,7 +3630,9 @@ function render(opts) {
   }
 
   if (part1Phase === "form") {
-    box.innerHTML = renderPart1FormCard();
+    KPOU_APP.ui.preserveFocusAroundRender(box, () => {
+      box.innerHTML = renderPart1FormCard();
+    });
     if (opts && opts.scrollToTop && box.firstElementChild) {
       box.firstElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
@@ -3332,7 +3648,7 @@ function render(opts) {
   PART1_SOURCES.forEach((s, idx) => {
     const tCls = srcThemeMap[s.code] || "src-ae";
     const icoId = srcIconMap[s.code] || "ico-ae";
-    h += `<button type="button" class="p1-src-card p1-src-stagger ${tCls}${s.spanAll ? " span-all" : ""}" style="--stagger-i:${idx}" id="p1Src_${escapeHtml(s.code)}" onclick="selectPart1Source('${escapeHtml(s.code)}')">
+    h += `<button type="button" class="p1-src-card p1-src-stagger ${tCls}${s.spanAll ? " span-all" : ""}" style="--stagger-i:${idx}" id="p1Src_${escapeHtml(s.code)}" data-action="selectPart1Source" data-val="${escapeHtml(s.code)}">
       <span class="p1-src-head">
         <span class="p1-src-ico ${tCls}" aria-hidden="true">${bcIcon(icoId)}</span>
         <span class="p1-src-title">${escapeHtml(s.title)}</span>
@@ -3342,116 +3658,11 @@ function render(opts) {
     </button>`;
   });
   h += `</div>`;
-  h += `<div class="navrow"><button type="button" class="back" onclick="goBack()" disabled aria-label="上一步">上一步</button><span class="kbd-hint">鍵盤：1–${PART1_SOURCES.length} 快選來源</span></div>`;
-  h += `<button type="button" class="direct-assign-btn" id="directAssignShortcutBtn" onclick="enterDirectAssignMode()"><span class="bc-btn-lbl">${bcIcon("ico-bolt")}<span>已確認 KPOU 收症 → 直接進入編症</span></span><small>跳過 Part 1</small></button>`;
-  box.innerHTML = h;
-}
-
-/* Pure v2.5.0 Part 1 Decision Flowchart SVG Builder */
-function buildPart1FlowSvg(res, opts) {
-  const instant = !!(opts && opts.instant);
-  const type = res ? res.type : "Refer";
-  const seq = (res && Array.isArray(res.svgPath)) ? res.svgPath : [];
-  const activeNodes = new Set(seq);
-  const activeEdgePairs = new Set();
-  for (let i = 0; i < seq.length - 1; i++) {
-    activeEdgePairs.add(seq[i] + ":" + seq[i + 1]);
-  }
-
-  const stepScale = seq.length > 3 ? (3 / seq.length) : 1;
-  const boxStep = UI.boxStep * stepScale;
-  const lineDraw = UI.lineDraw * stepScale;
-  const nodeAt = {};
-  const edgeAt = {};
-  for (let i = 0; i < seq.length; i++) {
-    if (i === 0) {
-      nodeAt[seq[i]] = 0;
-    } else {
-      const prevId = seq[i - 1];
-      const st = (nodeAt[prevId] || 0) + boxStep;
-      edgeAt[prevId + ":" + seq[i]] = st;
-      nodeAt[seq[i]] = st + lineDraw;
-    }
-  }
-  const endId = seq.length ? seq[seq.length - 1] : "";
-  const arriveAt = nodeAt[endId] != null ? nodeAt[endId] : 0;
-
-  const edgesHtml = PART1_SVG_EDGES.map((e) => {
-    const key = e.from + ":" + e.to;
-    if (!activeEdgePairs.has(key)) {
-      return `<path class="a" pathLength="100" d="${e.d}" style="opacity:.14;marker-end:none"/>`;
-    }
-    const clsName = e.bad ? "bad" : (e.win ? "win" : "on");
-    const marker = e.win ? ' marker-end="url(#ahWin)"' : (e.bad ? ' marker-end="url(#ahBad)"' : ' marker-end="url(#ahOn)"');
-    const st = edgeAt[key] || 0;
-    const style = instant
-      ? 'style="animation:none;stroke-dashoffset:0"'
-      : `style="animation-delay:${st.toFixed(2)}s;animation-duration:${lineDraw.toFixed(2)}s;animation-fill-mode:both"`;
-    return `<path class="a ${clsName}" data-from="${escapeHtml(e.from)}" data-to="${escapeHtml(e.to)}" pathLength="100" d="${e.d}"${marker} ${style}/>`;
-  }).join("");
-
-  const nodesHtml = PART1_SVG_NODES.filter(n => !n.isEnd).map((n) => {
-    const isAct = activeNodes.has(n.id);
-    const clsName = isAct ? "on" : "dim";
-    const st = nodeAt[n.id] || 0;
-    const animStyle = (isAct && !instant)
-      ? ` style="animation-delay:${st.toFixed(2)}s;animation-fill-mode:both"`
-      : "";
-    const cx = n.x + n.w / 2;
-    const y1 = n.l2 ? (n.y + n.h * 0.42) : (n.y + n.h * 0.56);
-    const y2 = n.y + n.h * 0.78;
-    let out = `<rect class="n ${clsName}" data-id="${escapeHtml(n.id)}" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="5"${animStyle}/>`;
-    out += `<text class="tx ${clsName}" x="${cx}" y="${y1.toFixed(1)}" text-anchor="middle" font-size="${n.f1 || 9.2}" font-weight="${isAct ? "700" : "600"}">${escapeHtml(n.l1)}</text>`;
-    if (n.l2) {
-      out += `<text class="tx ${clsName}" x="${cx}" y="${y2.toFixed(1)}" text-anchor="middle" font-size="${n.f2 || 8}">${escapeHtml(n.l2)}</text>`;
-    }
-    return out;
-  }).join("");
-
-  const kpouCls = type === "KPOU" ? "win" : "dim";
-  const kchCls = type === "KCH" ? "on" : "dim";
-  const refCls = type === "Refer" ? "bad" : "dim";
-  const endAnim = (active) => {
-    if (!active) return "";
-    if (instant) return ' style="opacity:1"';
-    return ` style="opacity:.3;animation:arrive .38s ease ${arriveAt.toFixed(2)}s forwards, glow 1.2s ease-in-out ${(arriveAt + 0.3).toFixed(2)}s infinite"`;
-  };
-  const endLblAnim = (active) => {
-    if (!active) return "";
-    if (instant) return ' style="opacity:1"';
-    return ` style="opacity:.3;animation:arrive .38s ease ${arriveAt.toFixed(2)}s forwards"`;
-  };
-  const referSub = (type === "Refer" && res && res.targetHospital)
-    ? `接收：${res.targetHospital}`
-    : "Refer to responsible hospital";
-
-  const svg = `<svg viewBox="0 0 840 704" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="ah" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#64748b"/></marker>
-      <marker id="ahOn" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#22d3ee"/></marker>
-      <marker id="ahWin" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#34d399"/></marker>
-      <marker id="ahBad" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#f87171"/></marker>
-    </defs>
-    <line class="lane-sep" x1="12" y1="258" x2="612" y2="258"/>
-    <line class="lane-sep" x1="12" y1="478" x2="612" y2="478"/>
-    <line class="lane-sep" x1="12" y1="534" x2="612" y2="534"/>
-    <line class="lane-sep" x1="12" y1="642" x2="612" y2="642"/>
-    ${edgesHtml}
-    ${nodesHtml}
-    <g id="kpouTrigger" role="${type === "KPOU" ? "button" : "presentation"}" aria-label="點擊 KPOU 進入編症檢查模式">
-      <ellipse class="kpou-ring" cx="724" cy="178" rx="94" ry="58"/>
-      <ellipse class="n end ${kpouCls}" data-id="res_kpou" cx="724" cy="178" rx="88" ry="52"${endAnim(type === "KPOU")}/>
-      <text class="tx endlabel ${kpouCls}" x="724" y="${type === "KPOU" ? "171" : "183"}" text-anchor="middle" font-size="18" font-weight="700"${endLblAnim(type === "KPOU")}>KPOU</text>
-      ${type === "KPOU" ? `<text class="tx endlabel ${kpouCls} kpou-sub" id="kpouSubTx" x="724" y="196" text-anchor="middle" font-size="11" font-weight="700"${endLblAnim(true)}>▶ 點此進入編症</text>` : ""}
-    </g>
-    <rect class="n end ${kchCls}" data-id="res_kch" x="626" y="344" width="198" height="58" rx="6"${endAnim(type === "KCH")}/>
-    <text class="tx endlabel ${kchCls}" x="725" y="368" text-anchor="middle" font-size="12.5" font-weight="700"${endLblAnim(type === "KCH")}>由 KCH 繼續護理</text>
-    <text class="tx endlabel ${kchCls}" x="725" y="387" text-anchor="middle" font-size="9.5"${endLblAnim(type === "KCH")}>葵涌醫院接收</text>
-    <rect class="n end ${refCls}" data-id="res_refer" x="626" y="534" width="198" height="62" rx="6"${endAnim(type === "Refer")}/>
-    <text class="tx endlabel ${refCls}" x="725" y="559" text-anchor="middle" font-size="12" font-weight="700"${endLblAnim(type === "Refer")}>轉介相關負責醫院</text>
-    <text class="tx endlabel ${refCls}" x="725" y="579" text-anchor="middle" font-size="9.5"${endLblAnim(type === "Refer")}>${escapeHtml(referSub)}</text>
-  </svg>`;
-  return { svg, arriveAt };
+  h += `<div class="navrow"><button type="button" class="back" data-action="goBack" disabled aria-label="上一步">上一步</button><span class="kbd-hint">鍵盤：1–${PART1_SOURCES.length} 快選來源</span></div>`;
+  h += `<button type="button" class="direct-assign-btn" id="directAssignShortcutBtn" data-action="enterDirectAssignMode"><span class="bc-btn-lbl">${bcIcon("ico-bolt")}<span>已確認 KPOU 收症 → 直接進入編症</span></span><small>跳過 Part 1</small></button>`;
+  KPOU_APP.ui.preserveFocusAroundRender(box, () => {
+    box.innerHTML = h;
+  });
 }
 
 /* Pure DOM SVG Text Auto-Fit Guard (v0.7.1): Prevents text overflow across iOS PingFang / Windows / Android */
@@ -3655,7 +3866,7 @@ function finishPart1Result(res, opts) {
   const p1StreamSec = Math.max(0.55, (p1Trace.durationMs * 0.68) / 1000);
   const traceHtml = renderReasoningTraceHtml(p1Trace, "p1AiTrace", { instant, targetBoxId: "p1WhyBox" });
   const whyBoxHtml = why
-    ? `<div class="p1-why-box ${whyCls} ai-stream-box${instant ? " ai-stream-done" : ""}" id="p1WhyBox" data-trace-id="p1AiTrace" onclick="skipAiStream(this)"><b>分流說明：</b>${buildStreamableHtml(why, { instant, startSec: 0.16, totalSec: p1StreamSec })}<span class="ai-stream-hint">（輕點即顯全文）</span></div>`
+    ? `<div class="p1-why-box ${whyCls} ai-stream-box${instant ? " ai-stream-done" : ""}" id="p1WhyBox" data-trace-id="p1AiTrace" data-action="skipAiStream"><b>分流說明：</b>${buildStreamableHtml(why, { instant, startSec: 0.16, totalSec: p1StreamSec })}<span class="ai-stream-hint">（輕點即顯全文）</span></div>`
     : "";
   const retentionHtml = (type === "KPOU" && res && res.default2YrReminder && typeof ADMISSION_RULES !== "undefined" && ADMISSION_RULES.default2YrReminder)
     ? `<div class="p1-retention-note">★ 提示：${escapeHtml(ADMISSION_RULES.default2YrReminder)}</div>`
@@ -3675,8 +3886,8 @@ function finishPart1Result(res, opts) {
   <div class="rh rh-below-tree ${type} ${rhStageCls}" id="p1ResultCard"><div class="tag">RESULT</div><div class="rh-emblem">${bcIcon(emblemIco)}</div><div class="rt">${escapeHtml(title)}</div><div class="ts">${escapeHtml(ts)} HKT</div></div>
   <div id="assignPanel" class="assign-wrap" style="display:none"></div>
   <div class="path"><b>決策路徑</b>${pathHtml}</div>
-  <div class="navrow" style="margin-bottom:8px">${part1Form && part1Form.source ? '<button type="button" class="back" onclick="goBack()" style="flex:1">← 返回修改剛才條件</button>' : ""}</div>
-  <div class="actions"><button type="button" class="go" onclick="reset()">重新檢查另一個案</button></div>`;
+  <div class="navrow" style="margin-bottom:8px">${part1Form && part1Form.source ? '<button type="button" class="back" data-action="goBack" style="flex:1">← 返回修改剛才條件</button>' : ""}</div>
+  <div class="actions"><button type="button" class="go" data-action="reset">重新檢查另一個案</button></div>`;
 
   const app = document.getElementById("app");
   const svgbox = app.querySelector(".svgbox"), svgcam = document.getElementById("svgcam");
@@ -3802,6 +4013,37 @@ function reset() {
   document.getElementById("p").style.width = "8%";
   render();
 }
+
+/* Register Global & Part 1 Delegated Actions (v0.9.2) */
+KPOU_APP.registerActions({
+  click: {
+    toggleColorTheme: () => toggleColorTheme(),
+    toggleAiTrace: (el) => toggleAiTrace(el),
+    skipAiStream: (el) => skipAiStream(el),
+    restoreSavedSession: () => restoreSavedSession(),
+    clearSessionProgress: () => clearSessionProgress(),
+    selectPart1Source: (el) => selectPart1Source(el.dataset.val),
+    setPart1Field: (el) => setPart1Field(el.dataset.field, el.dataset.val),
+    submitPart1Form: () => submitPart1Form(),
+    enterDirectAssignMode: () => enterDirectAssignMode(),
+    goBack: () => goBack(),
+    reset: () => reset(),
+    closeLeaveModal: () => { if (typeof closeLeaveModal === "function") closeLeaveModal(); },
+    closeNurseLeaveModal: () => { if (typeof closeNurseLeaveModal === "function") closeNurseLeaveModal(); },
+    replayAssignTree: () => { if (typeof replayAssignTree === "function") replayAssignTree(); },
+    resetTreeView: () => { if (typeof resetTreeView === "function") resetTreeView(); },
+    closeTreeModal: () => { if (typeof closeTreeModal === "function") closeTreeModal(); },
+    runKpouSelfTestSuite: () => { if (typeof runKpouSelfTestSuite === "function") runKpouSelfTestSuite(); },
+    copySelfTestReport: () => { if (typeof copySelfTestReport === "function") copySelfTestReport(); },
+    closeSelfTestModal: () => { if (typeof closeSelfTestModal === "function") closeSelfTestModal(); }
+  },
+  change: {
+    setPart1SelectField: (el) => setPart1SelectField(el.dataset.field, el.value),
+    updateLeaveCheck: () => { if (typeof updateLeaveCheck === "function") updateLeaveCheck(); },
+    updateNurseLeaveCheck: () => { if (typeof updateNurseLeaveCheck === "function") updateNurseLeaveCheck(); }
+  }
+});
+KPOU_APP.ui.bindDelegatedEvents();
 </script>
 
 <!-- =========================================================
@@ -3816,7 +4058,7 @@ function reset() {
    ========================================================= */
 /* =========================================================
    VERSIONING POLICY (MANDATORY):
-   - 格式：vX.Y.Z（目前基準：v0.9.0）
+   - 格式：vX.Y.Z（目前基準：v0.9.2）
    - 每次小更新只遞增第 3 個位（0→9）；第 3 個位達 9 再更新時進位至第 2 個位（例：v0.8.9 → v0.9.0；v0.9.9 → v1.0.0）。
    - 除非屬於大更新並已向用家確認，否則不可直接跳動第 2 個位。
    ========================================================= */
@@ -5318,35 +5560,46 @@ function collectDataIntegrityReport() {
     if (!isValidYmd(k)) errors.push(`HK_PUBLIC_HOLIDAYS 日期無效: ${k}`);
   });
 
-  // 6. Validate v2.5.0 Part 1 SVG Decision Flowchart Graph (Nodes, Edges & Zero Overlap)
-  if (typeof PART1_SVG_NODES !== "undefined" && Array.isArray(PART1_SVG_NODES) && typeof PART1_SVG_EDGES !== "undefined" && Array.isArray(PART1_SVG_EDGES)) {
-    const nodeIds = new Set();
-    PART1_SVG_NODES.forEach((n, idx) => {
-      if (!n.id) errors.push(`PART1_SVG_NODES[${idx}] 缺少 id`);
-      else {
-        if (nodeIds.has(n.id)) errors.push(`PART1_SVG_NODES 重複 id: ${n.id}`);
-        nodeIds.add(n.id);
+  // 6. Validate v0.9.1 Programmatic Part 1 Single-Source Rule Trees (Nodes, Bounds, Edges & Zero Overlap)
+  if (typeof PART1_SOURCE_TREES === "object" && PART1_SOURCE_TREES) {
+    ["AE", "IP", "PSY_OPD", "SLPC", "F12"].forEach(sk => {
+      const tr = PART1_SOURCE_TREES[sk];
+      if (!tr || !Array.isArray(tr.nodes) || !Array.isArray(tr.edges)) {
+        errors.push(`缺少 Part 1 規則樹圖資：PART1_SOURCE_TREES.${sk}`);
+        return;
       }
-      if (!(n.w > 0 && n.h > 0)) errors.push(`PART1_SVG_NODES.${n.id} 尺寸無效`);
-    });
-    for (let i = 0; i < PART1_SVG_NODES.length; i++) {
-      for (let j = i + 1; j < PART1_SVG_NODES.length; j++) {
-        const a = PART1_SVG_NODES[i], b = PART1_SVG_NODES[j];
-        const overlapX = a.x < (b.x + b.w) && (a.x + a.w) > b.x;
-        const overlapY = a.y < (b.y + b.h) && (a.y + a.h) > b.y;
-        if (overlapX && overlapY) errors.push(`PART1_SVG_NODES 節點重疊: ${a.id} 與 ${b.id}`);
+      const nodeIds = new Set();
+      tr.nodes.forEach((n, idx) => {
+        if (!n.id) errors.push(`PART1_SOURCE_TREES.${sk}.nodes[${idx}] 缺少 id`);
+        else {
+          if (nodeIds.has(n.id)) errors.push(`PART1_SOURCE_TREES.${sk} 重複節點 id: ${n.id}`);
+          nodeIds.add(n.id);
+        }
+        if (!(n.w > 0 && n.h > 0)) errors.push(`PART1_SOURCE_TREES.${sk}.${n.id} 尺寸無效`);
+        if (n.x < 0 || n.y < 0 || (n.x + n.w) > tr.w || (n.y + n.h) > tr.h) {
+          errors.push(`PART1_SOURCE_TREES.${sk}.${n.id} 超出畫布邊界 (${tr.w}x${tr.h})`);
+        }
+      });
+      for (let i = 0; i < tr.nodes.length; i++) {
+        for (let j = i + 1; j < tr.nodes.length; j++) {
+          const a = tr.nodes[i], b = tr.nodes[j];
+          const overlapX = a.x < (b.x + b.w) && (a.x + a.w) > b.x;
+          const overlapY = a.y < (b.y + b.h) && (a.y + a.h) > b.y;
+          if (overlapX && overlapY) errors.push(`PART1_SOURCE_TREES.${sk} 節點重疊: ${a.id} 與 ${b.id}`);
+        }
       }
-    }
-    const edgeSet = new Set();
-    PART1_SVG_EDGES.forEach((e, idx) => {
-      if (!nodeIds.has(e.from)) errors.push(`PART1_SVG_EDGES[${idx}] 起點無效: ${e.from}`);
-      if (!nodeIds.has(e.to)) errors.push(`PART1_SVG_EDGES[${idx}] 終點無效: ${e.to}`);
-      const k = e.from + ":" + e.to;
-      if (edgeSet.has(k)) errors.push(`PART1_SVG_EDGES 重複連線: ${k}`);
-      edgeSet.add(k);
+      const edgeSet = new Set();
+      tr.edges.forEach((e, idx) => {
+        if (!nodeIds.has(e.from)) errors.push(`PART1_SOURCE_TREES.${sk}.edges[${idx}] 起點無效: ${e.from}`);
+        if (!nodeIds.has(e.to)) errors.push(`PART1_SOURCE_TREES.${sk}.edges[${idx}] 終點無效: ${e.to}`);
+        if (!e.d || !e.d.startsWith("M")) errors.push(`PART1_SOURCE_TREES.${sk}.edges[${idx}] 缺少有效路徑 d`);
+        const k = e.from + ":" + e.to;
+        if (edgeSet.has(k)) errors.push(`PART1_SOURCE_TREES.${sk} 重複連線: ${k}`);
+        edgeSet.add(k);
+      });
     });
   } else {
-    errors.push("缺少 Part 1 SVG 圖資（PART1_SVG_NODES / PART1_SVG_EDGES）");
+    errors.push("缺少 Part 1 規則樹圖資（PART1_SOURCE_TREES）");
   }
 
   // 7. Validate ADMISSION_RULES (v2.5.0 declarative core config)
@@ -6588,7 +6841,7 @@ function renderNurseShiftPresetButtons(nowDate) {
   if (!box) return;
   const upcoming = getUpcomingNurseShiftPresets(nowDate, 6);
   box.innerHTML = upcoming.map(item =>
-    `<button type="button" class="shift-pill" onclick="applyNurseShiftPreset('${escapeHtml(item.value)}')">${escapeHtml(item.label)}<small>${escapeHtml(item.displayDate)}</small></button>`
+    `<button type="button" class="shift-pill" data-action="applyNurseShiftPreset" data-val="${escapeHtml(item.value)}">${escapeHtml(item.label)}<small>${escapeHtml(item.displayDate)}</small></button>`
   ).join("");
 }
 
@@ -6849,7 +7102,7 @@ function commitAssignPick(val, label, btnEl, extra) {
     } catch (err) {
       const p = document.getElementById("assignPanel");
       if (p) {
-        p.innerHTML = `<div class="ar-alert danger">${bcIcon("ico-warn")}<div><b>編症步驟異常</b><br>${escapeHtml(String(err && err.message ? err.message : err))}<br><span class="err-selftest-tip">提示：可於 1.5 秒內連續點擊頁頂主標題 <b>3 下</b> 進行系統自動化自檢測試。</span></div></div><div class="navrow"><button type="button" class="back aback" onclick="assignBack()">上一步</button><button type="button" class="back" onclick="resetAssign()">重設編症</button></div>`;
+        p.innerHTML = `<div class="ar-alert danger">${bcIcon("ico-warn")}<div><b>編症步驟異常</b><br>${escapeHtml(String(err && err.message ? err.message : err))}<br><span class="err-selftest-tip">提示：可於 1.5 秒內連續點擊頁頂主標題 <b>3 下</b> 進行系統自動化自檢測試。</span></div></div><div class="navrow"><button type="button" class="back aback" data-action="assignBack">上一步</button><button type="button" class="back" data-action="resetAssign">重設編症</button></div>`;
       }
     }
   };
@@ -7347,7 +7600,18 @@ function renderDoctorPickCard(d, cfg) {
   if (blk) badges.push(`<span class="rtag no">IC✗/CD✗</span>`);
   if (opt.off) badges.push(`<span class="rtag no">已標記 Off-Rota</span>`);
 
-  return `<button type="button" class="${classes.join(" ")}" onclick="${opt.onclick}">
+  let actAttrs = "";
+  if (opt.action) {
+    actAttrs += ` data-action="${escapeHtml(opt.action)}"`;
+    if (opt.attrs && typeof opt.attrs === "object") {
+      Object.keys(opt.attrs).forEach(k => {
+        actAttrs += ` data-${escapeHtml(k)}="${escapeHtml(opt.attrs[k])}"`;
+      });
+    }
+  } else if (opt.onclick) {
+    actAttrs += ` onclick="${opt.onclick}"`;
+  }
+  return `<button type="button" class="${classes.join(" ")}"${actAttrs}>
     <div class="doc-pick-row1"><span class="doc-pick-name">${escapeHtml(d.name)}</span><span class="doc-pick-code">${escapeHtml(d.code)}</span></div>
     <div class="doc-pick-row2">${badges.join("")}</div>
   </button>`;
@@ -7394,7 +7658,8 @@ function renderKhpcQuickResults() {
       return;
     }
     box.innerHTML = `${noteHtml}<div class="doc-grid">${list.map(d => renderDoctorPickCard(d, {
-      onclick: `pickDirectKhpcDoctor('${escapeHtml(d.code)}','${escapeHtml(d.opd || "")}',this)`,
+      action: "pickDirectKhpcDoctor",
+      attrs: { code: d.code, opd: d.opd || "" },
       baseClass: "ga-elig",
       showOpd: true,
       showCover: true
@@ -7412,7 +7677,7 @@ function renderKhpcQuickResults() {
     box.innerHTML = `<div class="opd-chip-grid">${list.map(it => {
       const d = it.doc;
       const blk = isDocRestricted(d, a.cdStatus, a.scsStatus);
-      return `<button type="button" class="opd-pick-btn${blk ? " jt-blocked" : ""}" onclick="pickDirectKhpcDoctor('${escapeHtml(d.code)}','${escapeHtml(it.token)}',this)">
+      return `<button type="button" class="opd-pick-btn${blk ? " jt-blocked" : ""}" data-action="pickDirectKhpcDoctor" data-code="${escapeHtml(d.code)}" data-opd="${escapeHtml(it.token)}">
         <div class="opd-pick-top"><span class="opd-code-big">${escapeHtml(it.token)}</span><span class="rtag tm">${escapeHtml(d.team)}</span></div>
         <div class="opd-doc-sub">${escapeHtml(d.name)}</div>
         <div class="opd-meta-sub">${escapeHtml(d.code)}${d.rank ? "・" + escapeHtml(d.rank) : ""}</div>
@@ -7426,7 +7691,8 @@ function renderKhpcQuickResults() {
       return;
     }
     box.innerHTML = `<div class="doc-grid">${list.map(d => renderDoctorPickCard(d, {
-      onclick: `pickDirectKhpcDoctor('${escapeHtml(d.code)}','${escapeHtml(d.opd || "")}',this)`,
+      action: "pickDirectKhpcDoctor",
+      attrs: { code: d.code, opd: d.opd || "" },
       showOpd: true,
       showCover: true
     })).join("")}</div>`;
@@ -7474,7 +7740,8 @@ function renderOldQuickResults() {
     return;
   }
   box.innerHTML = `${noteHtml}<div class="doc-grid">${list.map(d => renderDoctorPickCard(d, {
-    onclick: `pickDirectOldDoctor('${escapeHtml(d.code)}',this)`,
+    action: "pickDirectOldDoctor",
+    attrs: { code: d.code },
     baseClass: (activeTab === "cap" || activeTab === "pgt") ? "ga-elig" : "",
     showOpd: true
   })).join("")}</div>`;
@@ -7513,7 +7780,8 @@ function renderRotaDoctorList() {
       const tm = TEAM_META[d.team] || { num: "", name: d.team };
       const pv = d.team + (r.addOne ? "1" : "");
       return renderDoctorPickCard(d, {
-        onclick: `pickRotaDoctor('${escapeHtml(d.code)}',this,${inPool ? "false" : "true"})`,
+        action: "pickRotaDoctor",
+        attrs: { code: d.code, "non-pool": inPool ? "false" : "true" },
         teamText: tm.num ? `${tm.num} ${pv}` : pv,
         baseClass: (inPool && !blk && !off) ? "ga-elig" : "",
         off,
@@ -7537,7 +7805,8 @@ function renderRotaDoctorList() {
       const blk = isDocRestricted(d, a.cdStatus, a.scsStatus);
       const off = assignState.offRotaCodes.includes(d.code);
       html += renderDoctorPickCard(d, {
-        onclick: `pickRotaDoctor('${escapeHtml(d.code)}',this,false)`,
+        action: "pickRotaDoctor",
+        attrs: { code: d.code, "non-pool": "false" },
         teamText: m.num ? `${m.num} ${pv}` : pv,
         baseClass: (isGa && !blk && !off) ? "ga-elig" : "",
         off,
@@ -7889,7 +8158,7 @@ function renderTreeModalContent(opts) {
     const treeStreamSec = Math.max(0.55, (aTrace.durationMs * 0.68) / 1000);
     const traceHtml = renderReasoningTraceHtml(aTrace, "treeAiTrace", { instant, targetBoxId: "treeModalExplainBox" });
     const explainHtml = r.plainSummary
-      ? `<div class="tree-explain-box ai-stream-box${instant ? " ai-stream-done" : ""}" id="treeModalExplainBox" data-trace-id="treeAiTrace" onclick="skipAiStream(this)"><b>編症說明：</b>${buildStreamableHtml(r.plainSummary, { instant, startSec: 0.16, totalSec: treeStreamSec })}<span class="ai-stream-hint">（輕點即顯全文）</span></div>`
+      ? `<div class="tree-explain-box ai-stream-box${instant ? " ai-stream-done" : ""}" id="treeModalExplainBox" data-trace-id="treeAiTrace" data-action="skipAiStream"><b>編症說明：</b>${buildStreamableHtml(r.plainSummary, { instant, startSec: 0.16, totalSec: treeStreamSec })}<span class="ai-stream-hint">（輕點即顯全文）</span></div>`
       : "";
     exp.innerHTML = traceHtml + explainHtml;
     startAiThinkingAndStream(exp, { instant });
@@ -7978,8 +8247,12 @@ function replayAssignTree() {
    ========================================================= */
 function renderAssign() {
   const panel = document.getElementById("assignPanel"); if (!panel || !assignState) return;
+  KPOU_APP.ui.preserveFocusAroundRender(panel, () => renderAssignInner(panel));
+}
+
+function renderAssignInner(panel) {
   const ctx = assignState.ctx, a = assignState.ans;
-  let h = `<div class="assign-head"><div class="assign-title">${bcIcon("ico-opd")}<span>編症模式（醫生・Team・負責護士）</span></div><button type="button" class="assign-mini" onclick="resetAssign()">重設編症</button></div>`;
+  let h = `<div class="assign-head"><div class="assign-title">${bcIcon("ico-opd")}<span>編症模式（醫生・Team・負責護士）</span></div><button type="button" class="assign-mini" data-action="resetAssign">重設編症</button></div>`;
   if (ctx.badges.length) h += `<div class="ctx-badges">${ctx.badges.map(b => `<span class="ctx-badge${b.warn ? " warn-b" : ""}">${escapeHtml(b.t)}</span>`).join("")}</div>`;
   if (assignState.trail.length) h += assignState.trail.map((s, i) => `<div class="done"><span class="tag">A${String(i + 1).padStart(2, "0")}</span> ${escapeHtml(s.q)}<b>${escapeHtml(s.a)}</b></div>`).join("");
 
@@ -8004,14 +8277,14 @@ function renderAssign() {
       h += `<div class="cs-locked">${bcIcon("ico-lock")}<span>F7（實證病人 — SLPC 已自動鎖定）</span></div>`;
     } else if (ctx.isNewToMHS) {
       h += `<div class="cs-pills two">
-        <button type="button" class="cs-pill${a.legalStatus === "Vol" ? " sel" : ""}" onclick="setCaseStatusField('legalStatus','Vol',true)">Vol<small>自願入院</small></button>
-        <button type="button" class="cs-pill${a.legalStatus === "F123" ? " sel" : ""}" onclick="setCaseStatusField('legalStatus','F123',true)">F123<small>強制入院</small></button>
+        <button type="button" class="cs-pill${a.legalStatus === "Vol" ? " sel" : ""}" data-action="setCaseStatusField" data-field="legalStatus" data-val="Vol" data-auto="true">Vol<small>自願入院</small></button>
+        <button type="button" class="cs-pill${a.legalStatus === "F123" ? " sel" : ""}" data-action="setCaseStatusField" data-field="legalStatus" data-val="F123" data-auto="true">F123<small>強制入院</small></button>
       </div>`;
     } else {
       h += `<div class="cs-pills">
-        <button type="button" class="cs-pill${a.legalStatus === "Vol" ? " sel" : ""}" onclick="setCaseStatusField('legalStatus','Vol',false)">Vol<small>自願入院</small></button>
-        <button type="button" class="cs-pill${a.legalStatus === "F123" ? " sel" : ""}" onclick="setCaseStatusField('legalStatus','F123',false)">F123<small>強制入院</small></button>
-        <button type="button" class="cs-pill${a.legalStatus === "F12" ? " sel-bad" : ""}" onclick="setCaseStatusField('legalStatus','F12',false)">F12<small>違反 CD 令</small></button>
+        <button type="button" class="cs-pill${a.legalStatus === "Vol" ? " sel" : ""}" data-action="setCaseStatusField" data-field="legalStatus" data-val="Vol" data-auto="false">Vol<small>自願入院</small></button>
+        <button type="button" class="cs-pill${a.legalStatus === "F123" ? " sel" : ""}" data-action="setCaseStatusField" data-field="legalStatus" data-val="F123" data-auto="false">F123<small>強制入院</small></button>
+        <button type="button" class="cs-pill${a.legalStatus === "F12" ? " sel-bad" : ""}" data-action="setCaseStatusField" data-field="legalStatus" data-val="F12" data-auto="false">F12<small>違反 CD 令</small></button>
       </div>`;
     }
     h += `</div>`;
@@ -8024,8 +8297,8 @@ function renderAssign() {
       h += `<div class="cs-locked bad">${bcIcon("ico-lock")}<span>CD case（F12 已自動鎖定為有條件出院個案）</span></div>`;
     } else {
       h += `<div class="cs-pills two">
-        <button type="button" class="cs-pill${a.cdStatus === "non_cd" ? " sel-ok" : ""}" onclick="setCaseStatusField('cdStatus','non_cd',false)">Non-CD case<small>非有條件出院</small></button>
-        <button type="button" class="cs-pill${a.cdStatus === "cd" ? " sel-bad" : ""}" onclick="setCaseStatusField('cdStatus','cd',false)">CD case<small>有條件出院（JT ✗）</small></button>
+        <button type="button" class="cs-pill${a.cdStatus === "non_cd" ? " sel-ok" : ""}" data-action="setCaseStatusField" data-field="cdStatus" data-val="non_cd" data-auto="false">Non-CD case<small>非有條件出院</small></button>
+        <button type="button" class="cs-pill${a.cdStatus === "cd" ? " sel-bad" : ""}" data-action="setCaseStatusField" data-field="cdStatus" data-val="cd" data-auto="false">CD case<small>有條件出院（JT ✗）</small></button>
       </div>`;
     }
     h += `</div>`;
@@ -8038,9 +8311,9 @@ function renderAssign() {
     } else {
       const autoScs = singleRowScs ? "true" : "false";
       h += `<div class="cs-pills">
-        <button type="button" id="csScsCcBtn" class="cs-pill${a.scsStatus === "CC" ? " sel-ok" : ""}" onclick="setCaseStatusField('scsStatus','CC',${autoScs})">CC<small>無暴力紀錄</small></button>
-        <button type="button" id="csScsScBtn" class="cs-pill${a.scsStatus === "SC" ? " sel-warn" : ""}" onclick="setCaseStatusField('scsStatus','SC',${autoScs})">SC<small>有暴力紀錄</small></button>
-        <button type="button" id="csScsIcBtn" class="cs-pill${a.scsStatus === "IC" ? " sel-bad" : ""}" onclick="setCaseStatusField('scsStatus','IC',${autoScs})">IC<small>嚴重暴力（JT ✗）</small></button>
+        <button type="button" id="csScsCcBtn" class="cs-pill${a.scsStatus === "CC" ? " sel-ok" : ""}" data-action="setCaseStatusField" data-field="scsStatus" data-val="CC" data-auto="${autoScs}">CC<small>無暴力紀錄</small></button>
+        <button type="button" id="csScsScBtn" class="cs-pill${a.scsStatus === "SC" ? " sel-warn" : ""}" data-action="setCaseStatusField" data-field="scsStatus" data-val="SC" data-auto="${autoScs}">SC<small>有暴力紀錄</small></button>
+        <button type="button" id="csScsIcBtn" class="cs-pill${a.scsStatus === "IC" ? " sel-bad" : ""}" data-action="setCaseStatusField" data-field="scsStatus" data-val="IC" data-auto="${autoScs}">IC<small>嚴重暴力（JT ✗）</small></button>
       </div>`;
     }
     h += `</div>`;
@@ -8049,10 +8322,10 @@ function renderAssign() {
       const btnText = ready
         ? `下一步（${a.legalStatus}｜${formatCd(a.cdStatus)}｜${a.scsStatus}）→`
         : `請先選擇：${missing.join("、")}`;
-      h += `<button type="button" class="cs-submit" id="csSubmitBtn" onclick="submitCaseStatusCard()" ${ready ? "" : "disabled"}>${escapeHtml(btnText)}</button>`;
+      h += `<button type="button" class="cs-submit" id="csSubmitBtn" data-action="submitCaseStatusCard" ${ready ? "" : "disabled"}>${escapeHtml(btnText)}</button>`;
     }
     if (assignState.hist.length) {
-      h += `<div class="navrow"><button type="button" class="back aback" onclick="assignBack()">上一步</button></div>`;
+      h += `<div class="navrow"><button type="button" class="back aback" data-action="assignBack">上一步</button></div>`;
     }
     panel.innerHTML = h;
     return;
@@ -8085,21 +8358,21 @@ function renderAssign() {
       h += `<div class="cs-locked">${bcIcon("ico-lock")}<span>逾 2 年無門診覆診（已由 Part 1 SLPC 承接，無有效門診）</span></div>`;
     } else if (ctx.isKccKecOpd) {
       h += `<div class="cs-pills two">
-        <button type="button" class="cs-pill${meta.opdMode === "khpc_1y" ? " sel-ok" : ""}" onclick="setHistoryField('opdMode','khpc_1y')">KHPC（1 年內）<small>KCC 優先・不加 1</small></button>
-        <button type="button" class="cs-pill${meta.opdMode === "kec" ? " sel-warn" : ""}" onclick="setHistoryField('opdMode','kec')">九龍東門診<small>YFSMC/UCHPC/TKOPC（+1）</small></button>
+        <button type="button" class="cs-pill${meta.opdMode === "khpc_1y" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="khpc_1y">KHPC（1 年內）<small>KCC 優先・不加 1</small></button>
+        <button type="button" class="cs-pill${meta.opdMode === "kec" ? " sel-warn" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="kec">九龍東門診<small>YFSMC/UCHPC/TKOPC（+1）</small></button>
       </div>`;
     } else if (ctx.isDefaultOver1y) {
       h += `<div class="cs-pills two">
-        <button type="button" class="cs-pill${meta.opdMode === "khpc_2y" ? " sel-ok" : ""}" onclick="setHistoryField('opdMode','khpc_2y')">KHPC（1–2 年前）<small>仍優先編給原醫生・不加 1</small></button>
-        <button type="button" class="cs-pill${meta.opdMode === "none" ? " sel" : ""}" onclick="setHistoryField('opdMode','none')">無 KHPC 覆診<small>1–2 年前亦無 KHPC</small></button>
+        <button type="button" class="cs-pill${meta.opdMode === "khpc_2y" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="khpc_2y">KHPC（1–2 年前）<small>仍優先編給原醫生・不加 1</small></button>
+        <button type="button" class="cs-pill${meta.opdMode === "none" ? " sel" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="none">無 KHPC 覆診<small>1–2 年前亦無 KHPC</small></button>
       </div>`;
     } else {
       h += `<div class="cs-pills two">
-        <button type="button" class="cs-pill${meta.opdMode === "khpc_1y" ? " sel-ok" : ""}" onclick="setHistoryField('opdMode','khpc_1y')">KHPC（1 年內）<small>KCC 優先・不加 1</small></button>
-        <button type="button" class="cs-pill${meta.opdMode === "khpc_2y" ? " sel-ok" : ""}" onclick="setHistoryField('opdMode','khpc_2y')">KHPC（1–2 年前）<small>近 1 年無覆診但 2 年內有</small></button>
-        <button type="button" class="cs-pill${meta.opdMode === "kec" ? " sel-warn" : ""}" onclick="setHistoryField('opdMode','kec')">九龍東門診<small>YFSMC/UCHPC/TKOPC（+1）</small></button>
-        <button type="button" class="cs-pill${meta.opdMode === "other_opd" ? " sel" : ""}" onclick="setHistoryField('opdMode','other_opd')">其他聯網門診<small>Non-KC / Non-KE（不加 1）</small></button>
-        <button type="button" class="cs-pill span-all${meta.opdMode === "none" ? " sel" : ""}" onclick="setHistoryField('opdMode','none')">無任何門診覆診紀錄<small>2 年內無 KHPC・改按住址判 +1</small></button>
+        <button type="button" class="cs-pill${meta.opdMode === "khpc_1y" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="khpc_1y">KHPC（1 年內）<small>KCC 優先・不加 1</small></button>
+        <button type="button" class="cs-pill${meta.opdMode === "khpc_2y" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="khpc_2y">KHPC（1–2 年前）<small>近 1 年無覆診但 2 年內有</small></button>
+        <button type="button" class="cs-pill${meta.opdMode === "kec" ? " sel-warn" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="kec">九龍東門診<small>YFSMC/UCHPC/TKOPC（+1）</small></button>
+        <button type="button" class="cs-pill${meta.opdMode === "other_opd" ? " sel" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="other_opd">其他聯網門診<small>Non-KC / Non-KE（不加 1）</small></button>
+        <button type="button" class="cs-pill span-all${meta.opdMode === "none" ? " sel" : ""}" data-action="setHistoryField" data-field="opdMode" data-val="none">無任何門診覆診紀錄<small>2 年內無 KHPC・改按住址判 +1</small></button>
       </div>`;
     }
     h += `</div>`;
@@ -8112,19 +8385,19 @@ function renderAssign() {
       h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 過去 1 年曾否於 KPOU 留院？</span><span class="cs-hint">${escapeHtml(inptHint)}</span></div>`;
       if (ctx.isKH28d) {
         h += `<div class="cs-pills two">
-          <button type="button" class="cs-pill${meta.inptVal === "yes_14" ? " sel-ok" : ""}" onclick="setHistoryField('inpt','yes_14')">14 日內再入院<small>編回舊醫生・不佔 Rota</small></button>
-          <button type="button" class="cs-pill${meta.inptVal === "yes_over14" ? " sel" : ""}" onclick="setHistoryField('inpt','yes_over14')">超過 14 日（15–28 日）<small>編回舊醫生・佔 Rota</small></button>
+          <button type="button" class="cs-pill${meta.inptVal === "yes_14" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="inpt" data-val="yes_14">14 日內再入院<small>編回舊醫生・不佔 Rota</small></button>
+          <button type="button" class="cs-pill${meta.inptVal === "yes_over14" ? " sel" : ""}" data-action="setHistoryField" data-field="inpt" data-val="yes_over14">超過 14 日（15–28 日）<small>編回舊醫生・佔 Rota</small></button>
         </div>`;
       } else if (ctx.isSLPC) {
         h += `<div class="cs-pills two">
-          <button type="button" class="cs-pill${meta.inptVal === "yes_over14" ? " sel" : ""}" onclick="setHistoryField('inpt','yes_over14')">1 年內曾住 KPOU<small>編回上次舊醫生・佔 Rota</small></button>
-          <button type="button" class="cs-pill${meta.inptVal === "no_kpou" ? " sel-warn" : ""}" onclick="setHistoryField('inpt','no_kpou')">1 年內無 KPOU 留院<small>入公海（預約延至抵達當天）</small></button>
+          <button type="button" class="cs-pill${meta.inptVal === "yes_over14" ? " sel" : ""}" data-action="setHistoryField" data-field="inpt" data-val="yes_over14">1 年內曾住 KPOU<small>編回上次舊醫生・佔 Rota</small></button>
+          <button type="button" class="cs-pill${meta.inptVal === "no_kpou" ? " sel-warn" : ""}" data-action="setHistoryField" data-field="inpt" data-val="no_kpou">1 年內無 KPOU 留院<small>入公海（預約延至抵達當天）</small></button>
         </div>`;
       } else {
         h += `<div class="cs-pills">
-          <button type="button" id="hcInpt14Btn" class="cs-pill${meta.inptVal === "yes_14" ? " sel-ok" : ""}" onclick="setHistoryField('inpt','yes_14')" ${meta.disableWithin14 ? "disabled" : ""}>14 日內出院<small>${meta.disableWithin14 ? "已過 28 日規則（封鎖）" : "不佔 Rota"}</small></button>
-          <button type="button" id="hcInptOver14Btn" class="cs-pill${meta.inptVal === "yes_over14" ? " sel" : ""}" onclick="setHistoryField('inpt','yes_over14')">${meta.disableWithin14 ? "29 日–1 年內出院" : "1 年內 &gt;14 日"}<small>佔 Rota</small></button>
-          <button type="button" id="hcInptNoneBtn" class="cs-pill${meta.inptVal === "no_kpou" ? " sel-warn" : ""}" onclick="setHistoryField('inpt','no_kpou')">無留院紀錄<small>佔 Rota</small></button>
+          <button type="button" id="hcInpt14Btn" class="cs-pill${meta.inptVal === "yes_14" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="inpt" data-val="yes_14" ${meta.disableWithin14 ? "disabled" : ""}>14 日內出院<small>${meta.disableWithin14 ? "已過 28 日規則（封鎖）" : "不佔 Rota"}</small></button>
+          <button type="button" id="hcInptOver14Btn" class="cs-pill${meta.inptVal === "yes_over14" ? " sel" : ""}" data-action="setHistoryField" data-field="inpt" data-val="yes_over14">${meta.disableWithin14 ? "29 日–1 年內出院" : "1 年內 &gt;14 日"}<small>佔 Rota</small></button>
+          <button type="button" id="hcInptNoneBtn" class="cs-pill${meta.inptVal === "no_kpou" ? " sel-warn" : ""}" data-action="setHistoryField" data-field="inpt" data-val="no_kpou">無留院紀錄<small>佔 Rota</small></button>
         </div>`;
       }
       if (meta.isCaseB) {
@@ -8143,9 +8416,9 @@ function renderAssign() {
       } else {
         h += `<div class="cs-area-note"><span class="a-note-line">${bcIcon("ico-pin")}<span>KEC 範圍：${escapeHtml(YFSPC_AREAS)}</span></span></div>
         <div class="cs-pills">
-          <button type="button" class="cs-pill${a.address === "yfspc" ? " sel-warn" : ""}" onclick="setHistoryField('address','yfspc')">是（KEC）<small>Team Code +1</small></button>
-          <button type="button" class="cs-pill${a.address === "outside" ? " sel-ok" : ""}" onclick="setHistoryField('address','outside')">否（非 KEC）<small>不加 1</small></button>
-          <button type="button" class="cs-pill${a.address === "unknown" ? " sel" : ""}" onclick="setHistoryField('address','unknown')">暫未知／無固定<small>先不加 1</small></button>
+          <button type="button" class="cs-pill${a.address === "yfspc" ? " sel-warn" : ""}" data-action="setHistoryField" data-field="address" data-val="yfspc">是（KEC）<small>Team Code +1</small></button>
+          <button type="button" class="cs-pill${a.address === "outside" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="address" data-val="outside">否（非 KEC）<small>不加 1</small></button>
+          <button type="button" class="cs-pill${a.address === "unknown" ? " sel" : ""}" data-action="setHistoryField" data-field="address" data-val="unknown">暫未知／無固定<small>先不加 1</small></button>
         </div>`;
       }
       h += `</div>`;
@@ -8162,16 +8435,16 @@ function renderAssign() {
       const capBtnSub = ctx.isAdultPreset ? (a.ageGroup === "cap" ? `${capTxt}・已覆寫確認` : `${capTxt}（收症 ≥18 歲）`) : capTxt;
       h += `<div class="cs-group"><div class="cs-lbl"><span>${rowNo++}. 病人年齡組別（公海 Rota 分組）</span><span class="cs-hint">${escapeHtml(ageRowHint)}</span></div>
         <div class="cs-pills">
-          <button type="button" id="hcAgeCapBtn" class="cs-pill${capBtnCls}" onclick="setHistoryField('ageGroup','cap')">&lt; 18 歲<small>${escapeHtml(capBtnSub)}</small></button>
-          <button type="button" id="hcAgeAdultBtn" class="cs-pill${a.ageGroup === "adult" ? " sel-ok" : ""}" onclick="setHistoryField('ageGroup','adult')">18–64 歲<small>${escapeHtml(adTxt)} 成人</small></button>
-          <button type="button" id="hcAgePgtBtn" class="cs-pill${a.ageGroup === "pgt" ? " sel-warn" : ""}" onclick="setHistoryField('ageGroup','pgt')">≥ 65 歲<small>${escapeHtml(pgtTxt)}</small></button>
+          <button type="button" id="hcAgeCapBtn" class="cs-pill${capBtnCls}" data-action="setHistoryField" data-field="ageGroup" data-val="cap">&lt; 18 歲<small>${escapeHtml(capBtnSub)}</small></button>
+          <button type="button" id="hcAgeAdultBtn" class="cs-pill${a.ageGroup === "adult" ? " sel-ok" : ""}" data-action="setHistoryField" data-field="ageGroup" data-val="adult">18–64 歲<small>${escapeHtml(adTxt)} 成人</small></button>
+          <button type="button" id="hcAgePgtBtn" class="cs-pill${a.ageGroup === "pgt" ? " sel-warn" : ""}" data-action="setHistoryField" data-field="ageGroup" data-val="pgt">≥ 65 歲<small>${escapeHtml(pgtTxt)}</small></button>
         </div>
       </div>`;
     }
 
     const btnText = meta.ready ? meta.nextPreview : `請先選擇：${meta.missing.join("、")}`;
-    h += `<button type="button" class="cs-submit" id="hcSubmitBtn" onclick="submitHistoryCard()" ${meta.ready ? "" : "disabled"}>${escapeHtml(btnText)}</button>`;
-    h += `<div class="navrow"><button type="button" class="back aback" onclick="assignBack()" ${assignState.hist.length ? "" : "disabled"}>上一步</button></div>`;
+    h += `<button type="button" class="cs-submit" id="hcSubmitBtn" data-action="submitHistoryCard" ${meta.ready ? "" : "disabled"}>${escapeHtml(btnText)}</button>`;
+    h += `<div class="navrow"><button type="button" class="back aback" data-action="assignBack" ${assignState.hist.length ? "" : "disabled"}>上一步</button></div>`;
     panel.innerHTML = h;
     return;
   }
@@ -8181,7 +8454,7 @@ function renderAssign() {
     const pd = a._pendingRotaDoc || null;
     h += `<span class="tag">ASSIGN STEP ${String(assignState.trail.length + 1).padStart(2, "0")}</span><div class="q">請選擇／確認所屬主診醫生及最終 Team Code：</div>`;
     if (!pd) {
-      h += `<div class="roster-banner"><div class="a-note-line">${bcIcon("ico-cal")}<span>點選下方醫生後，本頁將即時顯示當值／Off-Rota 確認條（免跳頁）；亦可先查休假日期。</span></div><button type="button" class="roster-banner-btn" onclick="openLeaveModal('rotaDoc')"><span class="bc-btn-lbl">${bcIcon("ico-cal")}<span>開啟醫生放假檢查器</span></span></button></div>`;
+      h += `<div class="roster-banner"><div class="a-note-line">${bcIcon("ico-cal")}<span>點選下方醫生後，本頁將即時顯示當值／Off-Rota 確認條（免跳頁）；亦可先查休假日期。</span></div><button type="button" class="roster-banner-btn" data-action="openLeaveModal" data-mode="rotaDoc"><span class="bc-btn-lbl">${bcIcon("ico-cal")}<span>開啟醫生放假檢查器</span></span></button></div>`;
     }
     if (assignState.offRotaCodes.length) h += `<div class="ar-alert">${bcIcon("ico-arrow-r")}<span>已略過標記 Off-Rota 休假之醫生，請順延選擇下一位合資格醫生。</span></div>`;
     if (r.needStrict) h += `<div class="ar-alert danger">${bcIcon("ico-warn")}<span>本個案含 IC／CD case，標記 IC✗／CD✗ 之 JT 醫生須跳過順延。</span></div>`;
@@ -8193,12 +8466,12 @@ function renderAssign() {
         <div class="icb-top"><div class="icb-title">🩺 已選取主診：${escapeHtml(pd.name)} <code>${escapeHtml(pd.code)}</code> ｜ 最終 Team：<code>${escapeHtml(tCode)}</code>${tags}</div></div>
         <div class="icb-sub">請核對最新醫生時間表：連續 3 個工作天（排除六日及香港公眾假期）休假起 Off-Rota（Cut-off 前一工作天 12:00 HKT｜Resume 翌日 00:00 HKT）。</div>
         <div class="icb-acts">
-          <button type="button" class="icb-btn ok" id="rotaConfirmOnBtn" onclick="confirmInlineRotaDoc()"><span class="bc-btn-lbl">${bcIcon("ico-ok")}<span>確認正常當值 → 下一步選專責護士</span></span></button>
+          <button type="button" class="icb-btn ok" id="rotaConfirmOnBtn" data-action="confirmInlineRotaDoc"><span class="bc-btn-lbl">${bcIcon("ico-ok")}<span>確認正常當值 → 下一步選專責護士</span></span></button>
           <div class="icb-row2">
-            <button type="button" class="icb-btn warn" id="rotaOpenLeaveBtn" onclick="openLeaveModal('rotaInline')"><span class="bc-btn-lbl">${bcIcon("ico-cal")}<span>核對休假日期（檢查器）</span></span></button>
-            <button type="button" class="icb-btn bad" id="rotaDeferOffBtn" onclick="deferInlineRotaDoc()"><span class="bc-btn-lbl">${bcIcon("ico-arrow-r")}<span>正在 Off-Rota 休假（順延）</span></span></button>
+            <button type="button" class="icb-btn warn" id="rotaOpenLeaveBtn" data-action="openLeaveModal" data-mode="rotaInline"><span class="bc-btn-lbl">${bcIcon("ico-cal")}<span>核對休假日期（檢查器）</span></span></button>
+            <button type="button" class="icb-btn bad" id="rotaDeferOffBtn" data-action="deferInlineRotaDoc"><span class="bc-btn-lbl">${bcIcon("ico-arrow-r")}<span>正在 Off-Rota 休假（順延）</span></span></button>
           </div>
-          <button type="button" class="icb-btn dim" onclick="clearInlineRotaDoc()">✕ 取消重選其他醫生</button>
+          <button type="button" class="icb-btn dim" data-action="clearInlineRotaDoc">✕ 取消重選其他醫生</button>
         </div>
       </div>`;
     }
@@ -8206,17 +8479,17 @@ function renderAssign() {
       <div class="qs-head">
         <span class="qs-title">🔎 快速篩選醫生（附 MO Code・醫生名・Team）</span>
         <div class="qs-tabs">
-          <button type="button" id="qsRotaPool" class="qs-tab${qsUiState.rotaTab === "pool" ? " active" : ""}" onclick="setRotaTab('pool')">本組公海 Rota</button>
-          <button type="button" id="qsRotaAll" class="qs-tab${qsUiState.rotaTab === "all" ? " active" : ""}" onclick="setRotaTab('all')">全院醫生總表</button>
+          <button type="button" id="qsRotaPool" class="qs-tab${qsUiState.rotaTab === "pool" ? " active" : ""}" data-action="setRotaTab" data-tab="pool">本組公海 Rota</button>
+          <button type="button" id="qsRotaAll" class="qs-tab${qsUiState.rotaTab === "all" ? " active" : ""}" data-action="setRotaTab" data-tab="all">全院醫生總表</button>
         </div>
       </div>
       <div class="qs-input-row">
-        <input type="search" id="rotaQuickInput" class="qs-input" value="${escapeHtml(qsUiState.rotaQuery)}" placeholder="輸入 MO Code、醫生名或 Team（如 LSY495、Lam、GAA）" oninput="onRotaQuickInput(this.value)">
-        <button type="button" class="qs-clear" onclick="document.getElementById('rotaQuickInput').value='';onRotaQuickInput('');">清除</button>
+        <input type="search" id="rotaQuickInput" class="qs-input" value="${escapeHtml(qsUiState.rotaQuery)}" placeholder="輸入 MO Code、醫生名或 Team（如 LSY495、Lam、GAA）" data-input-action="onRotaQuickInput">
+        <button type="button" class="qs-clear" data-action="clearQuickSearch" data-target="rota">清除</button>
       </div>
       <div id="rotaDocListContainer" style="margin-top:8px"></div>
     </div>`;
-    h += `<button type="button" class="btn abtn" style="margin-top:8px" onclick="pickRotaDoctor('undecided',this,false)">暫未確定當下 Rota 順序（先按 Team 輸出）</button><div class="navrow"><button type="button" class="back aback" onclick="assignBack()" ${assignState.hist.length ? "" : "disabled"}>上一步</button></div>`;
+    h += `<button type="button" class="btn abtn" style="margin-top:8px" data-action="pickRotaDoctor" data-code="undecided" data-non-pool="false">暫未確定當下 Rota 順序（先按 Team 輸出）</button><div class="navrow"><button type="button" class="back aback" data-action="assignBack" ${assignState.hist.length ? "" : "disabled"}>上一步</button></div>`;
     panel.innerHTML = h;
     renderRotaDoctorList();
     return;
@@ -8238,13 +8511,13 @@ function renderAssign() {
         <div class="icb-top"><div class="icb-title">👩‍⚕️ 已選取專責護士：${escapeHtml(pn.name)} <code>${escapeHtml(pn.rank)}</code>${pn.prcc ? ` <span class="rtag rmk">${escapeHtml(pn.prcc)}</span>` : ""}</div></div>
         <div class="icb-sub">請核對 ${escapeHtml(NURSE_RULES.unit)} 更表：須確保 <b>48 小時內會當值</b>；放 <b>≥7 日長假</b> 直接 Off-Rota（除非 48 小時內復工當值）。</div>
         <div class="icb-acts">
-          <button type="button" class="icb-btn ok" id="nurseConfirm48Btn" onclick="confirmInlineNurse()"><span class="bc-btn-lbl">${bcIcon("ico-ok")}<span>確認 48 小時內當值 → 完成編症並顯示決策樹</span></span></button>
-          <button type="button" class="icb-btn warn" id="nurseOpenCheckerBtn" onclick="openNurseLeaveModal()"><span class="bc-btn-lbl">${bcIcon("ico-cal")}<span>核對 48 小時當值／長假檢查器（含快捷更次）</span></span></button>
+          <button type="button" class="icb-btn ok" id="nurseConfirm48Btn" data-action="confirmInlineNurse"><span class="bc-btn-lbl">${bcIcon("ico-ok")}<span>確認 48 小時內當值 → 完成編症並顯示決策樹</span></span></button>
+          <button type="button" class="icb-btn warn" id="nurseOpenCheckerBtn" data-action="openNurseLeaveModal"><span class="bc-btn-lbl">${bcIcon("ico-cal")}<span>核對 48 小時當值／長假檢查器（含快捷更次）</span></span></button>
           <div class="icb-row2">
-            <button type="button" class="icb-btn bad" id="nurseSkip48Btn" onclick="skipInlineNurse('48 小時內無當值（暫時跳過）')"><span class="bc-btn-lbl">${bcIcon("ico-pause")}<span>48h 內無當值（跳過）</span></span></button>
-            <button type="button" class="icb-btn bad" id="nurseSkipLongBtn" onclick="skipInlineNurse('長假 ≥7 日 Off-Rota')"><span class="bc-btn-lbl">${bcIcon("ico-leave")}<span>長假 ≥7 日（跳過）</span></span></button>
+            <button type="button" class="icb-btn bad" id="nurseSkip48Btn" data-action="skipInlineNurse" data-reason="48 小時內無當值（暫時跳過）"><span class="bc-btn-lbl">${bcIcon("ico-pause")}<span>48h 內無當值（跳過）</span></span></button>
+            <button type="button" class="icb-btn bad" id="nurseSkipLongBtn" data-action="skipInlineNurse" data-reason="長假 ≥7 日 Off-Rota"><span class="bc-btn-lbl">${bcIcon("ico-leave")}<span>長假 ≥7 日（跳過）</span></span></button>
           </div>
-          <button type="button" class="icb-btn dim" onclick="clearInlineNurse()">✕ 取消重選其他護士</button>
+          <button type="button" class="icb-btn dim" data-action="clearInlineNurse">✕ 取消重選其他護士</button>
         </div>
       </div>`;
     }
@@ -8253,7 +8526,7 @@ function renderAssign() {
       grp.nurses.forEach(n => {
         const sk = assignState.skippedNurses.find(x => x.id === n.id), sen = isNurseSenior5Y(n, plan.today);
         const picked = !!(pn && pn.id === n.id);
-        h += `<button type="button" class="doc-pick-btn${gi === 0 && !sk ? " ga-elig" : ""}${sk ? " off-skipped" : ""}${picked ? " picked-now" : ""}" onclick="pickPrimaryNurse('${escapeHtml(n.id)}',this)">
+        h += `<button type="button" class="doc-pick-btn${gi === 0 && !sk ? " ga-elig" : ""}${sk ? " off-skipped" : ""}${picked ? " picked-now" : ""}" data-action="pickPrimaryNurse" data-code="${escapeHtml(n.id)}">
           <div class="doc-pick-row1"><span class="doc-pick-name">${escapeHtml(n.name)}</span><span class="doc-pick-code">${escapeHtml(n.rank)}</span></div>
           <div class="doc-pick-row2"><span class="rtag ${n.rank === "APNP" ? "ccds" : "tm"}">${escapeHtml(n.rank)}</span>${n.prcc ? `<span class="rtag rmk">${escapeHtml(n.prcc)}</span>` : ""}<span class="rtag ${sen ? "ga" : "n"}">${sen ? "滿 5 年" : "未滿 5 年"}</span>${picked ? '<span class="rtag ga">✓ 已選待確認</span>' : ""}${sk ? '<span class="rtag no">已跳過</span>' : ""}</div>
         </button>`;
@@ -8261,9 +8534,9 @@ function renderAssign() {
       h += `</div></div>`;
     });
     h += `<div class="ar-sub a-note-line" style="margin:6px 0 8px">${bcIcon("ico-info")}<span>${escapeHtml(plan.excluded)}（名單：${escapeHtml(NURSE_RULES.unit)}）</span></div>
-    <button type="button" class="btn abtn" style="margin-top:8px;border-color:rgba(56,189,248,.5);background:rgba(56,189,248,.1)" onclick="pickPrimaryNurse('ward_10d',this)">🏥 病人由10D病房負責（無須由 10E 編排專責護士）</button>
-    <button type="button" class="btn abtn" onclick="pickPrimaryNurse('undecided',this)">暫未確定當值專責護士（稍後人工核對）</button>
-    <div class="navrow"><button type="button" class="back aback" onclick="assignBack()" ${assignState.hist.length ? "" : "disabled"}>上一步</button></div>`;
+    <button type="button" class="btn abtn" style="margin-top:8px;border-color:rgba(56,189,248,.5);background:rgba(56,189,248,.1)" data-action="pickPrimaryNurse" data-code="ward_10d">🏥 病人由10D病房負責（無須由 10E 編排專責護士）</button>
+    <button type="button" class="btn abtn" data-action="pickPrimaryNurse" data-code="undecided">暫未確定當值專責護士（稍後人工核對）</button>
+    <div class="navrow"><button type="button" class="back aback" data-action="assignBack" ${assignState.hist.length ? "" : "disabled"}>上一步</button></div>`;
     panel.innerHTML = h; return;
   }
 
@@ -8282,8 +8555,8 @@ function renderAssign() {
     const plainWhyHtml = r.plainSummary ? `<div class="p1-why-box win" id="assignPlainWhyBox" style="margin:6px 0 2px"><b>編症說明：</b>${escapeHtml(r.plainSummary)}</div>` : "";
     h += `<span class="tag">ASSIGN RESULT</span>
     <div style="margin-top:8px">${assignTraceHtml}${plainWhyHtml}</div>
-    <button type="button" class="tree-launch-btn" onclick="openTreeModal()"><span class="bc-btn-lbl">${bcIcon("ico-tree")}<span>再次彈出編症決策樹狀圖</span></span></button>
-    <button type="button" class="copy-summary-btn" onclick="copyAssignSummary(this)"><span class="bc-btn-lbl">${bcIcon("ico-copy")}<span>一鍵複製編症紀錄（交更／記錄用）</span></span></button>
+    <button type="button" class="tree-launch-btn" data-action="openTreeModal"><span class="bc-btn-lbl">${bcIcon("ico-tree")}<span>再次彈出編症決策樹狀圖</span></span></button>
+    <button type="button" class="copy-summary-btn" data-action="copyAssignSummary"><span class="bc-btn-lbl">${bcIcon("ico-copy")}<span>一鍵複製編症紀錄（交更／記錄用）</span></span></button>
     <div class="assign-res-grid">
       <div class="ar-box team-box"><div class="ar-lbl"><span>醫生 Team Code</span>${r.isConfirmed ? '<span class="cf-badge">✓ 已確認</span>' : ""}</div><div class="ar-val">${escapeHtml(r.teamDisplay)}</div></div>
       <div class="ar-box ${rotaBoxCls}"><div class="ar-lbl">是否佔 Rota 名額</div><div class="ar-val">${escapeHtml(r.occupyRota)}</div></div>
@@ -8306,7 +8579,7 @@ function renderAssign() {
     if (a.selectedDoc && a.selectedDoc.nonPoolOverride) h += `<div class="ar-alert">${bcIcon("ico-warn")}<span><b>非本組公海指定提示</b>：已於公海階段人工指定全院醫生，請核對相關指示。</span></div>`;
     if (r.capPgtWarn) h += `<div class="ar-alert">${bcIcon("ico-warn")}<span><b>提示</b>：CAP／PGT 暫未有 IC／CD 收症資格對照表，如屬 IC／CD case 請人工核對。</span></div>`;
     h += `<div class="ar-reason"><b>判定依據</b>${r.reasons.map((x, i) => `${i + 1}. ${escapeHtml(x)}`).join("<br>")}</div>`;
-    h += `<div class="navrow assign-foot-nav"><button type="button" class="back aback" onclick="assignBack()" ${assignState.hist.length ? "" : "disabled"}>上一步</button><button type="button" class="back back-warn" onclick="openLeaveModal('result')"><span class="bc-btn-lbl">${bcIcon("ico-cal")}<span>醫生放假檢查器</span></span></button><button type="button" class="back back-accent" onclick="resetAssign()" style="flex:1 1 170px">重新編症（保留收症樹）</button></div>`;
+    h += `<div class="navrow assign-foot-nav"><button type="button" class="back aback" data-action="assignBack" ${assignState.hist.length ? "" : "disabled"}>上一步</button><button type="button" class="back back-warn" data-action="openLeaveModal" data-mode="result"><span class="bc-btn-lbl">${bcIcon("ico-cal")}<span>醫生放假檢查器</span></span></button><button type="button" class="back back-accent" data-action="resetAssign" style="flex:1 1 170px">重新編症（保留收症樹）</button></div>`;
     panel.innerHTML = h; return;
   }
 
@@ -8326,15 +8599,15 @@ function renderAssign() {
       <div class="qs-head">
         <span class="qs-title bc-btn-lbl" id="khpcQuickTitle">${bcIcon("ico-search")}<span>按組別或 OPD Code 直選門診醫生</span></span>
         <div class="qs-tabs">
-          <button type="button" id="qsTabCap" class="qs-tab pri-tab${activeKTab === "cap" ? " active" : ""}" onclick="setKhpcQuickTab('cap')"><span class="bc-btn-lbl">${bcIcon("ico-child")}<span>CAP 兒童 (${capCnt})</span></span></button>
-          <button type="button" id="qsTabPgt" class="qs-tab pri-tab${activeKTab === "pgt" ? " active" : ""}" onclick="setKhpcQuickTab('pgt')"><span class="bc-btn-lbl">${bcIcon("ico-elder")}<span>PGT 長者 (${pgtCnt})</span></span></button>
-          <button type="button" id="qsTabOpd" class="qs-tab${activeKTab === "opd" ? " active" : ""}" onclick="setKhpcQuickTab('opd')">按 OPD Code</button>
-          <button type="button" id="qsTabAll" class="qs-tab${activeKTab === "all" ? " active" : ""}" onclick="setKhpcQuickTab('all')">全醫生速查</button>
+          <button type="button" id="qsTabCap" class="qs-tab pri-tab${activeKTab === "cap" ? " active" : ""}" data-action="setKhpcQuickTab" data-tab="cap"><span class="bc-btn-lbl">${bcIcon("ico-child")}<span>CAP 兒童 (${capCnt})</span></span></button>
+          <button type="button" id="qsTabPgt" class="qs-tab pri-tab${activeKTab === "pgt" ? " active" : ""}" data-action="setKhpcQuickTab" data-tab="pgt"><span class="bc-btn-lbl">${bcIcon("ico-elder")}<span>PGT 長者 (${pgtCnt})</span></span></button>
+          <button type="button" id="qsTabOpd" class="qs-tab${activeKTab === "opd" ? " active" : ""}" data-action="setKhpcQuickTab" data-tab="opd">按 OPD Code</button>
+          <button type="button" id="qsTabAll" class="qs-tab${activeKTab === "all" ? " active" : ""}" data-action="setKhpcQuickTab" data-tab="all">全醫生速查</button>
         </div>
       </div>
       <div class="qs-input-row">
-        <input type="search" id="khpcQuickInput" class="qs-input" value="${escapeHtml(qsUiState.khpcQuery)}" placeholder="輸入醫生名、MO Code 或 OPD Code（如 Fiona、Poon、KK、LSY495）" oninput="onKhpcQuickInput(this.value)">
-        <button type="button" class="qs-clear" onclick="document.getElementById('khpcQuickInput').value='';onKhpcQuickInput('');">清除</button>
+        <input type="search" id="khpcQuickInput" class="qs-input" value="${escapeHtml(qsUiState.khpcQuery)}" placeholder="輸入醫生名、MO Code 或 OPD Code（如 Fiona、Poon、KK、LSY495）" data-input-action="onKhpcQuickInput">
+        <button type="button" class="qs-clear" data-action="clearQuickSearch" data-target="khpc">清除</button>
       </div>
       <div id="khpcQuickResults" class="qs-results"></div>
     </div>
@@ -8350,14 +8623,14 @@ function renderAssign() {
       <div class="qs-head">
         <span class="qs-title bc-btn-lbl">${bcIcon("ico-search")}<span>快速選擇舊主診醫生（直選不套用 OPD Remark）</span></span>
         <div class="qs-tabs">
-          <button type="button" id="qsOldTabCap" class="qs-tab pri-tab${activeOTab === "cap" ? " active" : ""}" onclick="setOldQuickTab('cap')"><span class="bc-btn-lbl">${bcIcon("ico-child")}<span>CAP 兒童 (${capCnt})</span></span></button>
-          <button type="button" id="qsOldTabPgt" class="qs-tab pri-tab${activeOTab === "pgt" ? " active" : ""}" onclick="setOldQuickTab('pgt')"><span class="bc-btn-lbl">${bcIcon("ico-elder")}<span>PGT 長者 (${pgtCnt})</span></span></button>
-          <button type="button" id="qsOldTabAll" class="qs-tab${activeOTab === "all" ? " active" : ""}" onclick="setOldQuickTab('all')">全院速查</button>
+          <button type="button" id="qsOldTabCap" class="qs-tab pri-tab${activeOTab === "cap" ? " active" : ""}" data-action="setOldQuickTab" data-tab="cap"><span class="bc-btn-lbl">${bcIcon("ico-child")}<span>CAP 兒童 (${capCnt})</span></span></button>
+          <button type="button" id="qsOldTabPgt" class="qs-tab pri-tab${activeOTab === "pgt" ? " active" : ""}" data-action="setOldQuickTab" data-tab="pgt"><span class="bc-btn-lbl">${bcIcon("ico-elder")}<span>PGT 長者 (${pgtCnt})</span></span></button>
+          <button type="button" id="qsOldTabAll" class="qs-tab${activeOTab === "all" ? " active" : ""}" data-action="setOldQuickTab" data-tab="all">全院速查</button>
         </div>
       </div>
       <div class="qs-input-row">
-        <input type="search" id="oldQuickInput" class="qs-input" value="${escapeHtml(qsUiState.oldQuery)}" placeholder="輸入 MO Code、醫生名或 Team（如 TCF310、Lam、CAP、PGT）" oninput="onOldQuickInput(this.value)">
-        <button type="button" class="qs-clear" onclick="document.getElementById('oldQuickInput').value='';onOldQuickInput('');">清除</button>
+        <input type="search" id="oldQuickInput" class="qs-input" value="${escapeHtml(qsUiState.oldQuery)}" placeholder="輸入 MO Code、醫生名或 Team（如 TCF310、Lam、CAP、PGT）" data-input-action="onOldQuickInput">
+        <button type="button" class="qs-clear" data-action="clearQuickSearch" data-target="old">清除</button>
       </div>
       <div id="oldQuickResults" class="qs-results"></div>
     </div>
@@ -8365,7 +8638,7 @@ function renderAssign() {
   }
 
   cfg.o.forEach((o, i) => { h += `<button type="button" class="btn abtn" data-idx="${i}">${o.l}</button>`; });
-  h += `<div class="navrow"><button type="button" class="back aback" onclick="assignBack()" ${assignState.hist.length ? "" : "disabled"}>上一步</button><span class="kbd-hint">鍵盤：1–${Math.min(cfg.o.length, 9)} 快選｜Alt+← 返回</span></div>`;
+  h += `<div class="navrow"><button type="button" class="back aback" data-action="assignBack" ${assignState.hist.length ? "" : "disabled"}>上一步</button><span class="kbd-hint">鍵盤：1–${Math.min(cfg.o.length, 9)} 快選｜Alt+← 返回</span></div>`;
   panel.innerHTML = h;
   panel.querySelectorAll(".abtn").forEach(b => {
     b.onclick = () => {
@@ -8376,6 +8649,54 @@ function renderAssign() {
   if (assignState.step === "khpcTeam") renderKhpcQuickResults();
   if (assignState.step === "oldTeam") renderOldQuickResults();
 }
+
+/* Register Part 3 Delegated Actions (v0.9.2) */
+KPOU_APP.registerActions({
+  click: {
+    resetAssign: () => resetAssign(),
+    assignBack: () => assignBack(),
+    setCaseStatusField: (el) => setCaseStatusField(el.dataset.field, el.dataset.val, el.dataset.auto === "true"),
+    submitCaseStatusCard: () => submitCaseStatusCard(),
+    setHistoryField: (el) => setHistoryField(el.dataset.field, el.dataset.val),
+    submitHistoryCard: () => submitHistoryCard(),
+    openLeaveModal: (el) => openLeaveModal(el.dataset.mode),
+    confirmInlineRotaDoc: () => confirmInlineRotaDoc(),
+    deferInlineRotaDoc: () => deferInlineRotaDoc(),
+    clearInlineRotaDoc: () => clearInlineRotaDoc(),
+    setRotaTab: (el) => setRotaTab(el.dataset.tab),
+    pickRotaDoctor: (el) => pickRotaDoctor(el.dataset.code, el, el.dataset.nonPool === "true"),
+    confirmInlineNurse: () => confirmInlineNurse(),
+    openNurseLeaveModal: () => openNurseLeaveModal(),
+    skipInlineNurse: (el) => skipInlineNurse(el.dataset.reason || ""),
+    clearInlineNurse: () => clearInlineNurse(),
+    pickPrimaryNurse: (el) => pickPrimaryNurse(el.dataset.code, el),
+    applyNurseShiftPreset: (el) => applyNurseShiftPreset(el.dataset.val),
+    openTreeModal: () => openTreeModal(),
+    copyAssignSummary: (el) => copyAssignSummary(el),
+    setKhpcQuickTab: (el) => setKhpcQuickTab(el.dataset.tab),
+    setOldQuickTab: (el) => setOldQuickTab(el.dataset.tab),
+    pickDirectKhpcDoctor: (el) => pickDirectKhpcDoctor(el.dataset.code, el.dataset.opd || "", el),
+    pickDirectOldDoctor: (el) => pickDirectOldDoctor(el.dataset.code, el),
+    clearQuickSearch: (el) => {
+      const t = el.dataset.target;
+      const map = {
+        rota: { id: "rotaQuickInput", fn: onRotaQuickInput },
+        khpc: { id: "khpcQuickInput", fn: onKhpcQuickInput },
+        old:  { id: "oldQuickInput",  fn: onOldQuickInput }
+      };
+      const cfg = map[t];
+      if (!cfg) return;
+      const inp = document.getElementById(cfg.id);
+      if (inp) { inp.value = ""; try { inp.focus({ preventScroll: true }); } catch (e) {} }
+      cfg.fn("");
+    }
+  },
+  input: {
+    onRotaQuickInput: (el) => onRotaQuickInput(el.value),
+    onKhpcQuickInput: (el) => onKhpcQuickInput(el.value),
+    onOldQuickInput: (el) => onOldQuickInput(el.value)
+  }
+});
 </script>
 
 <!-- =========================================================
@@ -8482,8 +8803,7 @@ function runKpouSelfTestSuite() {
       });
     });
 
-    test("Part 1 全數 28 條實測決策分支均對應有效 SVG 節點、完整有向連線且零節點重疊", () => {
-      const edgeKeys = new Set(PART1_SVG_EDGES.map(e => e.from + ":" + e.to));
+    test("Part 1 全數 28 條實測決策分支均對應有效單來源規則樹節點、完整有向連線且零節點重疊", () => {
       const endIds = new Set(["res_kpou", "res_kch", "res_refer"]);
       const cases = [
         { source: "AE", hospital: "QEH", ageGroup: "ADULT", hasHkid: "NO" },
@@ -8518,17 +8838,21 @@ function runKpouSelfTestSuite() {
       cases.forEach((c, idx) => {
         const res = evaluatePart1Admission(c);
         assert(Array.isArray(res.svgPath) && res.svgPath.length >= 3, `Case #${idx + 1} (${res.ruleId}) svgPath 長度不足`);
+        const tr = PART1_SOURCE_TREES[res.effectiveSource];
+        assert(!!tr, `Case #${idx + 1} (${res.ruleId}) 找不到對應規則樹: ${res.effectiveSource}`);
+        const nodeIdSet = new Set(tr.nodes.map(n => n.id));
+        const edgeKeys = new Set(tr.edges.map(e => e.from + ":" + e.to));
         res.svgPath.forEach(nid => {
-          assert(!!PART1_SVG_NODE_MAP[nid], `Case #${idx + 1} (${res.ruleId}) 參照不存在之 SVG 節點: ${nid}`);
+          assert(nodeIdSet.has(nid), `Case #${idx + 1} (${res.ruleId}) 參照不存在之規則樹節點: ${nid}`);
         });
         for (let i = 0; i < res.svgPath.length - 1; i++) {
           const ek = res.svgPath[i] + ":" + res.svgPath[i + 1];
-          assert(edgeKeys.has(ek), `Case #${idx + 1} (${res.ruleId}) 缺少 SVG 連線: ${ek}`);
+          assert(edgeKeys.has(ek), `Case #${idx + 1} (${res.ruleId}) 缺少規則樹連線: ${ek}`);
         }
         const lastId = res.svgPath[res.svgPath.length - 1];
         assert(endIds.has(lastId), `Case #${idx + 1} (${res.ruleId}) 終點非合法結束節點: ${lastId}`);
-        const built = buildPart1FlowSvg(res, { instant: true });
-        assert(built.svg.includes('id="kpouTrigger"') && built.svg.includes(`data-id="${lastId}"`), `Case #${idx + 1} SVG 輸出缺終點`);
+        const built = buildPart1SourceTreeSvg(res, { instant: true });
+        assert(built.svg.includes('id="kpouTrigger"') && built.svg.includes(`data-id="${lastId}"`), `Case #${idx + 1} 規則樹 SVG 輸出缺終點`);
       });
     });
 
@@ -9790,16 +10114,16 @@ function runKpouSelfTestSuite() {
 
     test("v2.5.0 批次 3 驗收：全新同步動態 SVG（KPOU 閃爍觸發器、KCH 例外與動態接收醫院顯示）", () => {
       const rKpou = evaluatePart1Admission({ source: "IP", isEmSpec: "NO", hospital: "BH", ageGroup: "ADULT" });
-      const svgKpou = buildPart1FlowSvg(rKpou, { instant: true });
+      const svgKpou = buildPart1SourceTreeSvg(rKpou, { instant: true });
       assert(svgKpou.svg.includes('data-id="ip_ours"') && svgKpou.svg.includes('data-from="src_ip" data-to="ip_ours"') && svgKpou.svg.includes('data-from="ip_ours" data-to="res_kpou"'), "BH 住院須亮起 src_ip → ip_ours → res_kpou");
       assert(svgKpou.svg.includes("▶ 點此進入編症"), "KPOU 結果 SVG 須顯示點擊進入編症文字");
 
       const rKch = evaluatePart1Admission({ source: "IP", isEmSpec: "NO", hospital: "QEH", ageGroup: "ADULT", hasHkid: "YES", mhsStatus: "KNOWN", clinic: "WKPC" });
-      const svgKch = buildPart1FlowSvg(rKch, { instant: true });
+      const svgKch = buildPart1SourceTreeSvg(rKch, { instant: true });
       assert(svgKch.svg.includes('data-from="ip_qeh_kch" data-to="res_kch"') && !svgKch.svg.includes("▶ 點此進入編症"), "QEH 成人葵涌例外須亮起 res_kch 且不顯示 KPOU 觸發文字");
 
       const rRef = evaluatePart1Admission({ source: "IP", isEmSpec: "NO", isHbo: "YES", hospital: "QMH", ageGroup: "ADULT", hasHkid: "YES", mhsStatus: "NEW" });
-      const svgRef = buildPart1FlowSvg(rRef, { instant: true });
+      const svgRef = buildPart1SourceTreeSvg(rRef, { instant: true });
       assert(svgRef.svg.includes('data-from="ip_other" data-to="res_refer"') && svgRef.svg.includes("接收：瑪麗醫院"), "轉介 SVG 須動態顯示具體接收醫院（瑪麗醫院）");
     });
 
@@ -9845,13 +10169,16 @@ function runKpouSelfTestSuite() {
       assertEq(evaluatePart1Admission({ source: "AE", hospital: "QEH", ageGroup: "ADULT", hasHkid: "YES", mhsStatus: "KNOWN", within1Yr: "NO", discharge28d: "NONE" }).default2YrReminder, true);
       assertEq(evaluatePart1Admission({ source: "AE", hospital: "PMH", ageGroup: "ADULT", hasHkid: "YES", mhsStatus: "KNOWN", within1Yr: "NO", discharge28d: "KH" }).default2YrReminder, true);
 
-      // 5) All 12 KPOU ellipse arrows land flush on ellipse rim (gap <= 1.5px)
-      const kpouNode = PART1_SVG_NODE_MAP.res_kpou;
-      PART1_SVG_EDGES.filter(e => e.to === "res_kpou").forEach(e => {
-        const nums = e.d.match(/-?\d+(?:\.\d+)?/g).map(Number);
-        const ex = nums[nums.length - 2], ey = nums[nums.length - 1];
-        const rimX = kpouNode.cx - kpouNode.rx * Math.sqrt(Math.max(0, 1 - Math.pow((ey - kpouNode.cy) / kpouNode.ry, 2)));
-        assert(Math.abs(rimX - ex) <= 1.5, `箭頭 ${e.from}->res_kpou 未貼合橢圓邊界（差 ${(rimX - ex).toFixed(1)}px）`);
+      // 5) All KPOU capsule arrows across all 5 single-source trees land flush on capsule top rim (gap <= 1.5px)
+      ["AE", "IP", "PSY_OPD", "SLPC", "F12"].forEach(sk => {
+        const tr = PART1_SOURCE_TREES[sk];
+        const kpouNode = tr.nodes.find(n => n.id === "res_kpou");
+        const kx = kpouNode.cx - kpouNode.rx, ky = kpouNode.cy - kpouNode.ry, kw = kpouNode.rx * 2;
+        tr.edges.filter(e => e.to === "res_kpou").forEach(e => {
+          const nums = e.d.match(/-?\d+(?:\.\d+)?/g).map(Number);
+          const ex = nums[nums.length - 2], ey = nums[nums.length - 1];
+          assert(Math.abs(ey - ky) <= 1.5 && ex >= kx + 24 && ex <= kx + kw - 24, `${sk} 箭頭 ${e.from}->res_kpou 未貼合膠囊頂邊（ex=${ex}, ey=${ey}, ky=${ky}）`);
+        });
       });
 
       // 6) Dead clinic token KCH_OPD removed cleanly
@@ -11450,7 +11777,7 @@ function runKpouSelfTestSuite() {
     });
 
     test("v0.9.0 驗收（Batch 2：CSS 單一語意 Token 清倉、!important 收斂與行動端合成優化）", () => {
-      assertEq(ROSTER_META.version, "v0.9.0", "v0.8.9 滿 9 進位須自動升版至 v0.9.0");
+      assert(/^v\d+\.\d+\.\d+$/.test(ROSTER_META.version), "ROSTER_META.version 須符合 vX.Y.Z 語意版號格式");
       const cssText = Array.from(document.querySelectorAll("style")).map(s => s.textContent || "").join("\n");
       const cssLines = cssText.split(/\r?\n/);
       // 1) Compact single-token stylesheet with zero legacy token namespaces
@@ -11474,6 +11801,189 @@ function runKpouSelfTestSuite() {
       const ungated = cssLines.filter(ln => ln.includes(":hover") && !ln.includes("@media (hover:hover)"));
       assertEq(ungated.length, 0, "v0.9.0 全站 CSS 不可有任何未封裝於 @media (hover:hover) 之 :hover 規則");
       assert(!cssText.includes("16px 16px") && !cssText.includes("1px,transparent 1px"), "v0.9.0 全站 CSS 須維持零點陣底紋規範");
+    });
+
+    test("v0.9.1 驗收（Batch 3：清除舊全景圖死碼＋Part 1 規則樹程式化自動佈局與防碰撞路由引擎）", () => {
+      assert(/^v\d+\.\d+\.\d+$/.test(ROSTER_META.version), "ROSTER_META.version 須符合 vX.Y.Z 語意版號格式");
+      // 1) Dead 840x704 panoramic flowchart symbols & CSS completely removed
+      assertEq(typeof PART1_SVG_NODES, "undefined", "已退役之 PART1_SVG_NODES 死碼必須清除");
+      assertEq(typeof PART1_SVG_EDGES, "undefined", "已退役之 PART1_SVG_EDGES 死碼必須清除");
+      assertEq(typeof PART1_SVG_NODE_MAP, "undefined", "已退役之 PART1_SVG_NODE_MAP 死碼必須清除");
+      assertEq(typeof buildPart1FlowSvg, "undefined", "已退役之 buildPart1FlowSvg 死碼必須清除");
+      const cssText = Array.from(document.querySelectorAll("style")).map(s => s.textContent || "").join("\n");
+      assert(!cssText.includes(".lane-sep"), "已退役之 .lane-sep 泳道樣式必須清除");
+
+      // 2) Declarative PART1_TREE_SPECS contains zero manual x/y/d coordinates
+      assert(typeof PART1_TREE_SPECS === "object" && typeof layoutPart1TreeTopology === "function", "須具備宣告式 PART1_TREE_SPECS 與程式化佈局函式 layoutPart1TreeTopology");
+      ["AE", "IP", "PSY_OPD", "SLPC", "F12"].forEach(sk => {
+        const sp = PART1_TREE_SPECS[sk];
+        assert(!!sp && Array.isArray(sp.bands) && Array.isArray(sp.edges), `PART1_TREE_SPECS.${sk} 拓撲宣告不完整`);
+        sp.bands.forEach(b => b.cols.forEach(c => c.items.forEach(it => {
+          assert(it.x === undefined && it.y === undefined && it.w === undefined, `PART1_TREE_SPECS.${sk}.${it.id} 不可寫死手工像素座標 x/y/w`);
+        })));
+        sp.edges.forEach(e => {
+          assert(e.d === undefined, `PART1_TREE_SPECS.${sk} 連線 ${e.from}->${e.to} 不可寫死手工 SVG 路徑 d`);
+        });
+      });
+
+      // 3) All 5 auto-laid-out trees have zero node overlap & zero edge crossings over unrelated nodes
+      ["AE", "IP", "PSY_OPD", "SLPC", "F12"].forEach(sk => {
+        const tr = PART1_SOURCE_TREES[sk];
+        const nmap = {};
+        tr.nodes.forEach(n => { nmap[n.id] = n; });
+        tr.edges.forEach(e => {
+          const pts = [];
+          const toks = e.d.match(/[ML]-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?/g) || [];
+          assert(toks.length >= 2, `${sk} 連線 ${e.from}->${e.to} 路徑段數不足`);
+          toks.forEach(tk => {
+            const p = tk.slice(1).trim().split(/\s+/).map(Number);
+            pts.push(p);
+          });
+          for (let k = 0; k < pts.length - 1; k++) {
+            const x1 = pts[k][0], y1 = pts[k][1], x2 = pts[k + 1][0], y2 = pts[k + 1][1];
+            assert(x1 === x2 || y1 === y2, `${sk} 連線 ${e.from}->${e.to} 須為正交折線`);
+            tr.nodes.forEach(n => {
+              if (n.id === e.from || n.id === e.to) return;
+              if (x1 === x2) {
+                const hit = n.x < x1 && x1 < (n.x + n.w) && n.y < Math.max(y1, y2) && (n.y + n.h) > Math.min(y1, y2);
+                assert(!hit, `${sk} 連線 ${e.from}->${e.to} 垂直穿過無關節點 ${n.id}`);
+              } else {
+                const hit = n.y < y1 && y1 < (n.y + n.h) && n.x < Math.max(x1, x2) && (n.x + n.w) > Math.min(x1, x2);
+                assert(!hit, `${sk} 連線 ${e.from}->${e.to} 水平穿過無關節點 ${n.id}`);
+              }
+            });
+          }
+        });
+      });
+
+      // 4) Dynamic extensibility proof: synthetic custom tree lays out cleanly with zero overlap
+      const synth = layoutPart1TreeTopology({
+        title: "Synthetic Test Tree",
+        bands: [
+          { gapTop: 12, cols: [{ weight: 1, maxW: 240, items: [{ id: "r", l1: "Root", h: 44 }] }] },
+          { gapTop: 32, colGap: 16, itemGap: 12, cols: [
+            { weight: 1, items: [{ id: "a1", l1: "A1", h: 44 }, { id: "a2", l1: "A2", h: 44 }] },
+            { weight: 1, items: [{ id: "b1", l1: "B1", h: 44 }, { id: "b2", l1: "B2", h: 44 }] }
+          ] },
+          { gapTop: 48, colGap: 20, cols: [
+            { weight: 1, align: "center", items: [{ id: "res_kpou", isEnd: true, endType: "KPOU", h: 88 }] },
+            { weight: 1, align: "center", items: [{ id: "res_refer", isEnd: true, endType: "Refer", h: 72 }] }
+          ] }
+        ],
+        edges: [
+          { from: "r", to: "a1" }, { from: "r", to: "a2" }, { from: "r", to: "b1" }, { from: "r", to: "b2" },
+          { from: "a1", to: "res_kpou", win: true }, { from: "a2", to: "res_kpou", win: true },
+          { from: "b1", to: "res_refer", bad: true }, { from: "b2", to: "res_refer", bad: true }
+        ]
+      });
+      assertEq(synth.nodes.length, 7, "動態佈局引擎須產出全部 7 個測試節點");
+      assertEq(synth.edges.length, 8, "動態佈局引擎須產出全部 8 條測試連線");
+      assert(synth.edges.every(e => e.d && e.d.startsWith("M")), "動態佈局引擎須為每條連線產出正交 SVG 路徑");
+    });
+
+    test("v0.9.2 驗收（Batch 4：KPOU_APP 模組封裝＋全站零內聯事件委派＋重繪焦點保護＋微效能修補）", () => {
+      assertEq(ROSTER_META.version, "v0.9.2", "Batch 4 小更新須遞增第 3 位至 v0.9.2");
+
+      // 1) KPOU_APP namespace, live state bridge & delegated event system
+      assert(typeof KPOU_APP === "object" && KPOU_APP && typeof KPOU_APP.registerActions === "function", "須具備 KPOU_APP 模組命名空間與 registerActions()");
+      assert(KPOU_APP.ui && KPOU_APP.ui.isDelegatedBound() === true, "集中式事件委派系統必須已完成單次綁定");
+      assert(typeof KPOU_APP.ui.preserveFocusAroundRender === "function", "須具備 preserveFocusAroundRender 焦點保護機制");
+      assertEq(KPOU_APP.meta.version, ROSTER_META.version, "KPOU_APP.meta.version 須與 ROSTER_META 單一來源同步");
+      assertEq(KPOU_APP.state.part1Phase, part1Phase, "KPOU_APP.state.part1Phase 須即時橋接現有狀態");
+
+      // 2) Zero inline onclick/onchange/oninput attributes across static DOM (outside #app)
+      const staticInline = Array.from(document.querySelectorAll("[onclick],[onchange],[oninput]")).filter(el => {
+        const appEl = document.getElementById("app");
+        return !appEl || !appEl.contains(el);
+      });
+      assertEq(staticInline.length, 0, `靜態 HTML／彈窗不可殘留內聯事件屬性（發現 ${staticInline.length} 個）`);
+
+      // 3) Live Part 1 + Part 3 DOM delegation, zero inline attrs & focus preservation across innerHTML re-render
+      const snapP1 = {
+        phase: part1Phase,
+        form: part1Form ? JSON.parse(JSON.stringify(part1Form)) : null,
+        res: part1Res ? JSON.parse(JSON.stringify(part1Res)) : null,
+        finished: finishedResult ? JSON.parse(JSON.stringify(finishedResult)) : null,
+        ctx: new Set(ctxTags),
+        trail: trail.map(x => ({ q: x.q, a: x.a }))
+      };
+      const snapAssign = assignState ? snapAssignState(assignState) : null;
+      const snapAssignCtx = assignState ? assignState.ctx : null;
+      const appEl = document.getElementById("app");
+      const origAppHtml = appEl ? appEl.innerHTML : "";
+      const prevActive = document.activeElement;
+      try {
+        // Render Part 1 source grid -> click AE via real delegated event
+        part1Phase = "source";
+        part1Form = createEmptyPart1Form();
+        part1Res = null;
+        finishedResult = null;
+        render();
+        assertEq(appEl.querySelectorAll("[onclick],[onchange],[oninput]").length, 0, "Part 1 來源頁不可有任何內聯事件屬性");
+        const aeCard = document.getElementById("p1Src_AE");
+        assert(!!aeCard && aeCard.getAttribute("data-action") === "selectPart1Source", "Part 1 來源卡片須使用 data-action 委派");
+        aeCard.click();
+        assertEq(part1Phase, "form", "點擊 data-action 來源卡片須透過集中委派切換至 form 階段");
+        assertEq(appEl.querySelectorAll("[onclick],[onchange],[oninput]").length, 0, "Part 1 核對卡不可有任何內聯事件屬性");
+
+        // Focus a Part 1 hospital pill, click it to trigger full innerHTML re-render, verify focus stays on #p1Hosp_QEH!
+        const qehBtn = document.getElementById("p1Hosp_QEH");
+        assert(!!qehBtn, "Part 1 核對卡須渲染 #p1Hosp_QEH");
+        qehBtn.focus();
+        qehBtn.click();
+        assertEq(part1Form.hospital, "QEH", "點擊 data-action 醫院格子須正確寫入 part1Form.hospital");
+        assert(document.activeElement && document.activeElement.id === "p1Hosp_QEH", "Part 1 格子重繪後焦點必須停留於原按鈕 #p1Hosp_QEH（不可掉回 body）");
+
+        // Test Part 3 caseStatus & historyCard zero-inline + delegated click + focus preservation
+        enterDirectAssignMode({ skipInit: true });
+        assignState = createInitialAssignState(detectAdmissionContextFromTags(new Set()));
+        renderAssign();
+        const panel = document.getElementById("assignPanel");
+        assertEq(panel.querySelectorAll("[onclick],[onchange],[oninput]").length, 0, "Part 3 caseStatus 不可有任何內聯事件屬性");
+        const scsCcBtn = document.getElementById("csScsCcBtn");
+        assert(!!scsCcBtn && scsCcBtn.getAttribute("data-action") === "setCaseStatusField", "Part 3 狀態按鈕須使用 data-action 委派");
+        scsCcBtn.focus();
+        scsCcBtn.click();
+        assertEq(assignState.ans.scsStatus, "CC", "點擊 data-action 須更新 Part 3 scsStatus");
+        assert(document.activeElement && document.activeElement.id === "csScsCcBtn", "Part 3 重繪後焦點必須停留於 #csScsCcBtn");
+
+        // Verify Part 3 quick-search input delegation + zero inline attributes on khpcTeam & rotaDoc & nurseSelect
+        assignState.step = "khpcTeam";
+        renderAssign();
+        assertEq(panel.querySelectorAll("[onclick],[onchange],[oninput]").length, 0, "Part 3 khpcTeam 速查區不可有任何內聯事件屬性");
+        assignState.step = "rotaDoc";
+        assignState.ans.ageGroup = "adult";
+        assignState.ans.opdFu = "other_opd";
+        assignState.ans.kpou1y = "no";
+        renderAssign();
+        assertEq(panel.querySelectorAll("[onclick],[onchange],[oninput]").length, 0, "Part 3 rotaDoc 速查區不可有任何內聯事件屬性");
+        assignState.step = "nurseSelect";
+        renderAssign();
+        assertEq(panel.querySelectorAll("[onclick],[onchange],[oninput]").length, 0, "Part 3 nurseSelect 不可有任何內聯事件屬性");
+      } finally {
+        clearPart1Timers();
+        clearAssignTimers();
+        part1Phase = snapP1.phase;
+        part1Form = snapP1.form;
+        part1Res = snapP1.res;
+        finishedResult = snapP1.finished;
+        ctxTags = snapP1.ctx;
+        trail = snapP1.trail;
+        if (snapAssign && snapAssignCtx) {
+          assignState = Object.assign({ ctx: snapAssignCtx, hist: [], picking: false }, snapAssign);
+        } else {
+          assignState = null;
+        }
+        if (appEl) appEl.innerHTML = origAppHtml;
+        if (prevActive && document.contains(prevActive) && typeof prevActive.focus === "function") {
+          try { prevActive.focus({ preventScroll: true }); } catch (e) {}
+        }
+      }
+
+      // 4) Micro-performance verification: spotlight skips touch + uses rAF + cached reduced-motion query
+      assert(typeof isReducedMotionPreferred === "function", "須具備快取之 isReducedMotionPreferred() 輔助函式");
+      const allS1 = Array.from(document.querySelectorAll("body > script"))[0].textContent || "";
+      assert(allS1.includes('e.pointerType === "touch"') && allS1.includes("requestAnimationFrame(flushSpotlight)"), "聚光燈追蹤須跳過 touch 指標並以 requestAnimationFrame 節流");
     });
   });
 
