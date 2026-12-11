@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" id="metaThemeColor" content="#12151a">
+<meta name="theme-color" id="metaThemeColor" content="#0c0e13">
 <!-- VERSIONING POLICY: 每次小更新只改 vX.Y.Z 第 3 個位（0–9）直至 9 再進位至第 2 個位；除非大更新事先向用家確認，否則不可直接跳動第 2 個位 -->
 <title>KPOU_Checker_core v0.8.7</title>
 <style>
@@ -2027,176 +2027,186 @@ html[data-theme="light"] .ctx-badge.warn-b{
 }
 
 /* =====================================================================
-   v0.8.7 SCHEME A: CLEAR ROLE & RISK COLOR CLASSIFICATION ON RESULT CARDS
-   - Assignment Group: Team (Emerald #34d399) / MO (Cyan #38bdf8) / Nurse (Indigo #a78bfa)
-   - Case Status Group: Normal (Neutral Matte Graphite) / Caution (Warm Orange #fb923c) / High Risk (Red #f87171)
-   - Unified across both .ar-box (Result Summary) and .tc-card (Tree Modal Cards)
+   v0.8.7: SCHEME A ROLE-DISTINCT RESULT CARDS + DE-FOGGED DEEP SATIN CONTRAST
+   Eliminates Milky Grey Haze: Anchored Black Point (#0c0e13 -> #13161e -> #1a1e28)
+   Zero White-Mist Orbs | Crisp High-Contrast Labels (#9aa5b6) & White Values
+   Scheme A: Team=Emerald | Doctor=Cyan | Nurse=Indigo-Violet (#a78bfa)
+             Legal/CD/SCS: Safe=Neutral Dark | Warn=Warm Orange | High=Alert Red
    ===================================================================== */
 :root{
-  --rc-indigo:#a78bfa;
-  --rc-indigo-soft:rgba(167,139,250,.16);
-  --rc-indigo-rim:rgba(167,139,250,.44);
-  --rc-doc-soft:rgba(56,189,248,.16);
-  --rc-doc-rim:rgba(56,189,248,.42);
-  --rc-team-soft:rgba(52,211,153,.18);
-  --rc-team-rim:rgba(52,211,153,.46);
-  --rc-warn-soft:rgba(251,146,60,.16);
-  --rc-warn-rim:rgba(251,146,60,.48);
-  --rc-bad-soft:rgba(248,113,113,.18);
-  --rc-bad-rim:rgba(248,113,113,.50);
-  --rc-neu-bg:linear-gradient(160deg,rgba(36,41,51,.90),rgba(26,30,38,.95));
-  --rc-neu-rim:rgba(255,255,255,.13)
+  --de-canvas:#0c0e13;
+  --de-shell:linear-gradient(164deg,rgba(22,25,34,.95) 0%,rgba(17,20,27,.97) 58%,rgba(14,17,23,.98) 100%);
+  --de-card:linear-gradient(164deg,rgba(28,32,43,.95) 0%,rgba(22,26,35,.97) 100%);
+  --de-recess:rgba(19,22,30,.92);
+  --de-rim:rgba(255,255,255,.11);
+  --de-rim-soft:rgba(255,255,255,.075);
+  --de-rim-strong:rgba(255,255,255,.24);
+  --de-spec:rgba(255,255,255,.13);
+  --de-lbl:#9aa5b6;
+  --de-violet:#a78bfa;
+  --de-violet-bright:#c4b5fd;
+  --de-violet-rim:rgba(167,139,250,.50)
 }
 
-/* Result Summary (.ar-box) — Scheme A Color Classification */
-.ar-box.team-box{
-  background:linear-gradient(145deg,var(--rc-team-soft),rgba(27,31,40,.95) 60%) !important;
-  border:1px solid var(--rc-team-rim) !important;
-  border-left:3px solid #34d399 !important
-}
-.ar-box.team-box .ar-val{color:#34d399 !important;font-size:1.18rem}
+/* De-Fogged Deep Satin Canvas: Remove Milky Grey-White Orbs & Top Fog Wash */
+html,body{background-color:var(--de-canvas);color:#f8fafc}
+body{background-image:radial-gradient(760px 360px at 88% 24%,rgba(56,189,248,.045),transparent 62%),radial-gradient(640px 340px at 14% 78%,rgba(16,185,129,.04),transparent 62%),linear-gradient(180deg,#0e1016 0%,#0c0e13 55%,#090b0f 100%)}
+.amb-orb{opacity:.14 !important;filter:blur(90px)}
+.amb-orb.orb-1{background:radial-gradient(circle,rgba(56,189,248,.22),transparent 72%) !important}
+.amb-orb.orb-2{background:radial-gradient(circle,rgba(99,102,241,.18),transparent 72%) !important}
+.amb-orb.orb-3{background:radial-gradient(circle,rgba(16,185,129,.16),transparent 72%) !important}
 
-.ar-box.doc-box{
-  background:linear-gradient(145deg,var(--rc-doc-soft),rgba(27,31,40,.95) 60%) !important;
-  border:1px solid var(--rc-doc-rim) !important;
-  border-left:3px solid #38bdf8 !important
-}
-.ar-box.doc-box .ar-val{color:#f0f9ff !important}
+/* Crisp 3-Tier Contrast Ladder: #0c0e13 (Canvas) -> #13161e (Shell) -> #1a1e28 (Inner Card) */
+.hero-header,.card,.assign-wrap{background:var(--de-shell);border-color:var(--de-rim);box-shadow:0 22px 58px rgba(0,0,0,.64),inset 0 1px 0 var(--de-spec)}
+.assign-wrap{border-color:rgba(52,211,153,.30)}
+.modal-bg{background:rgba(4,6,10,.84)}
+.modal-card,.tree-modal-card,.st-modal-card{background:linear-gradient(164deg,rgba(23,27,36,.97) 0%,rgba(14,17,24,.99) 100%);border-color:rgba(255,255,255,.14);box-shadow:0 30px 84px rgba(0,0,0,.82),inset 0 1px 0 var(--de-spec)}
+.theme-pref-toast{background:rgba(19,22,30,.96);border-color:rgba(255,255,255,.16)}
 
-.ar-box.nurse-box{
-  background:linear-gradient(145deg,var(--rc-indigo-soft),rgba(27,31,40,.95) 60%) !important;
-  border:1px solid var(--rc-indigo-rim) !important;
-  border-left:3px solid var(--rc-indigo) !important
-}
-.ar-box.nurse-box .ar-val{color:#ede9fe !important}
+.detail,.done,.cs-area-note{background:var(--de-recess);border-color:var(--de-rim-soft);color:#b2bccb;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.done b{color:#f8fafc}
+.p1-ex-bar{background:rgba(16,19,26,.88);border-color:var(--de-rim-soft)}
+.p1-ex-chip{background:rgba(26,30,40,.94);border-color:var(--de-rim);color:#d7dfe9}
+.cs-locked{background:rgba(22,26,35,.94);border-color:var(--de-rim);color:#f1f5f9}
+.cs-select,.qs-input,.leave-field input{background:rgba(13,16,22,.96);border-color:var(--de-rim);color:#f8fafc}
+.cs-select option{background:#13161e;color:#f8fafc}
+.p1-src-card,.cs-pill,.btn,.doc-pick-btn,.opd-pick-btn{background:var(--de-card);border-color:var(--de-rim);box-shadow:inset 0 1px 0 var(--de-spec),0 4px 16px rgba(0,0,0,.38);color:#f8fafc}
+.p1-src-sub,.cs-pill small,.cs-lbl .cs-hint,.ar-sub{color:var(--de-lbl)}
+@media (hover:hover) and (pointer:fine){.p1-src-card:hover,.cs-pill:hover:not(:disabled),.btn:hover,.doc-pick-btn:hover,.opd-pick-btn:hover{border-color:var(--de-rim-strong);background:linear-gradient(164deg,rgba(36,41,54,.96),rgba(27,31,42,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 8px 22px rgba(0,0,0,.46)}}
+.ai-trace{background:linear-gradient(164deg,rgba(25,29,39,.95),rgba(18,21,29,.97));border-color:var(--de-rim)}
+.p1-why-box,.tree-explain-box{background:linear-gradient(164deg,rgba(23,27,36,.96),rgba(17,20,27,.98));border-color:var(--de-rim)}
+.p1-why-box.win,.tree-explain-box{background:linear-gradient(155deg,rgba(16,185,129,.14),rgba(17,21,28,.97) 55%);border-color:rgba(52,211,153,.38)}
+.p1-why-box.bad{background:linear-gradient(155deg,rgba(239,68,68,.15),rgba(20,17,22,.97) 55%);border-color:rgba(248,113,113,.42)}
+.rh{background:linear-gradient(164deg,rgba(25,29,39,.96),rgba(15,18,24,.98));border-color:var(--de-rim)}
+.rh.KPOU{background:linear-gradient(164deg,rgba(16,185,129,.15),rgba(16,20,27,.98) 56%);border-color:rgba(52,211,153,.38)}
+.rh.KCH{background:linear-gradient(164deg,rgba(56,189,248,.15),rgba(16,20,27,.98) 56%);border-color:rgba(56,189,248,.38)}
+.rh.Refer{background:linear-gradient(164deg,rgba(239,68,68,.15),rgba(20,17,21,.98) 56%);border-color:rgba(248,113,113,.42)}
+.quick-search-box,.roster-banner{background:rgba(18,21,29,.94);border-color:var(--de-rim)}
+.copy-summary-btn,.back,.assign-mini,.ttool,.qs-clear{background:rgba(27,31,41,.94);border-color:var(--de-rim);color:#e5ebf3}
+@media (hover:hover) and (pointer:fine){.copy-summary-btn:hover,.back:hover:not(:disabled),.assign-mini:hover,.ttool:hover{border-color:var(--de-rim-strong);background:rgba(38,44,57,.96);color:#ffffff}}
 
-.ar-box.ward10d-box{
-  background:linear-gradient(145deg,rgba(56,189,248,.10),rgba(27,31,40,.95) 62%) !important;
-  border:1px solid rgba(56,189,248,.28) !important;
-  border-left:3px solid #7dd3fc !important
-}
-.ar-box.wait-box{
-  background:linear-gradient(145deg,rgba(251,191,36,.12),rgba(27,31,40,.95) 62%) !important;
-  border:1px solid rgba(251,191,36,.36) !important;
-  border-left:3px solid #fbbf24 !important
-}
+/* Re-anchor Champagne Gold (.ar-reason, .ctx-badge) & Cool-Slate (.path) on Crisp Deep Satin */
+.ar-reason{background:linear-gradient(158deg,rgba(212,175,55,.12) 0%,rgba(22,26,35,.96) 46%,rgba(16,19,26,.98) 100%)}
+.ctx-badge{background:linear-gradient(155deg,rgba(212,175,55,.12) 0%,rgba(23,27,36,.95) 56%,rgba(17,20,28,.98) 100%)}
+.path{background:linear-gradient(164deg,rgba(26,31,42,.95) 0%,rgba(18,22,30,.98) 100%);border-color:rgba(148,163,184,.24);border-left:3px solid rgba(125,211,252,.68)}
 
-.ar-box.stat-neu{
-  background:var(--rc-neu-bg) !important;
-  border:1px solid var(--rc-neu-rim) !important;
-  border-left:2.5px solid rgba(148,163,184,.36) !important
-}
-.ar-box.stat-neu .ar-val{color:#e2e8f0 !important}
+/* =====================================================================
+   SCHEME A: ROLE-DISTINCT RESULT CARDS & ANOMALY-ONLY STATUS LIGHTS
+   1) Team Code = Emerald | 2) Doctor = Cyan | 3) Nurse = Soft Indigo-Violet
+   4) Safe Status (Vol / Non-CD / CC) = Calm Neutral Dark + Crisp White
+   5) Caution (F123 / SC / Pending Nurse) = Warm Orange | 6) High Risk (F12 / CD / IC) = Red
+   ===================================================================== */
+.ar-lbl,.tc-lbl{color:var(--de-lbl);font-weight:650}
 
-.ar-box.stat-warn{
-  background:linear-gradient(145deg,var(--rc-warn-soft),rgba(32,27,24,.95) 62%) !important;
-  border:1px solid var(--rc-warn-rim) !important;
-  border-left:3px solid #fb923c !important
+/* 1. Team Code (Unique Emerald) */
+.ar-box.team-box,.tc-card.tc-team{
+  background:linear-gradient(148deg,rgba(16,185,129,.18) 0%,rgba(20,25,33,.97) 58%);
+  border:1px solid rgba(52,211,153,.46);
+  border-left:3.5px solid #34d399;
+  box-shadow:inset 0 1px 0 rgba(167,243,208,.18),0 6px 18px rgba(0,0,0,.38)
 }
-.ar-box.stat-warn .ar-val{color:#fed7aa !important}
+.ar-box.team-box .ar-val,.tc-card.tc-team .tc-val{color:#34d399}
 
-.ar-box.stat-bad{
-  background:linear-gradient(145deg,var(--rc-bad-soft),rgba(34,23,25,.95) 62%) !important;
-  border:1px solid var(--rc-bad-rim) !important;
-  border-left:3px solid #f87171 !important
-}
-.ar-box.stat-bad .ar-val{color:#fecaca !important}
+/* Semantic Rota Pill & Rota Summary Box */
+.tc-pill.rota-yes{background:rgba(56,189,248,.18);color:#bae6fd;border-color:rgba(56,189,248,.48)}
+.tc-pill.rota-no{background:rgba(148,163,184,.16);color:#d1fae5;border-color:rgba(52,211,153,.38)}
+.tc-pill.rota-wait{background:rgba(251,146,60,.18);color:#fed7aa;border-color:rgba(251,146,60,.48)}
+.ar-box.rota-yes-box{background:linear-gradient(155deg,rgba(56,189,248,.11) 0%,rgba(21,25,34,.97) 62%);border:1px solid rgba(56,189,248,.34);border-left:3px solid #38bdf8}
+.ar-box.rota-yes-box .ar-val{color:#bae6fd}
+.ar-box.rota-no-box{background:var(--de-card);border:1px solid var(--de-rim);border-left:3px solid rgba(148,163,184,.44)}
+.ar-box.rota-no-box .ar-val{color:#e2e8f0}
 
-/* Occupy Rota Pill Semantics */
-.ar-occ-pill,.tc-pill.occ-yes{
-  display:inline-block;font-size:.65rem;padding:2px 7px;border-radius:99px;font-weight:700;
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-  background:rgba(56,189,248,.16);color:#bae6fd;border:1px solid rgba(56,189,248,.42)
+/* 2. Doctor (Medical Cyan-Blue) */
+.ar-box.doc-box,.tc-card.tc-doc{
+  background:linear-gradient(148deg,rgba(56,189,248,.16) 0%,rgba(20,25,34,.97) 58%);
+  border:1px solid rgba(56,189,248,.44);
+  border-left:3.5px solid #38bdf8;
+  box-shadow:inset 0 1px 0 rgba(186,230,253,.18),0 6px 18px rgba(0,0,0,.38)
 }
-.ar-occ-pill.occ-no,.tc-pill.occ-no{
-  background:rgba(52,211,153,.16);color:#a7f3d0;border:1px solid rgba(52,211,153,.42)
-}
-.ar-occ-pill.occ-wait,.tc-pill.occ-wait{
-  background:rgba(251,191,36,.16);color:#fde68a;border:1px solid rgba(251,191,36,.44)
-}
+.ar-box.doc-box .ar-val,.tc-card.tc-doc .tc-val{color:#f8fafc}
 
-/* Tree Modal Cards (.tc-card) — Exact 1:1 Match with Scheme A */
-.tc-card.tc-team{
-  background:linear-gradient(145deg,var(--rc-team-soft),rgba(27,31,40,.95) 60%) !important;
-  border:1px solid var(--rc-team-rim) !important;
-  border-left:3px solid #34d399 !important
+/* 3. Primary Nurse (Soft Indigo-Violet — Distinct from Doctor's Cyan!) */
+.ar-box.nurse-role-box,.tc-card.tc-nurse-role{
+  background:linear-gradient(148deg,rgba(167,139,250,.17) 0%,rgba(22,24,36,.97) 58%);
+  border:1px solid var(--de-violet-rim);
+  border-left:3.5px solid var(--de-violet);
+  box-shadow:inset 0 1px 0 rgba(221,214,254,.18),0 6px 18px rgba(0,0,0,.38)
 }
-.tc-card.tc-team .tc-val{color:#34d399 !important}
-
-.tc-card.tc-doc{
-  background:linear-gradient(145deg,var(--rc-doc-soft),rgba(27,31,40,.95) 60%) !important;
-  border:1px solid var(--rc-doc-rim) !important;
-  border-left:3px solid #38bdf8 !important
+.ar-box.nurse-role-box .ar-val,.tc-card.tc-nurse-role .tc-val{color:#f5f3ff}
+.ar-box.nurse-10d-box,.tc-card.tc-nurse-10d{
+  background:linear-gradient(148deg,rgba(167,139,250,.11) 0%,rgba(21,24,35,.97) 62%);
+  border:1px solid rgba(167,139,250,.36);
+  border-left:3.5px solid rgba(167,139,250,.76);
+  box-shadow:inset 0 1px 0 rgba(221,214,254,.14),0 4px 14px rgba(0,0,0,.34)
 }
-.tc-card.tc-doc .tc-val{color:#f0f9ff !important}
+.ar-box.nurse-10d-box .ar-val,.tc-card.tc-nurse-10d .tc-val{color:#ede9fe}
+.tc-mocode.nurse-code{background:rgba(167,139,250,.18);color:#ddd6fe;border-color:rgba(167,139,250,.48)}
 
-.tc-card.tc-nurse{
-  background:linear-gradient(145deg,var(--rc-indigo-soft),rgba(27,31,40,.95) 60%) !important;
-  border:1px solid var(--rc-indigo-rim) !important;
-  border-left:3px solid var(--rc-indigo) !important
+/* 4. Safe / Normal Legal, CD & SCS Status (Calm Neutral Dark — Zero Green Noise!) */
+.ar-box.stat-neutral,.tc-card.tc-neutral{
+  background:var(--de-card);
+  border:1px solid var(--de-rim);
+  border-left:3px solid rgba(148,163,184,.38);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 4px 14px rgba(0,0,0,.34)
 }
-.tc-card.tc-nurse .tc-val{color:#ede9fe !important}
+.ar-box.stat-neutral .ar-val,.tc-card.tc-neutral .tc-val{color:#f1f5f9}
 
-.tc-card.tc-neu{
-  background:var(--rc-neu-bg) !important;
-  border:1px solid var(--rc-neu-rim) !important;
-  border-left:2.5px solid rgba(148,163,184,.36) !important
+/* 5. Caution Status: F123 / SC / Pending Nurse (Warm Alert Orange) */
+.ar-box.stat-warn,.tc-card.tc-warn{
+  background:linear-gradient(148deg,rgba(251,146,60,.18) 0%,rgba(28,23,21,.97) 58%);
+  border:1px solid rgba(251,146,60,.52);
+  border-left:3.5px solid #fb923c;
+  box-shadow:inset 0 1px 0 rgba(254,215,170,.18),0 6px 18px rgba(0,0,0,.38)
 }
-.tc-card.tc-neu .tc-val{color:#e2e8f0 !important}
+.ar-box.stat-warn .ar-val,.tc-card.tc-warn .tc-val{color:#fdba74}
 
-.tc-card.tc-warn{
-  background:linear-gradient(145deg,var(--rc-warn-soft),rgba(32,27,24,.95) 62%) !important;
-  border:1px solid var(--rc-warn-rim) !important;
-  border-left:3px solid #fb923c !important
+/* 6. High-Risk Status: F12 / CD / IC (Alert Crimson Red) */
+.ar-box.stat-bad,.tc-card.tc-bad{
+  background:linear-gradient(148deg,rgba(248,113,113,.21) 0%,rgba(31,20,23,.97) 58%);
+  border:1px solid rgba(248,113,113,.56);
+  border-left:3.5px solid #f87171;
+  box-shadow:inset 0 1px 0 rgba(254,202,202,.20),0 6px 18px rgba(0,0,0,.40)
 }
-.tc-card.tc-warn .tc-val{color:#fed7aa !important}
+.ar-box.stat-bad .ar-val,.tc-card.tc-bad .tc-val{color:#fca5a5}
 
-.tc-card.tc-bad{
-  background:linear-gradient(145deg,var(--rc-bad-soft),rgba(34,23,25,.95) 62%) !important;
-  border:1px solid var(--rc-bad-rim) !important;
-  border-left:3px solid #f87171 !important
-}
-.tc-card.tc-bad .tc-val{color:#fecaca !important}
+/* Error Warning 3-Tap Title Self-Test Reminder Styling */
+.err-selftest-tip{display:inline-block;margin-top:5px;padding:4px 8px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid rgba(254,202,202,.32);color:#fef08a;font-size:.73rem;line-height:1.45}
+.err-selftest-tip b{color:#ffffff}
+html[data-theme="light"] .err-selftest-tip{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+html[data-theme="light"] .err-selftest-tip b{color:#78350f}
 
-/* Light Theme — Scheme A Result Cards */
-html[data-theme="light"] .ar-box.team-box,html[data-theme="light"] .tc-card.tc-team{
-  background:linear-gradient(145deg,#ecfdf5,#ffffff 62%) !important;
-  border:1px solid #6ee7b7 !important;border-left:3px solid #059669 !important
-}
-html[data-theme="light"] .ar-box.team-box .ar-val,html[data-theme="light"] .tc-card.tc-team .tc-val{color:#047857 !important}
-
-html[data-theme="light"] .ar-box.doc-box,html[data-theme="light"] .tc-card.tc-doc{
-  background:linear-gradient(145deg,#f0f9ff,#ffffff 62%) !important;
-  border:1px solid #7dd3fc !important;border-left:3px solid #0284c7 !important
-}
-html[data-theme="light"] .ar-box.doc-box .ar-val,html[data-theme="light"] .tc-card.tc-doc .tc-val{color:#0c4a6e !important}
-
-html[data-theme="light"] .ar-box.nurse-box,html[data-theme="light"] .tc-card.tc-nurse{
-  background:linear-gradient(145deg,#f5f3ff,#ffffff 62%) !important;
-  border:1px solid #c4b5fd !important;border-left:3px solid #7c3aed !important
-}
-html[data-theme="light"] .ar-box.nurse-box .ar-val,html[data-theme="light"] .tc-card.tc-nurse .tc-val{color:#4c1d95 !important}
-
-html[data-theme="light"] .ar-box.stat-neu,html[data-theme="light"] .tc-card.tc-neu{
-  background:#f8fafc !important;border:1px solid #cbd5e1 !important;border-left:2.5px solid #94a3b8 !important
-}
-html[data-theme="light"] .ar-box.stat-neu .ar-val,html[data-theme="light"] .tc-card.tc-neu .tc-val{color:#1e293b !important}
-
-html[data-theme="light"] .ar-box.stat-warn,html[data-theme="light"] .tc-card.tc-warn{
-  background:linear-gradient(145deg,#fff7ed,#ffffff 62%) !important;
-  border:1px solid #fdba74 !important;border-left:3px solid #ea580c !important
-}
-html[data-theme="light"] .ar-box.stat-warn .ar-val,html[data-theme="light"] .tc-card.tc-warn .tc-val{color:#9a3412 !important}
-
-html[data-theme="light"] .ar-box.stat-bad,html[data-theme="light"] .tc-card.tc-bad{
-  background:linear-gradient(145deg,#fef2f2,#ffffff 62%) !important;
-  border:1px solid #fca5a5 !important;border-left:3px solid #dc2626 !important
-}
-html[data-theme="light"] .ar-box.stat-bad .ar-val,html[data-theme="light"] .tc-card.tc-bad .tc-val{color:#991b1b !important}
-
-html[data-theme="light"] .ar-occ-pill,html[data-theme="light"] .tc-pill.occ-yes{background:#e0f2fe;color:#0369a1;border-color:#7dd3fc}
-html[data-theme="light"] .ar-occ-pill.occ-no,html[data-theme="light"] .tc-pill.occ-no{background:#d1fae5;color:#065f46;border-color:#6ee7b7}
-html[data-theme="light"] .ar-occ-pill.occ-wait,html[data-theme="light"] .tc-pill.occ-wait{background:#ffedd5;color:#9a3412;border-color:#fdba74}
+/* Light Mode Harmonization for v0.8.7 Scheme A Result Cards */
+html[data-theme="light"],html[data-theme="light"] body{background-color:#eef0f3;color:#111318}
+html[data-theme="light"] .hero-header,html[data-theme="light"] .card,html[data-theme="light"] .assign-wrap{background:var(--mb-glass-main);border-color:rgba(15,23,42,.10);box-shadow:0 12px 32px rgba(15,23,42,.06),inset 0 1px 0 #ffffff}
+html[data-theme="light"] .detail,html[data-theme="light"] .done,html[data-theme="light"] .cs-area-note{background:rgba(255,255,255,.82);border-color:rgba(15,23,42,.10);color:#4b525e}
+html[data-theme="light"] .done b{color:#111318}
+html[data-theme="light"] .p1-src-card,html[data-theme="light"] .cs-pill,html[data-theme="light"] .btn,html[data-theme="light"] .doc-pick-btn,html[data-theme="light"] .opd-pick-btn{background:var(--mb-glass-elev);border-color:rgba(15,23,42,.12);color:#111318;box-shadow:inset 0 1px 0 #ffffff,0 2px 8px rgba(15,23,42,.04)}
+html[data-theme="light"] .p1-src-sub,html[data-theme="light"] .cs-pill small,html[data-theme="light"] .cs-lbl .cs-hint,html[data-theme="light"] .ar-sub,html[data-theme="light"] .ar-lbl,html[data-theme="light"] .tc-lbl{color:#475569}
+html[data-theme="light"] .ar-box.team-box,html[data-theme="light"] .tc-card.tc-team{background:linear-gradient(148deg,#ecfdf5,#ffffff 62%);border-color:#6ee7b7;border-left:3.5px solid #059669;box-shadow:0 3px 10px rgba(5,150,105,.08)}
+html[data-theme="light"] .ar-box.team-box .ar-val,html[data-theme="light"] .tc-card.tc-team .tc-val{color:#047857}
+html[data-theme="light"] .tc-pill.rota-yes{background:#e0f2fe;color:#0369a1;border-color:#7dd3fc}
+html[data-theme="light"] .tc-pill.rota-no{background:#f1f5f9;color:#047857;border-color:#a7f3d0}
+html[data-theme="light"] .tc-pill.rota-wait{background:#fff7ed;color:#c2410c;border-color:#fdba74}
+html[data-theme="light"] .ar-box.rota-yes-box{background:linear-gradient(155deg,#f0f9ff,#ffffff 64%);border-color:#bae6fd;border-left:3px solid #0284c7}
+html[data-theme="light"] .ar-box.rota-yes-box .ar-val{color:#0369a1}
+html[data-theme="light"] .ar-box.rota-no-box{background:#ffffff;border-color:rgba(15,23,42,.12);border-left:3px solid #94a3b8}
+html[data-theme="light"] .ar-box.rota-no-box .ar-val{color:#1f2937}
+html[data-theme="light"] .ar-box.doc-box,html[data-theme="light"] .tc-card.tc-doc{background:linear-gradient(148deg,#f0f9ff,#ffffff 62%);border-color:#7dd3fc;border-left:3.5px solid #0284c7;box-shadow:0 3px 10px rgba(2,132,199,.08)}
+html[data-theme="light"] .ar-box.doc-box .ar-val,html[data-theme="light"] .tc-card.tc-doc .tc-val{color:#0f172a}
+html[data-theme="light"] .ar-box.nurse-role-box,html[data-theme="light"] .tc-card.tc-nurse-role{background:linear-gradient(148deg,#f5f3ff,#ffffff 62%);border-color:#c4b5fd;border-left:3.5px solid #7c3aed;box-shadow:0 3px 10px rgba(124,58,237,.08)}
+html[data-theme="light"] .ar-box.nurse-role-box .ar-val,html[data-theme="light"] .tc-card.tc-nurse-role .tc-val{color:#1e1b4b}
+html[data-theme="light"] .ar-box.nurse-10d-box,html[data-theme="light"] .tc-card.tc-nurse-10d{background:linear-gradient(148deg,#f5f3ff,#ffffff 68%);border-color:#ddd6fe;border-left:3.5px solid #8b5cf6}
+html[data-theme="light"] .ar-box.nurse-10d-box .ar-val,html[data-theme="light"] .tc-card.tc-nurse-10d .tc-val{color:#4c1d95}
+html[data-theme="light"] .tc-mocode.nurse-code{background:#ede9fe;color:#6d28d9;border-color:#c4b5fd}
+html[data-theme="light"] .ar-box.stat-neutral,html[data-theme="light"] .tc-card.tc-neutral{background:#ffffff;border-color:rgba(15,23,42,.12);border-left:3px solid #cbd5e1;box-shadow:0 2px 6px rgba(15,23,42,.04)}
+html[data-theme="light"] .ar-box.stat-neutral .ar-val,html[data-theme="light"] .tc-card.tc-neutral .tc-val{color:#0f172a}
+html[data-theme="light"] .ar-box.stat-warn,html[data-theme="light"] .tc-card.tc-warn{background:linear-gradient(148deg,#fff7ed,#ffffff 62%);border-color:#fdba74;border-left:3.5px solid #ea580c;box-shadow:0 3px 10px rgba(234,88,12,.08)}
+html[data-theme="light"] .ar-box.stat-warn .ar-val,html[data-theme="light"] .tc-card.tc-warn .tc-val{color:#c2410c}
+html[data-theme="light"] .ar-box.stat-bad,html[data-theme="light"] .tc-card.tc-bad{background:linear-gradient(148deg,#fef2f2,#ffffff 62%);border-color:#fca5a5;border-left:3.5px solid #dc2626;box-shadow:0 3px 10px rgba(220,38,38,.08)}
+html[data-theme="light"] .ar-box.stat-bad .ar-val,html[data-theme="light"] .tc-card.tc-bad .tc-val{color:#b91c1c}
+html[data-theme="light"] .ar-reason{background:linear-gradient(158deg,#fefce8 0%,#ffffff 56%)}
+html[data-theme="light"] .ctx-badge{background:linear-gradient(158deg,#fefce8 0%,#ffffff 62%)}
+html[data-theme="light"] .path{background:linear-gradient(160deg,#ffffff 0%,#f4f7fb 100%);border-color:rgba(15,23,42,.14);border-left:3px solid #0284c7}
 </style>
 <!-- 早期錯誤守衛：攔截執行期異常並顯示於頁頂紅框，確保主程式永不靜默失效 -->
 <script>
@@ -2214,7 +2224,7 @@ html[data-theme="light"] .ar-occ-pill.occ-wait,html[data-theme="light"] .tc-pill
   var th = (saved === "light" || saved === "dark") ? saved : "dark";
   document.documentElement.setAttribute("data-theme", th);
   var metaTc = document.getElementById("metaThemeColor");
-  if (metaTc) metaTc.setAttribute("content", th === "light" ? "#eef0f3" : "#12151a");
+  if (metaTc) metaTc.setAttribute("content", th === "light" ? "#eef0f3" : "#0c0e13");
 })();
 window.__KPOU_EARLY_ERRORS = [];
 function __kpouFlushEarlyErrors() {
@@ -2227,9 +2237,10 @@ function __kpouFlushEarlyErrors() {
   }
 }
 document.addEventListener("DOMContentLoaded", __kpouFlushEarlyErrors);
-window.onerror = function(msg, src, line) {
-  var safeMsg = (typeof escapeHtml === "function") ? escapeHtml(String(msg)) : String(msg).replace(/</g, "&lt;");
-  var html = '<b>系統診斷提示</b><br>偵測到腳本異常（Line ' + (line || '?') + '）：' + safeMsg + '<br>請截圖回報以即時修復。';
+function __kpouShowRuntimeErrorBanner(title, detail) {
+  var safeDetail = (typeof escapeHtml === "function") ? escapeHtml(String(detail)) : String(detail).replace(/</g, "&lt;");
+  var tip = '<span class="err-selftest-tip">提示：可於 1.5 秒內連續點擊頁頂主標題 <b>3 下</b> 進行系統自動化自檢測試，並截圖回報以即時修復。</span>';
+  var html = '<b>' + title + '</b><br>' + safeDetail + '<br>' + tip;
   var iw = document.getElementById("integrityWarn");
   if (iw) {
     iw.style.display = "block";
@@ -2239,10 +2250,17 @@ window.onerror = function(msg, src, line) {
   }
   var app = document.getElementById("app");
   if (app && !app.innerHTML.trim()) {
-    app.innerHTML = '<div class="ar-alert danger">' + html + '</div>';
+    app.innerHTML = '<div class="ar-alert danger"><div>' + html + '</div></div>';
   }
+}
+window.onerror = function(msg, src, line) {
+  __kpouShowRuntimeErrorBanner("系統診斷提示", "偵測到腳本異常（Line " + (line || "?") + "）：" + String(msg));
   return false;
 };
+window.addEventListener("unhandledrejection", function(e) {
+  var reason = (e && e.reason) ? (e.reason.message || String(e.reason)) : "未知非同步異常";
+  __kpouShowRuntimeErrorBanner("系統診斷提示", "偵測到非同步腳本異常：" + reason);
+});
 </script>
 </head>
 <body>
@@ -2524,7 +2542,7 @@ function getPathStartPoint(d) {
 
 function syncThemeMetaColor(theme) {
   const metaTc = document.getElementById("metaThemeColor");
-  if (metaTc) metaTc.setAttribute("content", theme === "light" ? "#eef0f3" : "#12151a");
+  if (metaTc) metaTc.setAttribute("content", theme === "light" ? "#eef0f3" : "#0c0e13");
 }
 
 function showThemePrefToast(theme) {
@@ -6597,7 +6615,7 @@ function renderStartupDiagnostics() {
   const errLines = rep.errors.slice();
   if (el && errLines.length) {
     el.style.display = "block";
-    el.innerHTML = `<b class="bc-btn-lbl">${bcIcon("ico-warn")}<span>資料自檢異常：</span></b><br>` + errLines.map(escapeHtml).join("<br>");
+    el.innerHTML = `<b class="bc-btn-lbl">${bcIcon("ico-warn")}<span>資料自檢異常：</span></b><br>` + errLines.map(escapeHtml).join("<br>") + `<br><span class="err-selftest-tip">提示：可於 1.5 秒內連續點擊頁頂主標題 <b>3 下</b> 進行系統自動化自檢測試。</span>`;
   }
 
   const stale = checkRosterStaleness();
@@ -7975,7 +7993,7 @@ function commitAssignPick(val, label, btnEl, extra) {
     } catch (err) {
       const p = document.getElementById("assignPanel");
       if (p) {
-        p.innerHTML = `<div class="ar-alert danger"><b class="bc-btn-lbl">${bcIcon("ico-warn")}<span>編症步驟異常</span></b><br>${escapeHtml(String(err && err.message ? err.message : err))}</div><div class="navrow"><button type="button" class="back aback" onclick="assignBack()">上一步</button><button type="button" class="back" onclick="resetAssign()">重設編症</button></div>`;
+        p.innerHTML = `<div class="ar-alert danger">${bcIcon("ico-warn")}<div><b>編症步驟異常</b><br>${escapeHtml(String(err && err.message ? err.message : err))}<br><span class="err-selftest-tip">提示：可於 1.5 秒內連續點擊頁頂主標題 <b>3 下</b> 進行系統自動化自檢測試。</span></div></div><div class="navrow"><button type="button" class="back aback" onclick="assignBack()">上一步</button><button type="button" class="back" onclick="resetAssign()">重設編症</button></div>`;
       }
     }
   };
@@ -8775,6 +8793,32 @@ function buildAssignTreeSvg(r) {
   return {svg, endArrive};
 }
 
+/* Scheme A Single Source of Truth: Anomaly-Only Severity Classification for Legal / CD / SCS */
+function getStatusSeverityClass(kind, val, prefix) {
+  const p = prefix || "tc";
+  if (kind === "legal") {
+    if (val === "F12") return p + "-bad";
+    if (val === "F123") return p + "-warn";
+    return p + "-neutral";
+  }
+  if (kind === "cd") {
+    return val === "cd" ? (p + "-bad") : (p + "-neutral");
+  }
+  if (kind === "scs") {
+    if (val === "IC") return p + "-bad";
+    if (val === "SC") return p + "-warn";
+    return p + "-neutral";
+  }
+  return p + "-neutral";
+}
+
+function getRotaBadgeTone(occupyRota) {
+  const s = String(occupyRota || "").trim();
+  if (s.startsWith("是")) return "rota-yes";
+  if (s.startsWith("否")) return "rota-no";
+  return "rota-wait";
+}
+
 function buildTreeResultCards(r, startSecOrOpts) {
   const isObj = (startSecOrOpts && typeof startSecOrOpts === "object");
   const startSec = isObj ? (typeof startSecOrOpts.startSec === "number" ? startSecOrOpts.startSec : 0) : (Number(startSecOrOpts) || 0);
@@ -8784,26 +8828,26 @@ function buildTreeResultCards(r, startSecOrOpts) {
   if (r.highlightCode) {
     docHtml = `<span>${escapeHtml(r.doctorDisplay.replace(/（[^）]*）/, "").trim())}</span><span class="tc-mocode">${escapeHtml(r.highlightCode)}</span>${r.coverInfo ? '<span class="rmk-pill">OPD Remark 代收</span>' : ""}`;
   }
-  let nurseCls = "tc-nurse", nurseHtml = a.slpcDeferNurse ? "待病人抵達當天再安排" : "待人工核對當值專責護士";
+  let nurseCls = "tc-warn", nurseHtml = a.slpcDeferNurse ? "待病人抵達當天再安排" : "待人工核對當值專責護士";
   if (r.assignedNurse) {
-    nurseCls = "tc-doc";
-    nurseHtml = `<span>${escapeHtml(r.assignedNurse.name)}</span><span class="tc-mocode">${escapeHtml(r.assignedNurse.rank)}</span>${r.assignedNurse.prcc ? `<span class="rmk-pill">${escapeHtml(r.assignedNurse.prcc)}</span>` : ""}`;
+    nurseCls = "tc-nurse-role";
+    nurseHtml = `<span>${escapeHtml(r.assignedNurse.name)}</span><span class="tc-mocode nurse-code">${escapeHtml(r.assignedNurse.rank)}</span>${r.assignedNurse.prcc ? `<span class="rmk-pill">${escapeHtml(r.assignedNurse.prcc)}</span>` : ""}`;
   } else if (r.isWard10d) {
-    nurseCls = "tc-cool";
-    nurseHtml = `<span>病人由 10D 病房負責</span><span class="tc-mocode">10D</span>`;
+    nurseCls = "tc-nurse-10d";
+    nurseHtml = `<span>病人由 10D 病房負責</span><span class="tc-mocode nurse-code">10D</span>`;
   }
-  const legalCls = a.legalStatus === "F12" ? "tc-bad" : (a.legalStatus === "F123" ? "tc-warn" : "tc-neu");
-  const cdCls = a.cdStatus === "cd" ? "tc-bad" : "tc-neu";
-  const scsCls = a.scsStatus === "IC" ? "tc-bad" : (a.scsStatus === "SC" ? "tc-warn" : "tc-neu");
-  const occPillCls = r.occupyRota === "是" ? "occ-yes" : (r.occupyRota === "否" ? "occ-no" : "occ-wait");
+  const rotaTone = getRotaBadgeTone(r.occupyRota);
+  const legalCls = getStatusSeverityClass("legal", a.legalStatus, "tc");
+  const cdCls = getStatusSeverityClass("cd", a.cdStatus, "tc");
+  const scsCls = getStatusSeverityClass("scs", a.scsStatus, "tc");
   return `<div class="tree-cards-hd">▼ 病人所屬資訊</div>
   <div class="tree-cards-grid">
-    <div class="tc-card tc-team" ${d(0)}><div class="tc-lbl"><span>ASSIGNMENT · 醫生 TEAM CODE</span><span>${r.addOne ? '<span class="rmk-pill">KEC 加 1</span> ' : ""}<span class="tc-pill ${occPillCls}">佔 ROTA：${escapeHtml(r.occupyRota)}</span></span></div><div class="tc-val">${escapeHtml(r.teamDisplay)}</div></div>
-    <div class="tc-card tc-doc" ${d(1)}><div class="tc-lbl"><span>MO · 所屬醫生（含 MO CODE）</span></div><div class="tc-val">${docHtml}</div></div>
-    <div class="tc-card ${nurseCls}" ${d(2)}><div class="tc-lbl"><span>NURSE · 專責護士（PRIMARY NURSE）</span></div><div class="tc-val">${nurseHtml}</div></div>
-    <div class="tc-card ${legalCls}" ${d(3)}><div class="tc-lbl"><span>CASE · LEGAL STATUS</span></div><div class="tc-val">${escapeHtml(formatLegal(a.legalStatus))}</div></div>
-    <div class="tc-card ${cdCls}" ${d(4)}><div class="tc-lbl"><span>CASE · CD STATUS</span></div><div class="tc-val">${escapeHtml(formatCd(a.cdStatus))}</div></div>
-    <div class="tc-card ${scsCls}" ${d(5)}><div class="tc-lbl"><span>CASE · SCS STATUS</span></div><div class="tc-val">${escapeHtml(a.scsStatus || "-")}</div></div>
+    <div class="tc-card tc-team" ${d(0)}><div class="tc-lbl"><span>醫生 TEAM CODE</span><span class="tc-pill ${rotaTone}">佔 ROTA：${escapeHtml(r.occupyRota)}</span></div><div class="tc-val">${escapeHtml(r.teamDisplay)}</div></div>
+    <div class="tc-card tc-doc" ${d(1)}><div class="tc-lbl"><span>所屬醫生（含 MO CODE）</span></div><div class="tc-val">${docHtml}</div></div>
+    <div class="tc-card ${nurseCls}" ${d(2)}><div class="tc-lbl"><span>專責護士（PRIMARY NURSE）</span></div><div class="tc-val">${nurseHtml}</div></div>
+    <div class="tc-card ${legalCls}" ${d(3)}><div class="tc-lbl"><span>LEGAL STATUS</span></div><div class="tc-val">${escapeHtml(formatLegal(a.legalStatus))}</div></div>
+    <div class="tc-card ${cdCls}" ${d(4)}><div class="tc-lbl"><span>CD STATUS</span></div><div class="tc-val">${escapeHtml(formatCd(a.cdStatus))}</div></div>
+    <div class="tc-card ${scsCls}" ${d(5)}><div class="tc-lbl"><span>SCS STATUS</span></div><div class="tc-val">${escapeHtml(a.scsStatus || "-")}</div></div>
   </div>`;
 }
 
@@ -9368,7 +9412,13 @@ function renderAssign() {
   }
 
   if (assignState.step === "result") {
-    const r = computeAssignResult(), cdCls = a.cdStatus === "cd" ? "stat-bad" : "stat-ok", scsCls = a.scsStatus === "IC" ? "stat-bad" : (a.scsStatus === "SC" ? "stat-warn" : "stat-ok");
+    const r = computeAssignResult();
+    const rotaTone = getRotaBadgeTone(r.occupyRota);
+    const rotaBoxCls = rotaTone === "rota-yes" ? "rota-yes-box" : (rotaTone === "rota-no" ? "rota-no-box" : "stat-warn");
+    const nurseBoxCls = r.assignedNurse ? "nurse-role-box" : (r.isWard10d ? "nurse-10d-box" : "stat-warn");
+    const legalCls = getStatusSeverityClass("legal", a.legalStatus, "stat");
+    const cdCls = getStatusSeverityClass("cd", a.cdStatus, "stat");
+    const scsCls = getStatusSeverityClass("scs", a.scsStatus, "stat");
     const nVal = r.assignedNurse
       ? `${escapeHtml(r.assignedNurse.name)}（${escapeHtml(r.assignedNurse.rank)}${r.assignedNurse.prcc ? "・" + escapeHtml(r.assignedNurse.prcc) : ""}）`
       : (r.isWard10d ? `<span class="ar-val-10d">病人由 10D 病房負責</span>` : `<span class="ar-val-wait">${a.slpcDeferNurse ? "待病人抵達當天再安排" : "待人工核對當值專責護士"}</span>`);
@@ -9378,18 +9428,14 @@ function renderAssign() {
     <div style="margin-top:8px">${assignTraceHtml}${plainWhyHtml}</div>
     <button type="button" class="tree-launch-btn" onclick="openTreeModal()"><span class="bc-btn-lbl">${bcIcon("ico-tree")}<span>再次彈出編症決策樹狀圖</span></span></button>
     <button type="button" class="copy-summary-btn" onclick="copyAssignSummary(this)"><span class="bc-btn-lbl">${bcIcon("ico-copy")}<span>一鍵複製編症紀錄（交更／記錄用）</span></span></button>
-    const arLegalCls = a.legalStatus === "F12" ? "stat-bad" : (a.legalStatus === "F123" ? "stat-warn" : "stat-neu");
-    const arCdCls = a.cdStatus === "cd" ? "stat-bad" : "stat-neu";
-    const arScsCls = a.scsStatus === "IC" ? "stat-bad" : (a.scsStatus === "SC" ? "stat-warn" : "stat-neu");
-    const arOccCls = r.occupyRota === "是" ? "occ-yes" : (r.occupyRota === "否" ? "occ-no" : "occ-wait");
-    const arNurseCls = r.assignedNurse ? "nurse-box" : (r.isWard10d ? "ward10d-box" : "wait-box");
-    h += `<div class="assign-res-grid">
-      <div class="ar-box team-box" style="grid-column:1 / -1"><div class="ar-lbl"><span>ASSIGNMENT · 醫生 TEAM CODE</span><span>${r.addOne ? '<span class="rmk-pill">KEC 加 1</span> ' : ""}<span class="ar-occ-pill ${arOccCls}">佔 ROTA：${escapeHtml(r.occupyRota)}</span>${r.isConfirmed ? ' <span class="cf-badge">✓ 已確認</span>' : ""}</span></div><div class="ar-val">${escapeHtml(r.teamDisplay)}</div></div>
-      <div class="ar-box doc-box"><div class="ar-lbl"><span>MO · 所屬醫生（含 MO CODE）</span>${r.isConfirmed ? '<span class="cf-badge">✓ 已確認</span>' : ""}</div><div class="ar-val">${escapeHtml(r.doctorDisplay)}${r.coverInfo ? '<span class="rmk-pill">OPD Remark 代收</span>' : ""}</div><div class="ar-sub">${escapeHtml(r.doctorSub)}</div></div>
-      <div class="ar-box ${arNurseCls}"><div class="ar-lbl"><span>NURSE · 專責護士</span>${(r.assignedNurse || r.isWard10d) ? '<span class="cf-badge">✓ 已確認</span>' : ""}</div><div class="ar-val">${nVal}</div></div>
-      <div class="ar-box ${arLegalCls}"><div class="ar-lbl">CASE · LEGAL STATUS</div><div class="ar-val">${escapeHtml(formatLegal(a.legalStatus))}</div></div>
-      <div class="ar-box ${arCdCls}"><div class="ar-lbl">CASE · CD STATUS</div><div class="ar-val">${escapeHtml(formatCd(a.cdStatus))}</div></div>
-      <div class="ar-box ${arScsCls}"><div class="ar-lbl">CASE · SCS STATUS</div><div class="ar-val">${escapeHtml(a.scsStatus || "-")}</div></div>
+    <div class="assign-res-grid">
+      <div class="ar-box team-box"><div class="ar-lbl"><span>醫生 Team Code</span>${r.isConfirmed ? '<span class="cf-badge">✓ 已確認</span>' : ""}</div><div class="ar-val">${escapeHtml(r.teamDisplay)}</div></div>
+      <div class="ar-box ${rotaBoxCls}"><div class="ar-lbl">是否佔 Rota 名額</div><div class="ar-val">${escapeHtml(r.occupyRota)}</div></div>
+      <div class="ar-box doc-box" style="grid-column:1 / -1"><div class="ar-lbl"><span>所屬醫生（含 MO Code）</span>${r.isConfirmed ? '<span class="cf-badge">✓ 已確認</span>' : ""}</div><div class="ar-val">${escapeHtml(r.doctorDisplay)}${r.coverInfo ? '<span class="rmk-pill">OPD Remark 代收</span>' : ""}</div><div class="ar-sub">${escapeHtml(r.doctorSub)}</div></div>
+      <div class="ar-box ${nurseBoxCls}" style="grid-column:1 / -1"><div class="ar-lbl"><span>專責護士（Primary Nurse）</span>${(r.assignedNurse || r.isWard10d) ? '<span class="cf-badge">✓ 已確認</span>' : ""}</div><div class="ar-val">${nVal}</div></div>
+      <div class="ar-box ${legalCls}"><div class="ar-lbl">Legal Status</div><div class="ar-val">${escapeHtml(formatLegal(a.legalStatus))}</div></div>
+      <div class="ar-box ${cdCls}"><div class="ar-lbl">CD Status</div><div class="ar-val">${escapeHtml(formatCd(a.cdStatus))}</div></div>
+      <div class="ar-box ${scsCls}" style="grid-column:1 / -1"><div class="ar-lbl">SCS Status</div><div class="ar-val">${escapeHtml(a.scsStatus || "-")}</div></div>
     </div>`;
     if (a.slpcDeferPool) h += `<div class="ar-alert">${bcIcon("ico-cal")}<span><b>SLPC 預約提示</b>：本個案入第 3 層公海 Rota，醫生（含年齡組別／住址 +1）及專責護士均<b>待病人抵達當天再安排</b>。</span></div>`;
     else if (a.slpcDeferNurse) h += `<div class="ar-alert">${bcIcon("ico-cal")}<span><b>SLPC 預約提示</b>：已鎖定主診醫生，專責護士<b>待病人抵達當天再安排</b>。</span></div>`;
@@ -12445,7 +12491,7 @@ function runKpouSelfTestSuite() {
         applyColorTheme("dark", true);
         assertEq(readSavedColorTheme(), "dark", "切換回夜更模式後須持久化儲存為 dark");
         assertEq(resolvePreferredColorTheme(), "dark", "下次使用須沿用夜更模式（dark）");
-        if (metaTc) assertEq(metaTc.getAttribute("content"), "#12151a", "夜更模式須同步更新 meta[name=theme-color]");
+        if (metaTc) assertEq(metaTc.getAttribute("content"), "#0c0e13", "夜更模式須同步更新 meta[name=theme-color]");
       } finally {
         clearAllThemeStore();
         if (origSaved) saveColorThemePreference(origSaved);
@@ -12477,15 +12523,51 @@ function runKpouSelfTestSuite() {
       assertEq(ungated.length, 0, "v0.8.6 全站 CSS 不可有任何未封裝於 @media (hover:hover) 之 :hover 規則");
     });
 
-    test("v0.8.7 驗收（方案 A 結果卡角色與風險色系重調）：Team 綠／醫生青藍／護士柔紫分色，一般狀態中性灰，注意暖橘、高危紅", () => {
+    test("v0.8.7 驗收（方案 A 角色專屬色 × 異常亮燈 × 去灰霧深鍛黑校準 × 錯誤提醒連點 3 下標題自檢）", () => {
       assertEq(ROSTER_META.version, "v0.8.7", "小更新須依規則只遞增第 3 位至 v0.8.7");
+      // 1) Scheme A pure status severity classification
+      assertEq(getStatusSeverityClass("legal", "Vol", "tc"), "tc-neutral", "Vol 須為中性安全色（不亮綠）");
+      assertEq(getStatusSeverityClass("legal", "F123", "tc"), "tc-warn", "F123 須亮暖橘注意色");
+      assertEq(getStatusSeverityClass("legal", "F12", "tc"), "tc-bad", "F12 須亮警戒紅");
+      assertEq(getStatusSeverityClass("cd", "non_cd", "stat"), "stat-neutral", "Non-CD 須為中性安全色（不亮綠）");
+      assertEq(getStatusSeverityClass("cd", "cd", "stat"), "stat-bad", "CD case 須亮警戒紅");
+      assertEq(getStatusSeverityClass("scs", "CC", "tc"), "tc-neutral", "CC 須為中性安全色（絕不與 Team 翡翠綠撞色）");
+      assertEq(getStatusSeverityClass("scs", "SC", "tc"), "tc-warn", "SC 須亮暖橘注意色");
+      assertEq(getStatusSeverityClass("scs", "IC", "tc"), "tc-bad", "IC 須亮警戒紅");
+
+      // 2) buildTreeResultCards outputs 6 cards with Team=emerald, Doctor=cyan, Nurse=violet, Safe statuses=neutral
+      const savedAssign = assignState;
+      try {
+        assignState = {
+          ctx: { isSLPC: false, isCD: false, isNewToMHS: true },
+          ans: {
+            legalStatus: "Vol", cdStatus: "non_cd", scsStatus: "CC",
+            pool: "adult", selectedDoc: MO_BY_CODE["TYF597"],
+            nurseId: "law_kh", nurseConfirmed: true, addrKec: true
+          },
+          offRotaCodes: [], skippedNurses: [], trail: [], hist: []
+        };
+        const rTmp = computeAssignResult();
+        const cHtml = buildTreeResultCards(rTmp, { startSec: 0, staggerSec: 0.15 });
+        assertEq((cHtml.match(/class="tc-card /g) || []).length, 6, "規則樹結果卡須維持 6 張");
+        assert(cHtml.includes("tc-card tc-team") && cHtml.includes("tc-card tc-doc") && cHtml.includes("tc-card tc-nurse-role"), "Team(綠)／醫生(青藍)／護士(柔紫) 須各具獨立角色色類");
+        assertEq((cHtml.match(/tc-card tc-neutral/g) || []).length, 3, "Vol＋Non-CD＋CC 三項安全狀態須全部呈現中性深底（不亮綠）");
+        assert(!cHtml.includes("tc-card tc-ok"), "方案 A 安全狀態不可再使用 tc-ok 亮綠搶戲");
+      } finally {
+        assignState = savedAssign;
+      }
+
+      // 3) De-fogged contrast calibration & Scheme A CSS checks
       const cssText = Array.from(document.querySelectorAll("style")).map(s => s.textContent || "").join("\n");
-      assert(cssText.includes("--rc-indigo:#a78bfa") && cssText.includes(".ar-box.nurse-box") && cssText.includes(".tc-card.tc-nurse"), "專責護士卡須獨立為柔靛紫系避免與醫生撞色");
-      assert(cssText.includes(".ar-box.doc-box") && cssText.includes(".tc-card.tc-doc"), "所屬醫生卡須維持醫療青藍系");
-      assert(cssText.includes(".ar-box.stat-neu") && cssText.includes(".tc-card.tc-neu"), "一般無風險狀態（Vol / Non-CD / CC）須採用中性灰系不搶主綠");
-      assert(cssText.includes("--rc-warn-rim:rgba(251,146,60,.48)") && cssText.includes("--rc-bad-rim:rgba(248,113,113,.50)"), "注意與高危狀態須分別套用暖橘與警戒紅");
+      assert(cssText.includes("--de-canvas:#0c0e13") && cssText.includes("--de-violet:#a78bfa"), "須套用去灰霧深鍛黑基底 (#0c0e13) 與專責護士柔靛紫 (#a78bfa)");
       const ungated = cssText.split("\n").filter(ln => ln.includes(":hover") && !ln.includes("@media (hover:hover)"));
       assertEq(ungated.length, 0, "v0.8.7 全站 CSS 不可有任何未封裝於 @media (hover:hover) 之 :hover 規則");
+      assert(!cssText.includes("16px 16px") && !cssText.includes("1px,transparent 1px"), "v0.8.7 全站 CSS 須維持零點陣底紋規範");
+
+      // 4) Runtime error guard reminds user to tap title 3 times for self-test
+      const headScript = document.querySelector("head script");
+      const headCode = headScript ? (headScript.textContent || "") : "";
+      assert(headCode.includes("連續點擊頁頂主標題 <b>3 下</b>") && headCode.includes("unhandledrejection"), "程式錯誤警告守衛須攔截同步與非同步異常並提醒連點標題 3 下自檢");
     });
   });
 
