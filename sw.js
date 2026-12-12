@@ -1,26 +1,52 @@
-/* KPOU Admission Checker Service Worker (v1.1.1)
+/* KPOU Admission Checker Service Worker (v1.1.3 LTS)
  * Strategy: Stale-While-Revalidate for KPOU_Checker_core.html
  * - Instant offline launch in hospital dead zones
- * - Background revalidation when online + automatic update broadcast on new version/roster
+ * - Background revalidation comparing version + roster metadata fingerprint
+ *   (catches roster-only updates even when version string is unchanged)
  */
 const SW_CACHE_PREFIX = "kpou-checker-";
-const SW_CACHE = "kpou-checker-v1.1.1";
+const SW_CACHE = "kpou-checker-v1.1.3";
 const CORE_HTML = "./KPOU_Checker_core.html";
 const PRECACHE_URLS = [CORE_HTML, "./manifest.json"];
 
-function extractAppVersion(htmlText) {
-  const m = String(htmlText || "").match(/"version"\s*:\s*"(v\d+\.\d+\.\d+)"/);
+function extractJsonField(htmlText, key) {
+  const re = new RegExp('"' + key + '"\\s*:\\s*"([^"]+)"');
+  const m = String(htmlText || "").match(re);
   return m ? m[1] : "";
 }
 
-function notifyClientsUpdate(newVersion, prevVersion) {
+function extractAppFingerprint(htmlText) {
+  const version = extractJsonField(htmlText, "version");
+  const mo = extractJsonField(htmlText, "moTableDate");
+  const rota = extractJsonField(htmlText, "rotaListDate");
+  const nurse = extractJsonField(htmlText, "nurseRosterDate");
+  return {
+    version: version,
+    mo: mo,
+    rota: rota,
+    nurse: nurse,
+    fingerprint: [version, mo, rota, nurse].join("|")
+  };
+}
+
+function notifyClientsUpdate(nextInfo, prevInfo) {
+  const rosterChanged = !!(
+    nextInfo && prevInfo && (
+      nextInfo.mo !== prevInfo.mo ||
+      nextInfo.rota !== prevInfo.rota ||
+      nextInfo.nurse !== prevInfo.nurse
+    )
+  );
   return self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
     list.forEach((client) => {
       try {
         client.postMessage({
           type: "KPOU_SW_UPDATE_READY",
-          version: newVersion || "",
-          prevVersion: prevVersion || ""
+          version: (nextInfo && nextInfo.version) || "",
+          prevVersion: (prevInfo && prevInfo.version) || "",
+          fingerprint: (nextInfo && nextInfo.fingerprint) || "",
+          prevFingerprint: (prevInfo && prevInfo.fingerprint) || "",
+          rosterChanged: rosterChanged
         });
       } catch (e) {}
     });
@@ -47,7 +73,9 @@ function revalidateCoreHtml() {
         if (!freshText || !freshText.includes("kpou-config-data")) return false;
         return cacheRef.put(CORE_HTML, freshClone).then(() => {
           if (oldText && oldText !== freshText) {
-            return notifyClientsUpdate(extractAppVersion(freshText), extractAppVersion(oldText)).then(() => true);
+            const nextInfo = extractAppFingerprint(freshText);
+            const prevInfo = extractAppFingerprint(oldText);
+            return notifyClientsUpdate(nextInfo, prevInfo).then(() => true);
           }
           return false;
         });
