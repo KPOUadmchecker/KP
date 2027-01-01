@@ -1,158 +1,216 @@
-const CORE_CACHE = "kpou-core-v175";
-const ASSET_CACHE = "kpou-3d-assets-v1";
-const CORE_URLS = ["./KPOU_Checker_core.html", "./manifest.json"];
-const OPTIONAL_ASSET_URLS = [
-  "./vendor/holo3d-bundle.js",
-  "./assets/hk-routes.json",
-  "./assets/hk-tiles.idx.json",
-  "./assets/hk-tiles.bin"
-];
+name: Bundle Offline 3D Assets
 
-function extractFingerprint(html) {
-  const get = (k) => {
-    const m = new RegExp(`"${k}"\\s*:\\s*"([^"]*)"`).exec(html);
-    return m ? m[1] : "";
-  };
-  return {
-    version: get("version"),
-    fingerprint: [get("version"), get("moTableDate"), get("rotaListDate"), get("nurseRosterDate")].join("|")
-  };
-}
+on:
+  workflow_dispatch:
 
-self.addEventListener("install", (ev) => {
-  ev.waitUntil((async () => {
-    const core = await caches.open(CORE_CACHE);
-    await Promise.all(CORE_URLS.map((u) => core.add(u).catch(() => {})));
-    const assets = await caches.open(ASSET_CACHE);
-    await Promise.all(OPTIONAL_ASSET_URLS.map(async (u) => {
-      try {
-        const hit = await assets.match(u);
-        if (!hit) {
-          const r = await fetch(u, { cache: "no-cache" });
-          if (r && r.ok && r.status === 200) await assets.put(u, r);
-        }
-      } catch (e) {}
-    }));
-  })());
-});
+permissions:
+  contents: write
 
-self.addEventListener("activate", (ev) => {
-  ev.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CORE_CACHE && k !== ASSET_CACHE).map((k) => caches.delete(k)));
-    await self.clients.claim();
-  })());
-});
+jobs:
+  build-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-async function handleTilePackRange(req) {
-  const cache = await caches.open(ASSET_CACHE);
-  const rangeHdr = req.headers.get("range");
-  let cached = await cache.match("./assets/hk-tiles.bin");
-  if (cached && rangeHdr) {
-    const m = /bytes=(\d+)-(\d*)/.exec(rangeHdr);
-    if (m) {
-      const buf = await cached.arrayBuffer();
-      const start = Number(m[1]);
-      const end = m[2] ? Math.min(Number(m[2]), buf.byteLength - 1) : buf.byteLength - 1;
-      const slice = buf.slice(start, end + 1);
-      return new Response(slice, {
-        status: 206,
-        statusText: "Partial Content",
-        headers: {
-          "Content-Type": "application/octet-stream",
-          "Accept-Ranges": "bytes",
-          "Content-Range": `bytes ${start}-${end}/${buf.byteLength}`,
-          "Content-Length": String(slice.byteLength)
-        }
-      });
-    }
-  }
-  try {
-    const net = await fetch(req);
-    if (net && net.ok && net.status === 200 && !rangeHdr) {
-      cache.put("./assets/hk-tiles.bin", net.clone()).catch(() => {});
-    }
-    return net;
-  } catch (e) {
-    if (cached) return cached;
-    throw e;
-  }
-}
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
-async function checkHtmlUpdate() {
-  try {
-    const cache = await caches.open(CORE_CACHE);
-    const prev = await cache.match("./KPOU_Checker_core.html");
-    const prevInfo = prev ? extractFingerprint(await prev.clone().text()) : { version: "", fingerprint: "" };
-    const net = await fetch("./KPOU_Checker_core.html", { cache: "no-cache" });
-    if (!net || !net.ok) return;
-    const text = await net.clone().text();
-    const nextInfo = extractFingerprint(text);
-    await cache.put("./KPOU_Checker_core.html", net);
-    if (prevInfo.fingerprint && nextInfo.fingerprint && prevInfo.fingerprint !== nextInfo.fingerprint) {
-      const clients = await self.clients.matchAll({ type: "window" });
-      clients.forEach((c) => c.postMessage({
-        type: "KPOU_SW_UPDATE_READY",
-        version: nextInfo.version,
-        fingerprint: nextInfo.fingerprint,
-        rosterChanged: prevInfo.fingerprint.split("|").slice(1).join("|") !== nextInfo.fingerprint.split("|").slice(1).join("|")
-      }));
-    }
-  } catch (e) {}
-}
+      - name: Build vendor/holo3d-bundle.js
+        run: |
+          mkdir -p /tmp/kpou-build vendor assets
+          cd /tmp/kpou-build
+          npm init -y >/dev/null 2>&1
+          npm install --no-audit --no-fund three@0.170.0 postprocessing@6.36.4 @mapbox/vector-tile@2.0.3 pbf@4.0.1 esbuild
+          cat << 'EOF' > entry.mjs
+          import * as THREE from "three";
+          import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+          import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+          import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+          import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+          import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+          import { CSS3DRenderer, CSS3DObject } from "three/addons/renderers/CSS3DRenderer.js";
+          import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
+          import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
+          import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+          import * as PP from "postprocessing";
+          import { VectorTile } from "@mapbox/vector-tile";
+          import PbfRaw from "pbf";
+          const Pbf = PbfRaw.default || PbfRaw.Pbf || PbfRaw;
+          export {
+            THREE, OrbitControls, EffectComposer, RenderPass, UnrealBloomPass, OutputPass,
+            CSS3DRenderer, CSS3DObject, PP, LineSegments2, LineSegmentsGeometry, LineMaterial,
+            VectorTile, Pbf
+          };
+          EOF
+          npx esbuild entry.mjs --bundle --format=esm --platform=browser --minify --outfile="$GITHUB_WORKSPACE/vendor/holo3d-bundle.js"
+          ls -lh "$GITHUB_WORKSPACE/vendor/holo3d-bundle.js"
 
-self.addEventListener("message", (ev) => {
-  const d = ev && ev.data;
-  if (!d) return;
-  if (d.type === "SKIP_WAITING") self.skipWaiting();
-  if (d.type === "KPOU_SW_CHECK_UPDATE") ev.waitUntil(checkHtmlUpdate());
-});
+      - name: Pack HK Vector Tiles and Precomputed Driving Routes
+        run: |
+          node << 'EOF'
+          const fs = require("fs");
+          const zlib = require("zlib");
+          const html = fs.readFileSync("KPOU_Checker_core.html", "utf8");
 
-self.addEventListener("fetch", (ev) => {
-  const req = ev.request;
-  if (req.method !== "GET") return;
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-
-  if (url.pathname.endsWith("/assets/hk-tiles.bin")) {
-    ev.respondWith(handleTilePackRange(req));
-    return;
-  }
-
-  if (url.pathname.includes("/vendor/") || url.pathname.includes("/assets/")) {
-    ev.respondWith((async () => {
-      const cache = await caches.open(ASSET_CACHE);
-      const hit = await cache.match(req);
-      if (hit) return hit;
-      const net = await fetch(req);
-      if (net && net.ok && net.status === 200) cache.put(req, net.clone()).catch(() => {});
-      return net;
-    })());
-    return;
-  }
-
-  if (url.pathname.endsWith("/KPOU_Checker_core.html") || url.pathname.endsWith("/")) {
-    ev.respondWith((async () => {
-      const cache = await caches.open(CORE_CACHE);
-      const hit = await cache.match("./KPOU_Checker_core.html");
-      const netP = fetch("./KPOU_Checker_core.html", { cache: "no-cache" }).then(async (net) => {
-        if (net && net.ok) {
-          const prevFp = hit ? extractFingerprint(await hit.clone().text()).fingerprint : "";
-          const nextInfo = extractFingerprint(await net.clone().text());
-          await cache.put("./KPOU_Checker_core.html", net.clone());
-          if (prevFp && nextInfo.fingerprint && prevFp !== nextInfo.fingerprint) {
-            const clients = await self.clients.matchAll({ type: "window" });
-            clients.forEach((c) => c.postMessage({
-              type: "KPOU_SW_UPDATE_READY",
-              version: nextInfo.version,
-              fingerprint: nextInfo.fingerprint,
-              rosterChanged: prevFp.split("|").slice(1).join("|") !== nextInfo.fingerprint.split("|").slice(1).join("|")
-            }));
+          function geoToTile(lng, lat, z) {
+            const n = Math.pow(2, z);
+            const tx = Math.floor(((lng + 180) / 360) * n);
+            const rad = (lat * Math.PI) / 180;
+            const ty = Math.floor(((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * n);
+            return [tx, ty];
           }
-        }
-        return net;
-      }).catch(() => null);
-      return hit || (await netP);
-    })());
-  }
-});
+
+          function extractBlock(startMarker, endMarker) {
+            const a = html.indexOf(startMarker);
+            if (a === -1) return "";
+            const b = endMarker ? html.indexOf(endMarker, a) : html.length;
+            return html.slice(a, b === -1 ? html.length : b);
+          }
+
+          const hospBlk = extractBlock("const HK_HOSP_GEO=", "DEST_GPS=");
+          const destBlk = extractBlock("DEST_GPS=", "const HK_SOURCE_GEO=");
+          const srcBlk = extractBlock("const HK_SOURCE_GEO=", "const HK_SLPC_DIST_GEO=");
+          const distBlk = extractBlock("const HK_SLPC_DIST_GEO=", "const KPOU_RESULT_VIEW_KEY=");
+
+          const parseObjCoords = (blk) => {
+            const pts = [];
+            const re = /([A-Z0-9_]+):\{\s*lng:([0-9.]+)\s*,\s*lat:([0-9.]+)/g;
+            let m;
+            while ((m = re.exec(blk)) !== null) pts.push([parseFloat(m[2]), parseFloat(m[3])]);
+            return pts;
+          };
+          const parseArrCoords = (blk) => {
+            const pts = [];
+            const re = /([A-Z0-9_]+):\[\s*([0-9.]+)\s*,\s*([0-9.]+)\s*\]/g;
+            let m;
+            while ((m = re.exec(blk)) !== null) pts.push([parseFloat(m[2]), parseFloat(m[3])]);
+            return pts;
+          };
+
+          const hosps = parseObjCoords(hospBlk);
+          const dests = parseArrCoords(destBlk);
+          const srcs = parseObjCoords(srcBlk);
+          const dists = parseObjCoords(distBlk);
+
+          const tileSet = new Map();
+          const addTile = (z, x, y) => tileSet.set(`${z}/${x}/${y}`, [z, x, y]);
+          for (const m of html.matchAll(/\[(12|14),\s*(\d+),\s*(\d+)\]/g)) {
+            addTile(Number(m[1]), Number(m[2]), Number(m[3]));
+          }
+          for (const [lng, lat] of [...hosps, ...dests, ...srcs, ...dists]) {
+            const [x12, y12] = geoToTile(lng, lat, 12);
+            const [x14, y14] = geoToTile(lng, lat, 14);
+            addTile(12, x12, y12);
+            addTile(14, x14, y14);
+          }
+
+          async function fetchWithRetry(url, tries = 3) {
+            for (let i = 0; i < tries; i++) {
+              try {
+                const r = await fetch(url, { headers: { "User-Agent": "KPOU-Asset-Packer/1.0" } });
+                if (r.ok) return r;
+              } catch (e) {}
+              await new Promise((r) => setTimeout(r, 400 * (i + 1)));
+            }
+            return null;
+          }
+
+          (async () => {
+            // 1. Fetch & pack HK vector tiles
+            const metaResp = await fetchWithRetry("https://tiles.openfreemap.org/planet");
+            if (!metaResp) throw new Error("Failed to fetch OpenFreeMap planet metadata");
+            const meta = await metaResp.json();
+            const tmpl = meta && meta.tiles && meta.tiles[0];
+            if (!tmpl) throw new Error("Invalid OpenFreeMap tile template");
+
+            const tiles = Array.from(tileSet.values()).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+            const chunks = [];
+            const index = {};
+            let offset = 0;
+            let okTiles = 0;
+
+            for (const [z, x, y] of tiles) {
+              const url = tmpl.replace("{z}", String(z)).replace("{x}", String(x)).replace("{y}", String(y));
+              const resp = await fetchWithRetry(url);
+              if (resp) {
+                let buf = Buffer.from(await resp.arrayBuffer());
+                if (buf.length >= 2 && buf[0] === 0x1f && buf[1] === 0x8b) {
+                  buf = zlib.gunzipSync(buf);
+                }
+                if (buf.length > 0) {
+                  index[`${z}/${x}/${y}`] = [offset, buf.length];
+                  chunks.push(buf);
+                  offset += buf.length;
+                  okTiles++;
+                }
+              }
+              await new Promise((r) => setTimeout(r, 60));
+            }
+            const binBuf = Buffer.concat(chunks);
+            fs.writeFileSync("assets/hk-tiles.bin", binBuf);
+            fs.writeFileSync("assets/hk-tiles.idx.json", JSON.stringify({ v: 1, tiles: index }));
+            console.log(`Packed ${okTiles}/${tiles.length} tiles -> assets/hk-tiles.bin (${(binBuf.length / 1048576).toFixed(2)} MB)`);
+
+            // 2. Precompute unique HK street driving routes
+            const uniqPts = (arr) => {
+              const m = new Map();
+              arr.forEach(([lng, lat]) => m.set(`${lng.toFixed(4)},${lat.toFixed(4)}`, [lng, lat]));
+              return Array.from(m.values());
+            };
+            const origins = uniqPts([...hosps, ...srcs]);
+            const targets = uniqPts(dests);
+            const pairs = [];
+            for (const [oLng, oLat] of origins) {
+              for (const [tLng, tLat] of targets) {
+                if (Math.hypot(oLng - tLng, oLat - tLat) > 0.0012) {
+                  pairs.push([`${oLng.toFixed(4)},${oLat.toFixed(4)}->${tLng.toFixed(4)},${tLat.toFixed(4)}`, oLng, oLat, tLng, tLat]);
+                }
+              }
+            }
+
+            const routes = {};
+            let okRoutes = 0;
+            for (const [key, oLng, oLat, tLng, tLat] of pairs) {
+              const url = `https://router.project-osrm.org/route/v1/driving/${oLng.toFixed(5)},${oLat.toFixed(5)};${tLng.toFixed(5)},${tLat.toFixed(5)}?overview=full&geometries=geojson`;
+              const resp = await fetchWithRetry(url, 2);
+              if (resp) {
+                try {
+                  const j = await resp.json();
+                  const coords = j && j.routes && j.routes[0] && j.routes[0].geometry && j.routes[0].geometry.coordinates;
+                  if (Array.isArray(coords) && coords.length >= 2) {
+                    const step = Math.max(1, Math.floor(coords.length / 110));
+                    const pts = [];
+                    for (let i = 0; i < coords.length; i += step) {
+                      pts.push([Number(coords[i][0].toFixed(5)), Number(coords[i][1].toFixed(5))]);
+                    }
+                    const last = coords[coords.length - 1];
+                    const lastPt = [Number(last[0].toFixed(5)), Number(last[1].toFixed(5))];
+                    const prevPt = pts[pts.length - 1];
+                    if (prevPt[0] !== lastPt[0] || prevPt[1] !== lastPt[1]) pts.push(lastPt);
+                    routes[key] = pts;
+                    okRoutes++;
+                  }
+                } catch (e) {}
+              }
+              await new Promise((r) => setTimeout(r, 240));
+            }
+            const routeJson = JSON.stringify({ v: 1, routes });
+            fs.writeFileSync("assets/hk-routes.json", routeJson);
+            console.log(`Precomputed ${okRoutes}/${pairs.length} routes -> assets/hk-routes.json (${(routeJson.length / 1024).toFixed(1)} KB)`);
+          })();
+          EOF
+
+      - name: Commit offline assets to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor/holo3d-bundle.js assets/hk-tiles.bin assets/hk-tiles.idx.json assets/hk-routes.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: bundle self-hosted 3D engine, HK tiles, and street routes"
+            git push
+          fi
